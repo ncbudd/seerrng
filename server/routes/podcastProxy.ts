@@ -47,7 +47,34 @@ const proxyContext = () => {
   const base = proxyBaseUrl();
   if (!settings.audiobookshelf || !base || !settings.podcastProxySecret)
     return null;
-  return { secret: settings.podcastProxySecret, base };
+  return {
+    secret: settings.podcastProxySecret,
+    legacySecret: settings.sessionSecret,
+    base,
+  };
+};
+
+// LOCAL (this install only): shows followed on 2026-11-25 before
+// podcastProxySecret existed were signed with the session secret; accept
+// those too until Audiobookshelf has replaced them.
+const verified = (
+  kind: 'feed' | 'media',
+  target: string,
+  signature: string,
+  context: { secret: string; legacySecret?: string }
+) => {
+  if (verifyProxyTarget(kind, target, signature, context.secret)) return true;
+  if (
+    context.legacySecret &&
+    verifyProxyTarget(kind, target, signature, context.legacySecret)
+  ) {
+    logger.debug('Podcast proxy accepted a URL signed with the old key', {
+      label: 'Podcast Proxy',
+      kind,
+    });
+    return true;
+  }
+  return false;
 };
 
 const sendFeedError = (res: Response, error: unknown) => {
@@ -73,7 +100,7 @@ podcastProxyRoutes.get('/feed', async (req, res) => {
     typeof signature !== 'string' ||
     target.length > MAX_PROXY_TARGET_LENGTH ||
     !isValidHttpUrl(target) ||
-    !verifyProxyTarget('feed', target, signature, context.secret)
+    !verified('feed', target, signature, context)
   ) {
     return notFound(res);
   }
@@ -101,7 +128,7 @@ podcastProxyRoutes.get('/media/:signature/:target/:name', async (req, res) => {
   if (
     !context ||
     !target ||
-    !verifyProxyTarget('media', target, req.params.signature, context.secret)
+    !verified('media', target, req.params.signature, context)
   ) {
     return notFound(res);
   }

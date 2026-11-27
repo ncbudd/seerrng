@@ -54080,7 +54080,7 @@
         },
         {
           "path": "server/routes/podcastProxy.ts",
-          "line": 63,
+          "line": 90,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'The feed could not be read.'",
@@ -88130,7 +88130,7 @@
     },
     {
       "path": "server/routes/podcastProxy.ts",
-      "line": 53,
+      "line": 80,
       "kind": "authored-message-variable",
       "field": "sendFeedError",
       "expression": "(res: Response, error: unknown) => {\n  if (error instanceof PodcastFeedError) {\n    return res\n      .status(error.kind === 'unreachable' ? 502 : 400)\n      .json({ message: error.message });\n  }\n  logger.warn('Podcast proxy could not answer', {\n    label: 'Podcast Proxy',\n    errorMessage: error instanceof Error ? error.message : String(error),\n  });\n  return res.status(502).json({ message: 'The feed could not be read.' });\n}",
@@ -88139,7 +88139,7 @@
     },
     {
       "path": "server/routes/podcastProxy.ts",
-      "line": 55,
+      "line": 82,
       "kind": "message-helper-return",
       "field": "message",
       "expression": "res\n      .status(error.kind === 'unreachable' ? 502 : 400)\n      .json({ message: error.message })",
@@ -88148,7 +88148,7 @@
     },
     {
       "path": "server/routes/podcastProxy.ts",
-      "line": 57,
+      "line": 84,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "error.message",
@@ -88157,7 +88157,7 @@
     },
     {
       "path": "server/routes/podcastProxy.ts",
-      "line": 61,
+      "line": 88,
       "kind": "authored-message-field",
       "field": "errorMessage",
       "expression": "error instanceof Error ? error.message : String(error)",
@@ -88166,7 +88166,7 @@
     },
     {
       "path": "server/routes/podcastProxy.ts",
-      "line": 61,
+      "line": 88,
       "kind": "authored-message-field",
       "field": "errorMessage",
       "expression": "error instanceof Error ? error.message : String(error)",
@@ -88175,7 +88175,7 @@
     },
     {
       "path": "server/routes/podcastProxy.ts",
-      "line": 63,
+      "line": 90,
       "kind": "message-helper-return",
       "field": "message",
       "expression": "res.status(502).json({ message: 'The feed could not be read.' })",
@@ -88184,7 +88184,7 @@
     },
     {
       "path": "server/routes/podcastProxy.ts",
-      "line": 92,
+      "line": 119,
       "kind": "response-body",
       "field": "body",
       "expression": "xml",

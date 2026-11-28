@@ -8773,4 +8773,9 @@ export const messages = {
   'lumen.videoRating.showAll': 'Afficher les {count} notes',
   'lumen.status.hdAnd4k': 'HD + 4K',
   'lumen.detail.showAllCount': 'Tout afficher ({count})',
+  'lumen.detail.castCrew': 'Distribution et équipe',
+  'lumen.detail.details': 'Détails',
+  'lumen.music.creditsDetails': 'Crédits et détails',
+  'lumen.me.libraryTools': 'Bibliothèque et outils',
+  'lumen.admin.home.mediaServices': 'Services multimédias',
 } as const;

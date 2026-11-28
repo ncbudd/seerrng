@@ -4022,11 +4022,18 @@ section.phone-fold {
   text-overflow: ellipsis;
 }
 /* three buttons: the title gives way, and on phones Manage keeps only its icon */
-.actionbar:has(> :is(.btn, .icon-btn) ~ :is(.btn, .icon-btn) ~ :is(.btn, .icon-btn)) .ab-meta {
+.actionbar:has(
+    > :is(.btn, .icon-btn) ~ :is(.btn, .icon-btn) ~ :is(.btn, .icon-btn)
+  )
+  .ab-meta {
   display: none;
 }
 @media (max-width: 699px) {
-  .actionbar:has(> :is(.btn, .icon-btn) ~ :is(.btn, .icon-btn) ~ :is(.btn, .icon-btn)) .ab-manage .ab-lbl {
+  .actionbar:has(
+      > :is(.btn, .icon-btn) ~ :is(.btn, .icon-btn) ~ :is(.btn, .icon-btn)
+    )
+    .ab-manage
+    .ab-lbl {
     display: none;
   }
   .actionbar .btn {
@@ -4155,7 +4162,8 @@ section.phone-fold {
   margin-top: -16px;
 }
 @media (max-width: 1039px) {
-  .dcols:has(> div > details.adv:last-child:not([open])) > aside:has(> details.adv:first-child) {
+  .dcols:has(> div > details.adv:last-child:not([open]))
+    > aside:has(> details.adv:first-child) {
     margin-top: -12px;
   }
 }
@@ -4167,7 +4175,8 @@ section.phone-fold {
   .actionbar:has(> :is(.btn, .icon-btn) ~ :is(.btn, .icon-btn)) > .btn {
     flex: 0 1 auto;
   }
-  .actionbar:has(> :is(.btn, .icon-btn) ~ :is(.btn, .icon-btn)) > .btn:last-child {
+  .actionbar:has(> :is(.btn, .icon-btn) ~ :is(.btn, .icon-btn))
+    > .btn:last-child {
     flex: 1 1 auto;
   }
 }
@@ -4177,4 +4186,44 @@ section.phone-fold {
   .requests-sub {
     display: none;
   }
+}
+
+/* Combined boxes (Cast & Crew, Details): each part under a small heading */
+.adv-sub {
+  min-width: 0;
+}
+.adv-sub-title {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  color: var(--ink-3);
+}
+details.adv[open] > .adv-sub + .adv-sub {
+  margin-top: 18px;
+}
+/* phones, settings groups merged into one fold: a small heading per group */
+.phone-sub + .phone-sub {
+  margin-top: 18px;
+}
+.phone-sub-title {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  color: var(--ink-3);
+}
+/* album, stacked columns: the Credits & Details box sits just under the last song */
+@media (max-width: 1039px) {
+  .dcols.album-cols {
+    gap: 10px;
+  }
+}
+/* a long "Keep … Open" label (French and the like) wraps inside its box, never widens the page */
+details.adv > .toolbar > button.chip {
+  white-space: normal;
+  max-width: 100%;
+  height: auto;
+  min-height: 32px;
+  text-align: start;
 }

@@ -7244,11 +7244,9 @@ export const messages = {
   'lumen.mediaServerCollections.loadFailed':
     'تعذر تحميل المجموعات أو تأكيد التغيير.',
   'lumen.mediaServerCollections.retry': 'إعادة تحميل المجموعات',
-  'lumen.tv.episodeQueue.off': 'قائمة انتظار الحلقات · متوقفة · يديرها المسؤول',
-  'lumen.tv.episodeQueue.one':
-    'قائمة انتظار الحلقات · حلقة واحدة يحددها المسؤول',
-  'lumen.tv.episodeQueue.many':
-    'قائمة انتظار الحلقات · {count} حلقات يحددها المسؤول',
+  'lumen.tv.episodeQueue.off': 'قائمة انتظار الحلقات: متوقفة',
+  'lumen.tv.episodeQueue.one': 'قائمة انتظار الحلقات: حلقة واحدة',
+  'lumen.tv.episodeQueue.many': 'قائمة انتظار الحلقات: {count} حلقات',
   'lumen.videoPlayback.open': 'خيارات التشغيل',
   'lumen.videoPlayback.title': 'تشغيل الفيلم',
   'lumen.videoPlayback.quality4k': 'جودة التشغيل: 4K',
@@ -8071,4 +8069,7 @@ export const messages = {
   'lumen.search.source.music': 'الموسيقى',
   'lumen.search.source.authors': 'المؤلفون',
   'lumen.search.source.magazines': 'المجلات',
+  'lumen.music.allSongs': 'كل الأغاني ({count})',
+  'lumen.detail.discoverNavigation': 'عناوين أخرى من الاستكشاف',
+  'lumen.videoRating.showAll': 'عرض كل التقييمات ({count})',
 } as const;

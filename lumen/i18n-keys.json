@@ -6870,5 +6870,8 @@
   "lumen.search.source.video",
   "lumen.search.source.music",
   "lumen.search.source.authors",
-  "lumen.search.source.magazines"
+  "lumen.search.source.magazines",
+  "lumen.music.allSongs",
+  "lumen.detail.discoverNavigation",
+  "lumen.videoRating.showAll"
 ]

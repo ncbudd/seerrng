@@ -7875,12 +7875,10 @@ export const messages = {
   'lumen.mediaServerCollections.loadFailed':
     'Impossible de charger ou de confirmer les collections.',
   'lumen.mediaServerCollections.retry': 'Recharger les collections',
-  'lumen.tv.episodeQueue.off':
-    'File d’attente des épisodes · désactivée · gérée par l’administrateur',
-  'lumen.tv.episodeQueue.one':
-    'File d’attente des épisodes · 1 épisode défini par l’administrateur',
+  'lumen.tv.episodeQueue.off': 'File d’attente des épisodes : désactivée',
+  'lumen.tv.episodeQueue.one': 'File d’attente des épisodes : 1 épisode',
   'lumen.tv.episodeQueue.many':
-    'File d’attente des épisodes · {count} épisodes définis par l’administrateur',
+    'File d’attente des épisodes : {count} épisodes',
   'lumen.videoPlayback.open': 'Options de lecture',
   'lumen.videoPlayback.title': 'Lire le film',
   'lumen.videoPlayback.quality4k': 'Qualité de lecture : 4K',
@@ -8770,4 +8768,7 @@ export const messages = {
   'lumen.search.source.music': 'Musique',
   'lumen.search.source.authors': 'Auteurs',
   'lumen.search.source.magazines': 'Magazines',
+  'lumen.music.allSongs': 'Les {count} titres',
+  'lumen.detail.discoverNavigation': 'Autres titres de Découvrir',
+  'lumen.videoRating.showAll': 'Afficher les {count} notes',
 } as const;

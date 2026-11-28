@@ -482,6 +482,66 @@ describe('intent-aware global search', () => {
   });
 });
 
+describe('stand-up specials of the person only', () => {
+  it("leaves out a relative's special, guest spots and specials they produced", async () => {
+    // his father's special shares the surname; he guests in another comedian's
+    // special; he produced a third, which TMDB's people filter also returns
+    const RELATIVE = movie(
+      5_000_001,
+      'Stephen Bargatze: Out in a Minute',
+      '2023-06-01',
+      {
+        character: 'Himself',
+        order: 2,
+      }
+    );
+    const GUEST = movie(5_000_002, 'Are We Good?', '2024-02-01', {
+      character: 'Self',
+      order: 3,
+    });
+    const PRODUCED = movie(
+      5_000_003,
+      'Ryan Hamilton: This Just Hit Me',
+      '2024-05-01',
+      {
+        job: 'Executive Producer',
+        department: 'Production',
+      }
+    );
+    mockTmdb((path, params) => {
+      if (path === `/person/${NATE.id}/combined_credits`)
+        return {
+          id: NATE.id,
+          cast: [...SPECIALS, ACTING_ROLE, RELATIVE, GUEST],
+          crew: [{ ...PRODUCED, job: 'Writer', department: 'Writing' }],
+        };
+      if (path === '/discover/movie')
+        return {
+          page: 1,
+          total_pages: 1,
+          total_results: 2,
+          results: [SPECIALS[2], PRODUCED],
+        };
+      if (path === '/search/movie')
+        return {
+          page: 1,
+          total_pages: 1,
+          total_results: 3,
+          results: [NATE_FILM, SPECIALS[0], RELATIVE],
+        };
+      return nateHandler(path, params);
+    });
+    quietProviders();
+    const { agent } = await login();
+    const res = await agent.get('/search').query({ query: 'nate standup' });
+    assert.equal(res.status, 200);
+    assert.deepEqual(
+      res.body.topResult.works.map((work: { id: number }) => work.id),
+      [2_000_001, 2_000_002, 2_000_003]
+    );
+  });
+});
+
 describe('GET /search/stream', () => {
   it('streams fast results first while a slow catalog fills in later', async () => {
     mockTmdb(nateHandler, 40);

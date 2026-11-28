@@ -59,6 +59,17 @@ export type IntentResolution = {
 };
 
 const SELF_CHARACTER = /\b(?:him|her|them)?self\b|\bthemselves\b|^narrator$/i;
+
+/**
+ * Whether a title carries the person's whole name ("Nate Bargatze: Hello
+ * World" for Nate Bargatze). The surname alone is not enough: a relative's
+ * special ("Stephen Bargatze: Out in a Minute") shares it.
+ */
+const titleNamesPerson = (title: string | undefined, name: string) => {
+  const words = new Set(tokenizeSearchText(title ?? ''));
+  const parts = tokenizeSearchText(name).filter((part) => part.length > 1);
+  return parts.length > 0 && parts.every((part) => words.has(part));
+};
 const MIN_PERSON_MATCH = 0.6;
 const MAX_WORKS = 20;
 
@@ -192,7 +203,6 @@ const filterCreditsForIntent = (
   credits: Awaited<ReturnType<TheMovieDb['getPersonCombinedCredits']>>
 ): IntentVideoResult[] => {
   const genres = genreIdsFor(intent);
-  const surname = tokenizeSearchText(person.name).slice(-1)[0] ?? '';
   const isStandup = intent.format === 'standup';
   const crewJobs =
     intent.role === 'director'
@@ -224,12 +234,20 @@ const filterCreditsForIntent = (
       const title = normalizeSearchText(credit.title ?? credit.name);
       const character =
         'character' in credit ? String(credit.character ?? '') : '';
-      const playsThemself = SELF_CHARACTER.test(character);
-      const named = !!surname && title.split(' ').includes(surname);
-      // stand-up specials: comedy where they play themselves or that carry
-      // their name; a long-running sitcom they appear in as "Self" once is
-      // not a special, so TV needs the name in the title
-      if (credit.media_type === 'tv' ? !named : !(playsThemself || named))
+      const order =
+        'order' in credit ? (credit as { order?: number }).order : undefined;
+      const named = titleNamesPerson(title, person.name);
+      // their own special: the name is in the title, or they play themselves
+      // and are billed first. A guest spot in someone else's special ("Self",
+      // billed lower), or one they only wrote, is not theirs. A long-running
+      // sitcom they appear in as "Self" once is not a special either, so TV
+      // needs the name in the title.
+      const headlines = SELF_CHARACTER.test(character) && order === 0;
+      if (
+        credit.media_type === 'tv' || !('character' in credit)
+          ? !named
+          : !(named || headlines)
+      )
         continue;
     }
     const result = creditToResult(credit);
@@ -357,21 +375,22 @@ const resolvePersonWorks = async (
         )
       : Promise.resolve(emptyPage),
   ]);
-  const surname = tokenizeSearchText(person.name).slice(-1)[0] ?? '';
   const works = dedupe([
     ...filterCreditsForIntent(intent, person, credits),
-    ...(keywordFilms.results as TmdbMovieResult[]).map(
-      (movie) =>
-        ({
-          ...movie,
-          media_type: 'movie',
-          intentMatch: true,
-        }) as IntentVideoResult
-    ),
+    // TMDB's people filter also matches crew (a special they produced for
+    // another comedian), so keyword films need their name in the title
+    ...(keywordFilms.results as TmdbMovieResult[])
+      .filter((movie) => titleNamesPerson(movie.title, person.name))
+      .map(
+        (movie) =>
+          ({
+            ...movie,
+            media_type: 'movie',
+            intentMatch: true,
+          }) as IntentVideoResult
+      ),
     ...namedComedy
-      .filter((movie) =>
-        surname ? tokenizeSearchText(movie.title).includes(surname) : false
-      )
+      .filter((movie) => titleNamesPerson(movie.title, person.name))
       .map(
         (movie) =>
           ({

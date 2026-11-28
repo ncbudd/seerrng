@@ -78059,7 +78059,7 @@
     },
     {
       "path": "server/lib/mediaServerAvailability.ts",
-      "line": 249,
+      "line": 254,
       "kind": "message-helper-expression",
       "field": "message",
       "expression": "media[format === '4k' ? 'status4k' : 'status']",
@@ -78068,7 +78068,7 @@
     },
     {
       "path": "server/lib/mediaServerAvailability.ts",
-      "line": 500,
+      "line": 505,
       "kind": "message-helper-return",
       "field": "message",
       "expression": "false",
@@ -78077,7 +78077,7 @@
     },
     {
       "path": "server/lib/mediaServerAvailability.ts",
-      "line": 508,
+      "line": 513,
       "kind": "message-helper-return",
       "field": "message",
       "expression": "true",
@@ -78086,7 +78086,7 @@
     },
     {
       "path": "server/lib/mediaServerAvailability.ts",
-      "line": 529,
+      "line": 534,
       "kind": "message-helper-return",
       "field": "message",
       "expression": "hiddenAvailableSeason",
@@ -78095,7 +78095,7 @@
     },
     {
       "path": "server/lib/mediaServerAvailability.ts",
-      "line": 597,
+      "line": 602,
       "kind": "message-helper-return",
       "field": "message",
       "expression": "false",
@@ -78104,7 +78104,7 @@
     },
     {
       "path": "server/lib/mediaServerAvailability.ts",
-      "line": 604,
+      "line": 609,
       "kind": "message-helper-return",
       "field": "message",
       "expression": "false",
@@ -78113,7 +78113,7 @@
     },
     {
       "path": "server/lib/mediaServerAvailability.ts",
-      "line": 607,
+      "line": 612,
       "kind": "message-helper-return",
       "field": "message",
       "expression": "false",
@@ -78122,7 +78122,7 @@
     },
     {
       "path": "server/lib/mediaServerAvailability.ts",
-      "line": 615,
+      "line": 620,
       "kind": "message-helper-return",
       "field": "message",
       "expression": "true",
@@ -78131,7 +78131,7 @@
     },
     {
       "path": "server/lib/mediaServerAvailability.ts",
-      "line": 637,
+      "line": 642,
       "kind": "message-helper-return",
       "field": "message",
       "expression": "hiddenAvailableSeason",

@@ -5501,7 +5501,9 @@
     "lumen.search.source.magazines": "Magazines",
     "lumen.music.allSongs": "All {count} songs",
     "lumen.detail.discoverNavigation": "Other titles from Discover",
-    "lumen.videoRating.showAll": "Show all {count} ratings"
+    "lumen.videoRating.showAll": "Show all {count} ratings",
+    "lumen.status.hdAnd4k": "HD + 4K",
+    "lumen.detail.showAllCount": "Show all ({count})"
   },
   "fr": {
     "components.IssueDetails.allepisodes": "Tous les épisodes",
@@ -11292,7 +11294,9 @@
     "lumen.search.source.magazines": "Magazines",
     "lumen.music.allSongs": "Les {count} titres",
     "lumen.detail.discoverNavigation": "Autres titres de Découvrir",
-    "lumen.videoRating.showAll": "Afficher les {count} notes"
+    "lumen.videoRating.showAll": "Afficher les {count} notes",
+    "lumen.status.hdAnd4k": "HD + 4K",
+    "lumen.detail.showAllCount": "Tout afficher ({count})"
   },
   "ar": {
     "components.IssueDetails.allepisodes": "جميع الحلقات",
@@ -17087,6 +17091,8 @@
     "lumen.search.source.magazines": "المجلات",
     "lumen.music.allSongs": "كل الأغاني ({count})",
     "lumen.detail.discoverNavigation": "عناوين أخرى من الاستكشاف",
-    "lumen.videoRating.showAll": "عرض كل التقييمات ({count})"
+    "lumen.videoRating.showAll": "عرض كل التقييمات ({count})",
+    "lumen.status.hdAnd4k": "HD + 4K",
+    "lumen.detail.showAllCount": "عرض الكل ({count})"
   }
 }

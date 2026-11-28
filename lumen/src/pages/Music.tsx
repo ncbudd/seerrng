@@ -2853,6 +2853,8 @@ function AlbumDetailPage() {
           {aurralConfigured === false && main && (
             <div className="dacts pc">{main}</div>
           )}
+          {/* secondary: shown after the songs (CSS order), not above them */}
+          <div className="album-secondary">
           {artistContributors.length > 0 && (
             <VideoDisclosure
               media="music"
@@ -2897,6 +2899,7 @@ function AlbumDetailPage() {
               </p>
             )}
           </VideoDisclosure>
+          </div>
           {!phone && <AlbumLibraryHealth releaseGroupId={a.id} />}
           <div className="dcols">
             <div>

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { PhoneSection } from '../components/MoreActions';
 import { Link } from 'react-router-dom';
 import { isAdministrator, useAuth } from '../auth';
 import { useBlocklistNavigation } from '../blocklist';
@@ -187,7 +188,7 @@ export default function Me() {
       {isAdmin && <AdminGroups />}
 
       {shareAvailable && (
-        <Section title={t('components.Layout.Sidebar.discover', 'Discover')}>
+        <PhoneSection title={t('components.Layout.Sidebar.discover', 'Discover')}>
           <div className="setlist">
             <div className="set">
               <b>{t('components.Layout.Sidebar.share', 'Share & Identify')}</b>
@@ -202,10 +203,10 @@ export default function Me() {
               </Link>
             </div>
           </div>
-        </Section>
+        </PhoneSection>
       )}
 
-      <Section title={me('library', 'Library')}>
+      <PhoneSection title={me('library', 'Library')}>
         <div className="setlist">
           <div className="set">
             <b>{t('components.Layout.Sidebar.myMedia', 'My Media')}</b>
@@ -325,11 +326,11 @@ export default function Me() {
             </div>
           )}
         </div>
-      </Section>
+      </PhoneSection>
 
       {(canManageDownloads(user?.permissions) ||
         canSearchIndexers(user?.permissions)) && (
-        <Section title={me('acquisition', 'Acquisition')}>
+        <PhoneSection title={me('acquisition', 'Acquisition')}>
           <div className="setlist">
             {canManageDownloads(user?.permissions) && (
               <div className="set">
@@ -370,11 +371,11 @@ export default function Me() {
               </div>
             )}
           </div>
-        </Section>
+        </PhoneSection>
       )}
 
       {(showBlocklist || canReadIssues(user?.permissions)) && (
-        <Section title={me('support', 'Support')}>
+        <PhoneSection title={me('support', 'Support')}>
           <div className="setlist">
             {showBlocklist && (
               <div className="set">
@@ -405,7 +406,7 @@ export default function Me() {
               </div>
             )}
           </div>
-        </Section>
+        </PhoneSection>
       )}
 
       <Section title={me('account', 'Account')}>
@@ -461,7 +462,7 @@ export default function Me() {
         />
       )}
 
-      <Section title={me('appearance', 'Appearance')}>
+      <PhoneSection title={me('appearance', 'Appearance')}>
         <div className="setlist">
           <div className="set">
             <span>
@@ -490,7 +491,7 @@ export default function Me() {
           </div>
           <CardTitleToggle row kinds={['movie', 'tv', 'album', 'book']} />
         </div>
-      </Section>
+      </PhoneSection>
 
       {extras.list.some((extra) => extra.key === 'music') && (
         <Section
@@ -500,7 +501,7 @@ export default function Me() {
         </Section>
       )}
 
-      <Section title={me('requesting', 'Requesting')}>
+      <PhoneSection title={me('requesting', 'Requesting')}>
         <div className="setlist">
           <Toggle
             path="hoverRequest"
@@ -555,9 +556,9 @@ export default function Me() {
             />
           )}
         </div>
-      </Section>
+      </PhoneSection>
 
-      <Section title={me('discoverRows', 'Discover rows')}>
+      <PhoneSection title={me('discoverRows', 'Discover rows')}>
         <div className="setlist">
           {(Object.keys(DISCOVER_ROWS) as DiscoverRow[])
             .filter(
@@ -589,7 +590,7 @@ export default function Me() {
         >
           {me('resetDefaults', 'Reset to defaults')}
         </button>
-      </Section>
+      </PhoneSection>
 
       {askReset && (
         <ConfirmSheet
@@ -607,7 +608,7 @@ export default function Me() {
         />
       )}
 
-      <Section title={me('more', 'More')}>
+      <PhoneSection title={me('more', 'More')}>
         <div className="setlist">
           <div className="set">
             <span>
@@ -650,7 +651,7 @@ export default function Me() {
             </div>
           )}
         </div>
-      </Section>
+      </PhoneSection>
       <button
         className="btn btn-quiet"
         style={{ justifySelf: 'start' }}

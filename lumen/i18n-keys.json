@@ -6873,5 +6873,7 @@
   "lumen.search.source.magazines",
   "lumen.music.allSongs",
   "lumen.detail.discoverNavigation",
-  "lumen.videoRating.showAll"
+  "lumen.videoRating.showAll",
+  "lumen.status.hdAnd4k",
+  "lumen.detail.showAllCount"
 ]

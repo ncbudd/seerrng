@@ -7984,4 +7984,6 @@ export const messages = {
   'lumen.music.allSongs': 'All {count} songs',
   'lumen.detail.discoverNavigation': 'Other titles from Discover',
   'lumen.videoRating.showAll': 'Show all {count} ratings',
+  'lumen.status.hdAnd4k': 'HD + 4K',
+  'lumen.detail.showAllCount': 'Show all ({count})',
 } as const;

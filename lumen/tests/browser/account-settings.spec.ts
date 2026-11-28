@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { openPhoneSections } from './phoneSections';
 import { openSections } from './discoveryFilters';
 
 const mount = process.env.LUMEN_TEST_MOUNT === '/lumen' ? '/lumen' : '';
@@ -848,7 +849,9 @@ test('account settings preserve failed profile edits and save only changes and p
     return route.fulfill({ json: {} });
   });
   await page.goto(appPath('./me'));
+  await openPhoneSections(page);
   await page.getByRole('link', { name: 'Open Account Settings' }).click();
+  await openPhoneSections(page);
   await openSections(page);
   const displayName = page.getByLabel('Display Name');
   await expect(displayName).toHaveValue('Viewer');
@@ -1068,6 +1071,7 @@ test('display language persists and localizes the shell and account settings', a
     ['desktop', 'iphone'].includes(testInfo.project.name)
   ) {
     await page.goto(appPath('./me'));
+    await openPhoneSections(page);
     await expect(page.getByRole('heading', { name: 'You' })).toBeVisible();
     await page.screenshot({
       path: `${process.env.LUMEN_VISUAL_CAPTURE_DIR}/baseline-${testInfo.project.name}-english-you.png`,
@@ -1096,6 +1100,7 @@ test('display language persists and localizes the shell and account settings', a
   ).toBeVisible();
   await expect(page.getByLabel('Nom affiché')).toHaveValue('Viewer');
   await page.goto(appPath('./me'));
+  await openPhoneSections(page);
   await expect(page.getByRole('heading', { name: 'Vous' })).toBeVisible();
   await expect(
     page.getByRole('heading', { name: 'Bibliothèque' })
@@ -1184,6 +1189,7 @@ test('display language persists and localizes the shell and account settings', a
   ).toBeVisible();
   await expect(page.getByLabel('إسم العرض')).toHaveValue('Viewer');
   await page.goto(appPath('./me'));
+  await openPhoneSections(page);
   await expect(page.getByRole('heading', { name: 'أنت' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'المكتبة' })).toBeVisible();
   await expect(

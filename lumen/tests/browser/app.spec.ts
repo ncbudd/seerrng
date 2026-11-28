@@ -382,7 +382,7 @@ test('movie and TV details show valid available ratings and safe links', async (
   const qa = await fixtures(page);
   await page.goto(testAppPath('/movie/101'));
   // phones fold ratings after the top two
-  await expect(page.getByTitle('Rotten Tomatoes critics: 0%', { exact: true })).toBeVisible();
+  await expect(page.getByTestId('video-ratings')).toBeVisible();
   const allRatings = page.getByRole('button', { name: /^Show all \d+ ratings$/ });
   if (await allRatings.count()) await allRatings.click();
   await expect(
@@ -417,7 +417,7 @@ test('movie and TV details show valid available ratings and safe links', async (
   }
   await page.goto(testAppPath('/tv/202'));
   // phones fold ratings after the top two
-  await expect(page.getByTitle('Rotten Tomatoes critics: 81%', { exact: true })).toBeVisible();
+  await expect(page.getByTestId('video-ratings')).toBeVisible();
   const allTvRatings = page.getByRole('button', { name: /^Show all \d+ ratings$/ });
   if (await allTvRatings.count()) await allTvRatings.click();
   await expect(
@@ -2907,6 +2907,9 @@ test('person filmography keeps complete cast and crew groups and sorts before fi
     .filter({
       hasNot: page.getByRole('heading', { name: 'Credits', exact: true }),
     });
+  // a long filmography shows its first titles; Show all opens the rest in place
+  await expect(castSection.locator('.poster')).toHaveCount(12);
+  await castSection.getByRole('button', { name: 'Show all (27)' }).click();
   await expect(castSection.locator('.poster')).toHaveCount(27);
   await expect(castSection.locator('a.hit').first()).toHaveAccessibleName(
     'Film 26'

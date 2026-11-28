@@ -1,4 +1,5 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
+import { openPhoneSections } from './phoneSections';
 import { openMoreActions } from './discoveryFilters';
 import { testAppPath as mountedTestAppPath } from './testAppPath';
 
@@ -230,6 +231,7 @@ test('a confirmation focuses Keep it, not the action that cannot be undone', asy
 }) => {
   await fixtures(page);
   await page.goto(mountedTestAppPath('/me'));
+  await openPhoneSections(page);
   await page.getByRole('button', { name: 'Reset to defaults' }).click();
   const ask = page.getByRole('alertdialog', { name: 'Reset to defaults?' });
   await expect(ask.getByRole('button', { name: 'Keep it' })).toBeFocused();
@@ -239,6 +241,7 @@ test('a confirmation focuses Keep it, not the action that cannot be undone', asy
 test('the toast live region sits outside #root', async ({ page }) => {
   await fixtures(page);
   await page.goto(mountedTestAppPath('/me'));
+  await openPhoneSections(page);
   const toast = page.locator('.toast[role="status"]');
   await expect(toast).toHaveCount(1);
   expect(await toast.evaluate((e) => !!e.closest('#root'))).toBe(false);
@@ -868,6 +871,7 @@ test('a card that goes away during its lookup does not navigate', async ({
   await card.getByRole('button', { name: 'Request', exact: true }).click();
   await expect.poll(() => !!release).toBe(true);
   await page.goto(mountedTestAppPath('/me'));
+  await openPhoneSections(page);
   await expect(page).toHaveURL(/\/me$/);
   release!();
   await page.waitForTimeout(300);

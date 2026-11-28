@@ -11,4 +11,6 @@ export async function openPhoneSections(page: Page) {
     if (await closed.count()) await closed.first().click();
     else await page.waitForTimeout(150);
   }
+  // opening groups scrolls the page, which tucks the tab bar away; the top shows it again
+  await page.evaluate(() => window.scrollTo(0, 0));
 }

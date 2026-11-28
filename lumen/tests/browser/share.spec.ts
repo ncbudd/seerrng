@@ -188,6 +188,7 @@ for (const permissions of [32, 2]) {
     } else {
       const tabs = page.getByRole('navigation', { name: 'Tabs', exact: true });
       await tabs.locator(`a[href="${mount}/me"]`).click();
+      await openPhoneSections(page);
       const link = page.getByRole('link', {
         name: 'Open Share & Identify',
         exact: true,

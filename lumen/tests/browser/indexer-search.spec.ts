@@ -52,7 +52,6 @@ test('Indexer Search is reachable from the permission-aware mobile You menu', as
   });
 
   await page.goto(appPath('/me'));
-  await openPhoneSections(page);
   const desktop = (page.viewportSize()?.width ?? 0) >= 1040;
   if (!desktop) {
     await page
@@ -60,6 +59,8 @@ test('Indexer Search is reachable from the permission-aware mobile You menu', as
       .locator(`a[href="${appPath('/me')}"]`)
       .click();
   }
+  // after the tab: opening the folded groups scrolls, which tucks the tab bar away
+  await openPhoneSections(page);
   const link = desktop
     ? page.getByRole('link', {
         name: indexerMenuByLocale[savedLocale],

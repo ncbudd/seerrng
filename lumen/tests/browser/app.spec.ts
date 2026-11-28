@@ -806,10 +806,12 @@ test('account changes clear private API responses and preferences without reload
       .first()
   ).toBeVisible();
   await profile(page);
+  await openPhoneSections(page);
   const themeControls = page.getByRole('group', {
     name: 'Theme',
     exact: true,
   });
+  await openPhoneSections(page);
   const darkTheme = themeControls.getByRole('button', {
     name: 'Dark',
     exact: true,
@@ -847,6 +849,7 @@ test('account changes clear private API responses and preferences without reload
   fixture.hold();
   await page.getByRole('button', { name: 'Sign In', exact: true }).click();
   // Login keeps the current route (/me); the new account must start with its own preferences.
+  await openPhoneSections(page);
   await expect(
     page
       .getByRole('group', { name: 'Theme', exact: true })
@@ -1667,8 +1670,9 @@ test('movie details keep shared HD and viewer 4K availability separate', async (
   own4k = true;
   await page.clock.fastForward(181_000);
   await page.reload();
-  // HD and 4K both on the server show as one chip
-  await expect(status.getByText(/^(4K on Plex|On Plex · HD + 4K)$/)).toBeVisible();
+  // "hide" shows other users' HD copy as plain availability, so HD and the viewer's own 4K
+  // read as one chip (before: an "On Plex" chip and a "4K on Plex" chip)
+  await expect(status).toContainText('On Plex · HD + 4K');
   await expect(page.getByText('4K · Available to Other Users')).toHaveCount(0);
   await expect(page.locator('a[href*="shared-hd"]')).toHaveCount(0);
   await expect(
@@ -10017,10 +10021,12 @@ test('Classic service category bookmarks filter the Lumen administration menu', 
   await expect(
     page.getByRole('link', { name: 'Open Lidarr Services' })
   ).toBeVisible();
+  await openPhoneSections(page);
   await expect(
     page.getByRole('link', { name: 'Open Radarr Services' })
   ).toHaveCount(0);
   await page.getByRole('link', { name: 'All Settings and Tools' }).click();
+  await openPhoneSections(page);
   await expect(
     page.getByRole('link', { name: 'Open Radarr Services' })
   ).toBeVisible();

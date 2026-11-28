@@ -2765,7 +2765,7 @@ export default function Requests() {
           </Link>
           <Avatar className="avatar ph-only-avatar" />
         </div>
-        <p className="sub">
+        <p className="sub requests-sub">
           {ownSoftware
             ? t(
                 'lumen.requests.page.softwareSubtitle',

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { openPhoneSections } from './phoneSections';
 import { openDiscoveryFilters } from './discoveryFilters';
 
 const testAppPath = (path: string) =>
@@ -48,6 +49,7 @@ for (const shareEnabled of [true, false]) {
   }) => {
     await mockServer(page, { shareEnabled });
     await page.goto(testAppPath('/me'));
+    await openPhoneSections(page);
     await expect(
       page.getByRole('link', { name: 'Open Share & Identify' })
     ).toHaveCount(shareEnabled ? 1 : 0);

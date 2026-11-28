@@ -40,6 +40,7 @@ test('account title-view switch explains its shared preference in the saved loca
 
   await page.goto(testAppPath('/me'));
   await openPhoneSections(page);
+  await openPhoneSections(page);
   const expected = description[locale];
   const toggle = page.getByRole('switch').filter({ hasText: expected });
   await expect(toggle).toHaveAttribute('aria-checked', 'true');

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { openPhoneSections } from './phoneSections';
 
 const mount = process.env.LUMEN_TEST_MOUNT === '/lumen' ? '/lumen' : '';
 const appPath = (path: string) => `${mount}${path}`;
@@ -51,6 +52,7 @@ test('Indexer Search is reachable from the permission-aware mobile You menu', as
   });
 
   await page.goto(appPath('/me'));
+  await openPhoneSections(page);
   const desktop = (page.viewportSize()?.width ?? 0) >= 1040;
   if (!desktop) {
     await page
@@ -103,6 +105,7 @@ test('Indexer Search is absent from the You menu without permission', async ({
   );
 
   await page.goto(appPath('/me'));
+  await openPhoneSections(page);
   await expect(
     page.getByRole('link', { name: 'Open Indexer Search', exact: true })
   ).toHaveCount(0);

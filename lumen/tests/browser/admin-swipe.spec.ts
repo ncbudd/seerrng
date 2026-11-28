@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { openPhoneSections } from './phoneSections';
 
 const testAppPath = (path: string) =>
   `${process.env.LUMEN_TEST_MOUNT === '/lumen' ? '/lumen' : ''}${path}`;
@@ -116,6 +117,7 @@ test('Swipe settings test the provider and save enablement without resending its
     return route.fulfill({ json: saved });
   });
   await page.goto(testAppPath('/me'));
+  await openPhoneSections(page);
   await page.getByRole('link', { name: 'Open Swipe Settings' }).click();
   await page.getByLabel('Enable Swipe').check();
   await page.getByRole('combobox', { name: 'Effort' }).selectOption('high');
@@ -155,6 +157,7 @@ test('Swipe settings test the provider and save enablement without resending its
   await page.getByRole('link', { name: 'Administration', exact: true }).click();
   await expect(page).toHaveURL(/\/admin$/);
   await page.goto(testAppPath('/me'));
+  await openPhoneSections(page);
   await expect(
     page.getByRole('link', { name: 'Open Swipe', exact: true })
   ).toBeVisible();

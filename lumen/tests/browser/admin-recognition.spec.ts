@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { openPhoneSections } from './phoneSections';
 
 const locale = (
   ['en', 'fr', 'ar'].includes(process.env.LUMEN_RECOGNITION_LOCALE ?? '')
@@ -122,6 +123,7 @@ test('recognition settings retain edits after rejection and handle saved API key
     return route.fulfill({ json: saved });
   });
   await page.goto(appPath('/admin'));
+  await openPhoneSections(page);
   await page
     .getByRole('link', { name: 'Open Share and Image Recognition' })
     .click();

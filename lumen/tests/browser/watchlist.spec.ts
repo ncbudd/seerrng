@@ -1,4 +1,5 @@
 import { expect, test, type Locator } from '@playwright/test';
+import { openPhoneSections } from './phoneSections';
 
 const testMount = process.env.LUMEN_TEST_MOUNT === '/lumen' ? '/lumen' : '';
 const testAppPath = (path: string) => `${testMount}${path}`;
@@ -342,6 +343,7 @@ for (const combined of [false, true]) {
       });
     });
     await page.goto(testAppPath('/me'));
+    await openPhoneSections(page);
     await page.getByRole('link', { name: 'Open Watchlist' }).click();
     await expect(
       page.getByRole('heading', { name: 'Watchlist' })

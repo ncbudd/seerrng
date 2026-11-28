@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { openPhoneSections } from './phoneSections';
 import {
   closeDiscoveryFilters,
   openAlbumMore,
@@ -1666,7 +1667,8 @@ test('movie details keep shared HD and viewer 4K availability separate', async (
   own4k = true;
   await page.clock.fastForward(181_000);
   await page.reload();
-  await expect(status.getByText('4K on Plex', { exact: true })).toBeVisible();
+  // HD and 4K both on the server show as one chip
+  await expect(status.getByText(/^(4K on Plex|On Plex · HD + 4K)$/)).toBeVisible();
   await expect(page.getByText('4K · Available to Other Users')).toHaveCount(0);
   await expect(page.locator('a[href*="shared-hd"]')).toHaveCount(0);
   await expect(
@@ -2095,6 +2097,7 @@ test('card title preferences save only changed categories and apply to posters',
 
   // Title View is a switch under Appearance on the You page
   await page.goto(testAppPath('/me'));
+  await openPhoneSections(page);
   const toggle = page.getByRole('switch', { name: /Title View/ });
   await expect(toggle).toHaveAttribute('aria-checked', 'false');
   reject = true;
@@ -9130,6 +9133,7 @@ test('System Logs filters server entries and excludes non-admins', async ({
     });
   });
   await page.goto(testAppPath('/me'));
+  await openPhoneSections(page);
   await page.getByRole('link', { name: 'Open System Logs' }).click();
   await expect(page.getByText('Initial result')).toBeVisible();
   await page.getByRole('button', { name: 'Next Page' }).click();
@@ -9209,6 +9213,7 @@ test('Media Categories saves only changed instance switches and excludes non-adm
     return route.fulfill({ json: { enabledMediaCategories: categories } });
   });
   await page.goto(testAppPath('/me'));
+  await openPhoneSections(page);
   await page.getByRole('link', { name: 'Open Media Categories' }).click();
   await page.getByRole('checkbox', { name: 'Movies', exact: true }).uncheck();
   await page.getByRole('button', { name: 'Save Categories' }).click();
@@ -9430,6 +9435,7 @@ test('General Settings retains application edits after failure and saves only ch
     return route.fulfill({ json: saved });
   });
   await page.goto(testAppPath('/me'));
+  await openPhoneSections(page);
   await page.getByRole('link', { name: 'Open General Settings' }).click();
   const title = page.getByLabel('Application Title');
   const save = page.getByRole('button', { name: 'Save Application Settings' });
@@ -10083,6 +10089,7 @@ test('Administration search brings the Steam key field into view', async ({
     })
   );
   await page.goto(testAppPath('/admin'));
+  await openPhoneSections(page);
   await page
     .getByRole('searchbox', { name: 'Search Settings' })
     .fill('steam key');
@@ -10251,6 +10258,7 @@ test('Administration search opens the download client polling interval', async (
     route.fulfill({ json: { pollIntervalSeconds: 7, clients: [] } })
   );
   await page.goto(testAppPath('/admin'));
+  await openPhoneSections(page);
   await page
     .getByRole('searchbox', { name: 'Search Settings' })
     .fill('poll frequency');
@@ -10458,6 +10466,7 @@ test('Scheduled Jobs runs immediately and saves an edited schedule', async ({
     return route.fulfill({ json: job });
   });
   await page.goto(testAppPath('/me'));
+  await openPhoneSections(page);
   await page.getByRole('link', { name: 'Open Scheduled Jobs' }).click();
   await expect(
     page.getByRole('button', { name: 'Cancellation Unavailable' })
@@ -10630,6 +10639,7 @@ test('About SeerrNG shows installed version and respects disabled update checks'
     })
   );
   await page.goto(testAppPath('/me'));
+  await openPhoneSections(page);
   await page.getByRole('link', { name: 'Open About SeerrNG' }).click();
   await expect(page.getByText('v3.72.38', { exact: true })).toBeVisible();
   await expect(
@@ -10677,6 +10687,7 @@ test('Users lets delegated managers search without exposing the directory to mem
     });
   });
   await page.goto(testAppPath('/me'));
+  await openPhoneSections(page);
   await page.getByRole('link', { name: 'Open Users', exact: true }).click();
   await expect(page.getByText('Owner Initial')).toBeVisible();
   await page.getByLabel('Search Users').fill('Owner & admin');
@@ -11891,6 +11902,7 @@ test('General Settings shortcuts scroll to their controls after settings load', 
     ['/admin/general', 'apiKey', 'API Key', 'apikey', 'Application API Key'],
   ] as const) {
     await page.goto(testAppPath('/admin'));
+    await openPhoneSections(page);
     await page.getByRole('searchbox', { name: 'Search Settings' }).fill(query);
     await page.getByRole('link', { name: `Open ${result}` }).click();
     await expect(page).toHaveURL(`${testAppPath(pagePath)}#${anchor}`);

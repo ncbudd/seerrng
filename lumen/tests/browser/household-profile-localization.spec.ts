@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { openPhoneSections } from './phoneSections';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -83,6 +84,7 @@ for (const language of locales) {
     });
 
     await page.goto(appPath('/household/me'));
+    await openPhoneSections(page);
     await expect(page.getByRole('heading', { name: 'Member' })).toBeVisible();
     await expect(
       page.getByRole('heading', { name: language.requests })

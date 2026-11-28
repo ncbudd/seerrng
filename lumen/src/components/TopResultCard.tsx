@@ -84,7 +84,7 @@ export function TopResultCard({ top }: { top: TopResult<TopItem> }) {
             />
           ) : (
             <span
-              className={`top-result-img empty ${person ? 'round' : ''}`}
+              className={`top-result-img placeholder ${person ? 'round' : ''}`}
               aria-hidden="true"
             />
           )}

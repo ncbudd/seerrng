@@ -19,7 +19,10 @@ test.describe('search suggestions in the top search box', () => {
     await box.pressSequentially('nate st', { delay: 20 });
     const list = page.getByRole('listbox', { name: 'Search suggestions' });
     await expect(list).toBeVisible();
-    await expect(box).toHaveAttribute('aria-expanded', 'true');
+    await expect(box).toHaveAttribute(
+      'aria-controls',
+      (await list.getAttribute('id')) as string
+    );
     const intent = list.getByRole('option', {
       name: /Nate Bargatze stand-up specials/,
     });

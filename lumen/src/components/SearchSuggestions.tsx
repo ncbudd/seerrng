@@ -5,6 +5,7 @@ import {
   useEffect,
   useId,
   useMemo,
+  useRef,
   useState,
   type KeyboardEvent,
   type ReactNode,
@@ -40,6 +41,7 @@ export function useSuggestionCombobox({
   enabled,
   recent = [],
   onSearch,
+  openOnFocus = true,
 }: {
   term: string;
   enabled: boolean;
@@ -47,6 +49,11 @@ export function useSuggestionCombobox({
   recent?: string[];
   /** Runs a search for a chosen query suggestion or recent search. */
   onSearch: (query: string) => void;
+  /**
+   * False keeps the list closed when the box gains focus until something is typed (or
+   * ArrowDown): a box focused on arrival must not cover the results it shows.
+   */
+  openOnFocus?: boolean;
 }) {
   const { t } = useLumenLocale();
   const nav = useNavigate();
@@ -54,8 +61,15 @@ export function useSuggestionCombobox({
   const [focused, setFocused] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   const [active, setActive] = useState(-1);
-  const reply = useSearchSuggestions(term, enabled && focused);
   const trimmed = term.trim();
+  const reply = useSearchSuggestions(term, enabled && focused && !dismissed);
+  // typing reopens a dismissed list; a term that merely arrives with the page does not
+  const lastTerm = useRef(trimmed);
+  useEffect(() => {
+    if (lastTerm.current === trimmed) return;
+    lastTerm.current = trimmed;
+    setDismissed(false);
+  }, [trimmed]);
 
   const options = useMemo<Option[]>(() => {
     const list: Option[] = [];
@@ -106,9 +120,6 @@ export function useSuggestionCombobox({
   useEffect(() => {
     setActive(-1);
   }, [options]);
-  useEffect(() => {
-    setDismissed(false);
-  }, [trimmed]);
 
   const open = enabled && focused && !dismissed && options.length > 0;
   const choose = (option: Option) => {
@@ -126,9 +137,14 @@ export function useSuggestionCombobox({
       return true;
     }
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      if (dismissed && enabled) {
+        // a closed list opens (and asks for suggestions) before moving
+        event.preventDefault();
+        setDismissed(false);
+        return true;
+      }
       if (!options.length) return false;
       event.preventDefault();
-      setDismissed(false);
       const step = event.key === 'ArrowDown' ? 1 : -1;
       setActive((current) => {
         const next = current + step;
@@ -149,12 +165,15 @@ export function useSuggestionCombobox({
 
   const optionId = (index: number) => `${listId}-option-${index}`;
   const inputProps = {
-    role: 'combobox' as const,
-    'aria-expanded': open,
-    'aria-controls': listId,
+    // the box stays a search box (its native role); the list is tied to it by aria-controls
+    // and the highlighted option by aria-activedescendant
+    'aria-controls': open ? listId : undefined,
     'aria-autocomplete': 'list' as const,
     'aria-activedescendant': open && active >= 0 ? optionId(active) : undefined,
-    onFocus: () => setFocused(true),
+    onFocus: () => {
+      setFocused(true);
+      if (!openOnFocus) setDismissed(true);
+    },
     onBlur: () => setFocused(false),
   };
 
@@ -211,7 +230,7 @@ export function useSuggestionCombobox({
                 />
               ) : (
                 <span
-                  className={`suggest-thumb empty ${group === 'people' ? 'round' : ''}`}
+                  className={`suggest-thumb placeholder ${group === 'people' ? 'round' : ''}`}
                   aria-hidden="true"
                 />
               )}

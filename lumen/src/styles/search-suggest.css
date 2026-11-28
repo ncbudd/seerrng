@@ -102,6 +102,10 @@
 /* ---------- Top result ---------- */
 .top-result {
   display: grid;
+  /* the works row scrolls inside the card; it never widens the page */
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  max-width: 100%;
   gap: 14px;
   padding: 16px;
   border-radius: 20px;
@@ -155,7 +159,11 @@
   font-weight: 700;
   color: var(--ink-2);
 }
+.top-result-works {
+  min-width: 0;
+}
 .top-result-row {
+  min-width: 0;
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: var(--pw, 128px);

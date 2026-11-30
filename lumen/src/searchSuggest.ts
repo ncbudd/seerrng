@@ -133,7 +133,8 @@ export const suggestPath = (
   kinds?: readonly SuggestionItem['mediaType'][]
 ) =>
   `/search/suggest?q=${encodeURIComponent(term.slice(0, 100))}${
-    kinds?.length ? `&types=${kinds.join(',')}` : ''
+    // encoded: SeerrNG's request check refuses a raw comma in a query value
+    kinds?.length ? `&types=${encodeURIComponent(kinds.join(','))}` : ''
   }`;
 
 /**
@@ -195,10 +196,19 @@ export function useSearchSuggestions(
     }
     const controller = new AbortController();
     const timer = window.setTimeout(() => {
-      api<SuggestionReply>(path, {
-        signal: controller.signal,
-        invalidateCache: false,
-      })
+      const ask = (address: string) =>
+        api<SuggestionReply>(address, {
+          signal: controller.signal,
+          invalidateCache: false,
+        });
+      ask(path)
+        // nothing of the section's own kinds (the index may not know them yet): the
+        // unnarrowed list beats an empty one
+        .then((next) =>
+          kinds?.length && !next.people.length && !next.titles.length
+            ? ask(suggestPath(trimmed))
+            : next
+        )
         .then((next) => {
           if (!controller.signal.aborted) setReply(next);
         })

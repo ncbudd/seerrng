@@ -543,7 +543,7 @@
       "callsites": [
         {
           "path": "server/routes/podcast.ts",
-          "line": 1664,
+          "line": 1737,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'You are the last one following this show: unfollowing removes it.'",
@@ -1404,7 +1404,7 @@
       "callsites": [
         {
           "path": "server/routes/search.ts",
-          "line": 2439,
+          "line": 2480,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Unknown group.'",
@@ -1507,7 +1507,7 @@
       "callsites": [
         {
           "path": "server/routes/podcast.ts",
-          "line": 919,
+          "line": 988,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Cover not found.'",
@@ -1515,7 +1515,7 @@
         },
         {
           "path": "server/routes/podcast.ts",
-          "line": 924,
+          "line": 993,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Cover not found.'",
@@ -4771,7 +4771,7 @@
       "callsites": [
         {
           "path": "server/routes/podcast.ts",
-          "line": 395,
+          "line": 407,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "reason\n        ? `Audiobookshelf refused: ${reason}`\n        : 'Audiobookshelf refused the request.'",
@@ -6004,7 +6004,7 @@
       "callsites": [
         {
           "path": "server/routes/search.ts",
-          "line": 1730,
+          "line": 1735,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'LazyLibrarian, the service used for magazine searches, is unavailable. Please try again.'",
@@ -10797,7 +10797,7 @@
       "callsites": [
         {
           "path": "server/routes/podcast.ts",
-          "line": 1823,
+          "line": 1896,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Podcast charts could not be reached.'",
@@ -12386,7 +12386,7 @@
         },
         {
           "path": "server/routes/podcast.ts",
-          "line": 352,
+          "line": 364,
           "kind": "authored-message-variable",
           "field": "rawMessage",
           "expression": "error instanceof Error ? error.message : 'Unknown error'",
@@ -12394,7 +12394,7 @@
         },
         {
           "path": "server/routes/podcast.ts",
-          "line": 353,
+          "line": 365,
           "kind": "authored-message-variable",
           "field": "safeMessage",
           "expression": "apiKey\n    ? rawMessage.split(apiKey).join('[REDACTED]')\n    : rawMessage",
@@ -12402,7 +12402,7 @@
         },
         {
           "path": "server/routes/podcast.ts",
-          "line": 1819,
+          "line": 1892,
           "kind": "authored-message-field",
           "field": "errorMessage",
           "expression": "error instanceof Error ? error.message.slice(0, 300) : 'Unknown error'",
@@ -12418,7 +12418,7 @@
         },
         {
           "path": "server/routes/search.ts",
-          "line": 2381,
+          "line": 2386,
           "kind": "authored-message-field",
           "field": "errorMessage",
           "expression": "e instanceof Error ? e.message : 'Unknown error'",
@@ -13187,7 +13187,7 @@
       "callsites": [
         {
           "path": "server/routes/search.ts",
-          "line": 973,
+          "line": 978,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "'Magazine search timed out.'",
@@ -15521,7 +15521,7 @@
       "callsites": [
         {
           "path": "server/routes/podcast.ts",
-          "line": 307,
+          "line": 319,
           "kind": "authored-message-field",
           "field": "error",
           "expression": "'Feed URL must be a valid HTTP or HTTPS URL.'",
@@ -15540,7 +15540,7 @@
       "callsites": [
         {
           "path": "server/routes/podcast.ts",
-          "line": 1224,
+          "line": 1297,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'This podcast is already in the library.'",
@@ -15548,7 +15548,7 @@
         },
         {
           "path": "server/routes/podcast.ts",
-          "line": 1242,
+          "line": 1315,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'This podcast is already in the library.'",
@@ -17170,7 +17170,7 @@
       "callsites": [
         {
           "path": "server/routes/search.ts",
-          "line": 2545,
+          "line": 2589,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "`${SEARCH_SOURCE_NAMES[group]} did not answer in time.`",
@@ -18212,7 +18212,7 @@
       "callsites": [
         {
           "path": "server/routes/podcast.ts",
-          "line": 1028,
+          "line": 1101,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'You do not have permission to manage podcasts.'",
@@ -18220,7 +18220,7 @@
         },
         {
           "path": "server/routes/podcast.ts",
-          "line": 1092,
+          "line": 1165,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'You do not have permission to manage podcasts.'",
@@ -18228,7 +18228,7 @@
         },
         {
           "path": "server/routes/podcast.ts",
-          "line": 1353,
+          "line": 1426,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'You do not have permission to manage podcasts.'",
@@ -18236,7 +18236,7 @@
         },
         {
           "path": "server/routes/podcast.ts",
-          "line": 1546,
+          "line": 1619,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'You do not have permission to manage podcasts.'",
@@ -20888,7 +20888,7 @@
         },
         {
           "path": "server/routes/podcast.ts",
-          "line": 1033,
+          "line": 1106,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Request body must be a JSON object.'",
@@ -20896,7 +20896,7 @@
         },
         {
           "path": "server/routes/podcast.ts",
-          "line": 1098,
+          "line": 1171,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Request body must be a JSON object.'",
@@ -20904,7 +20904,7 @@
         },
         {
           "path": "server/routes/podcast.ts",
-          "line": 1359,
+          "line": 1432,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Request body must be a JSON object.'",
@@ -20912,7 +20912,7 @@
         },
         {
           "path": "server/routes/podcast.ts",
-          "line": 1552,
+          "line": 1625,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Request body must be a JSON object.'",
@@ -21999,7 +21999,7 @@
       "callsites": [
         {
           "path": "server/routes/podcast.ts",
-          "line": 375,
+          "line": 387,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Podcast not found.'",
@@ -22007,7 +22007,7 @@
         },
         {
           "path": "server/routes/podcast.ts",
-          "line": 838,
+          "line": 907,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Podcast not found.'",
@@ -22015,7 +22015,7 @@
         },
         {
           "path": "server/routes/podcast.ts",
-          "line": 1409,
+          "line": 1482,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Podcast not found.'",
@@ -22023,7 +22023,7 @@
         },
         {
           "path": "server/routes/podcast.ts",
-          "line": 1501,
+          "line": 1574,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Podcast not found.'",
@@ -22031,7 +22031,7 @@
         },
         {
           "path": "server/routes/podcast.ts",
-          "line": 1580,
+          "line": 1653,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Podcast not found.'",
@@ -22039,7 +22039,7 @@
         },
         {
           "path": "server/routes/podcast.ts",
-          "line": 1611,
+          "line": 1684,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Podcast not found.'",
@@ -22047,7 +22047,7 @@
         },
         {
           "path": "server/routes/podcast.ts",
-          "line": 1615,
+          "line": 1688,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Podcast not found.'",
@@ -22055,7 +22055,7 @@
         },
         {
           "path": "server/routes/podcast.ts",
-          "line": 1650,
+          "line": 1723,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Podcast not found.'",
@@ -22063,7 +22063,7 @@
         },
         {
           "path": "server/routes/podcast.ts",
-          "line": 1659,
+          "line": 1732,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Podcast not found.'",
@@ -22071,7 +22071,7 @@
         },
         {
           "path": "server/routes/podcast.ts",
-          "line": 1709,
+          "line": 1782,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Podcast not found.'",
@@ -22079,7 +22079,7 @@
         },
         {
           "path": "server/routes/podcast.ts",
-          "line": 1749,
+          "line": 1822,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Podcast not found.'",
@@ -23465,7 +23465,7 @@
       "callsites": [
         {
           "path": "server/routes/podcast.ts",
-          "line": 1153,
+          "line": 1226,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "`Episode keys must be an array of 1 to ${MAX_DOWNLOAD_KEYS} items.`",
@@ -23479,7 +23479,7 @@
         },
         {
           "path": "server/routes/podcast.ts",
-          "line": 1385,
+          "line": 1458,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "`Episode keys must be an array of 1 to ${MAX_DOWNLOAD_KEYS} items.`",
@@ -23799,7 +23799,7 @@
         },
         {
           "path": "server/routes/podcast.ts",
-          "line": 289,
+          "line": 301,
           "kind": "authored-message-field",
           "field": "error",
           "expression": "`${options.fieldName} must be an integer between ${options.min} and ${options.max}.`",
@@ -23891,7 +23891,7 @@
       "callsites": [
         {
           "path": "server/routes/podcast.ts",
-          "line": 1137,
+          "line": 1210,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "`Download latest count must be an integer between 0 and ${MAX_SUBSCRIBE_DOWNLOAD_LATEST}.`",
@@ -24257,7 +24257,7 @@
       "callsites": [
         {
           "path": "server/routes/search.ts",
-          "line": 2601,
+          "line": 2645,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Unable to retrieve keyword search results.'",
@@ -24899,7 +24899,7 @@
         },
         {
           "path": "server/routes/search.ts",
-          "line": 1492,
+          "line": 1497,
           "kind": "authored-message-field",
           "field": "error",
           "expression": "'OK'",
@@ -24907,7 +24907,7 @@
         },
         {
           "path": "server/routes/search.ts",
-          "line": 1854,
+          "line": 1859,
           "kind": "authored-message-field",
           "field": "error",
           "expression": "'OK'",
@@ -25560,7 +25560,7 @@
       "callsites": [
         {
           "path": "server/routes/podcast.ts",
-          "line": 1123,
+          "line": 1196,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Auto-download flag must be a boolean.'",
@@ -25568,7 +25568,7 @@
         },
         {
           "path": "server/routes/podcast.ts",
-          "line": 1562,
+          "line": 1635,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Auto-download flag must be a boolean.'",
@@ -25969,7 +25969,7 @@
       "callsites": [
         {
           "path": "server/routes/search.ts",
-          "line": 1686,
+          "line": 1691,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "bookFormat === 'audiobook'\n              ? 'The configured audiobook catalog is unavailable. Please try again.'\n              : 'Open Library and configured book catalogs are unavailable. Please try again.'",
@@ -27083,7 +27083,7 @@
       "callsites": [
         {
           "path": "server/routes/search.ts",
-          "line": 1656,
+          "line": 1661,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'MusicBrainz, the service used for music searches, timed out or is unavailable. Please try again.'",
@@ -27188,7 +27188,7 @@
         },
         {
           "path": "server/routes/search.ts",
-          "line": 1716,
+          "line": 1721,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'ComicVine, the service used for comic searches, timed out or is unavailable. Please try again.'",
@@ -29222,7 +29222,7 @@
       "callsites": [
         {
           "path": "server/routes/podcast.ts",
-          "line": 406,
+          "line": 418,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Audiobookshelf could not be reached.'",
@@ -29230,7 +29230,7 @@
         },
         {
           "path": "server/routes/podcast.ts",
-          "line": 1195,
+          "line": 1268,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Audiobookshelf could not be reached.'",
@@ -31714,7 +31714,7 @@
       "callsites": [
         {
           "path": "server/routes/podcast.ts",
-          "line": 1606,
+          "line": 1679,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Your account has no Audiobookshelf account to follow with.'",
@@ -31722,7 +31722,7 @@
         },
         {
           "path": "server/routes/podcast.ts",
-          "line": 1645,
+          "line": 1718,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Your account has no Audiobookshelf account to follow with.'",
@@ -37010,7 +37010,7 @@
       "callsites": [
         {
           "path": "server/routes/podcast.ts",
-          "line": 371,
+          "line": 383,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Audiobookshelf rejected the request. Check its API key permissions.'",
@@ -39849,7 +39849,7 @@
       "callsites": [
         {
           "path": "server/routes/search.ts",
-          "line": 2532,
+          "line": 2575,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Search failed.'",
@@ -40276,7 +40276,7 @@
       "callsites": [
         {
           "path": "server/routes/podcast.ts",
-          "line": 258,
+          "line": 270,
           "kind": "authored-message-field",
           "field": "error",
           "expression": "'Invalid podcast ID.'",
@@ -42373,7 +42373,7 @@
       "callsites": [
         {
           "path": "server/routes/podcast.ts",
-          "line": 464,
+          "line": 476,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Podcasts are not set up.'",
@@ -42381,7 +42381,7 @@
         },
         {
           "path": "server/routes/podcast.ts",
-          "line": 473,
+          "line": 485,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Podcasts are not set up.'",
@@ -42707,7 +42707,7 @@
       "callsites": [
         {
           "path": "server/routes/podcast.ts",
-          "line": 1173,
+          "line": 1246,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Download-all flag must be a boolean.'",
@@ -43392,7 +43392,7 @@
       "callsites": [
         {
           "path": "server/routes/search.ts",
-          "line": 1703,
+          "line": 1708,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'The author catalogs timed out or are unavailable. Please try again.'",
@@ -43829,7 +43829,7 @@
       "callsites": [
         {
           "path": "server/routes/podcast.ts",
-          "line": 1369,
+          "line": 1442,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'The all flag must be a boolean.'",
@@ -44189,7 +44189,7 @@
       "callsites": [
         {
           "path": "server/routes/search.ts",
-          "line": 2629,
+          "line": 2673,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Unable to retrieve company search results.'",
@@ -48070,7 +48070,7 @@
       "callsites": [
         {
           "path": "server/routes/search.ts",
-          "line": 1099,
+          "line": 1104,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Music filters require the Music media type.'",
@@ -48911,7 +48911,7 @@
       "callsites": [
         {
           "path": "server/routes/search.ts",
-          "line": 1608,
+          "line": 1613,
           "kind": "authored-message-field",
           "field": "errorMessage",
           "expression": "'Provider did not finish before the global search deadline.'",
@@ -49073,7 +49073,7 @@
       "callsites": [
         {
           "path": "server/routes/search.ts",
-          "line": 1686,
+          "line": 1691,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "bookFormat === 'audiobook'\n              ? 'The configured audiobook catalog is unavailable. Please try again.'\n              : 'Open Library and configured book catalogs are unavailable. Please try again.'",
@@ -49563,7 +49563,7 @@
       "callsites": [
         {
           "path": "server/routes/podcast.ts",
-          "line": 1179,
+          "line": 1252,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Ask for chosen episodes or for all of them, not both.'",
@@ -49571,7 +49571,7 @@
         },
         {
           "path": "server/routes/podcast.ts",
-          "line": 1373,
+          "line": 1446,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Ask for chosen episodes or for all of them, not both.'",
@@ -50449,7 +50449,7 @@
       "callsites": [
         {
           "path": "server/routes/podcast.ts",
-          "line": 1687,
+          "line": 1760,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'You do not have permission to change podcast cleanup.'",
@@ -52504,7 +52504,7 @@
         },
         {
           "path": "server/routes/podcast.ts",
-          "line": 1038,
+          "line": 1111,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Unexpected field in request body.'",
@@ -52512,7 +52512,7 @@
         },
         {
           "path": "server/routes/podcast.ts",
-          "line": 1110,
+          "line": 1183,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Unexpected field in request body.'",
@@ -52520,7 +52520,7 @@
         },
         {
           "path": "server/routes/podcast.ts",
-          "line": 1364,
+          "line": 1437,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Unexpected field in request body.'",
@@ -52528,7 +52528,7 @@
         },
         {
           "path": "server/routes/podcast.ts",
-          "line": 1557,
+          "line": 1630,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Unexpected field in request body.'",
@@ -54356,7 +54356,7 @@
       "callsites": [
         {
           "path": "server/routes/search.ts",
-          "line": 2386,
+          "line": 2391,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Unable to retrieve search results.'",
@@ -55197,7 +55197,7 @@
       "callsites": [
         {
           "path": "server/routes/search.ts",
-          "line": 1126,
+          "line": 1131,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Format can only be used with book searches.'",
@@ -56872,7 +56872,7 @@
       "callsites": [
         {
           "path": "server/routes/search.ts",
-          "line": 1647,
+          "line": 1652,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Artist search is temporarily unavailable. Please try again.'",
@@ -60306,7 +60306,7 @@
       "callsites": [
         {
           "path": "server/routes/podcast.ts",
-          "line": 1414,
+          "line": 1487,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'This podcast does not have a valid feed URL.'",
@@ -63829,6 +63829,25 @@
       ]
     },
     {
+      "key": "me559fb2baa5583dc125a",
+      "id": "utils.ApiMessage.me559fb2baa5583dc125a",
+      "source": "Podcast search failed.",
+      "defaultMessage": "Podcast search failed.",
+      "sourceHash": "e559fb2baa5583dc125ac4b405dd2109eb3ac753a04ddad45787104d072eb34b",
+      "parts": ["Podcast search failed."],
+      "parameterCount": 0,
+      "callsites": [
+        {
+          "path": "server/routes/search.ts",
+          "line": 2435,
+          "kind": "authored-message-field",
+          "field": "message",
+          "expression": "'Podcast search failed.'",
+          "captured": []
+        }
+      ]
+    },
+    {
       "key": "me55b992f78aa287b2d60",
       "id": "utils.ApiMessage.me55b992f78aa287b2d60",
       "source": "Bookshelf returned an invalid book response.",
@@ -64664,7 +64683,7 @@
       "callsites": [
         {
           "path": "server/routes/podcast.ts",
-          "line": 395,
+          "line": 407,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "reason\n        ? `Audiobookshelf refused: ${reason}`\n        : 'Audiobookshelf refused the request.'",
@@ -64678,7 +64697,7 @@
         },
         {
           "path": "server/routes/podcast.ts",
-          "line": 395,
+          "line": 407,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "reason\n        ? `Audiobookshelf refused: ${reason}`\n        : 'Audiobookshelf refused the request.'",
@@ -65251,7 +65270,7 @@
         },
         {
           "path": "server/routes/podcast.ts",
-          "line": 324,
+          "line": 336,
           "kind": "authored-message-field",
           "field": "error",
           "expression": "'Feed URL must point to a public address.'",
@@ -70439,7 +70458,7 @@
       "callsites": [
         {
           "path": "server/routes/podcast.ts",
-          "line": 346,
+          "line": 358,
           "kind": "authored-message-field",
           "field": "error",
           "expression": "'Invalid podcast genre.'",
@@ -70548,7 +70567,7 @@
       "callsites": [
         {
           "path": "server/routes/podcast.ts",
-          "line": 1697,
+          "line": 1770,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Body must be { enabled: boolean }.'",
@@ -87860,7 +87879,7 @@
     },
     {
       "path": "server/routes/podcast.ts",
-      "line": 351,
+      "line": 363,
       "kind": "authored-message-variable",
       "field": "sanitizeAbsErrorMessage",
       "expression": "(error: unknown, apiKey?: string): string => {\n  const rawMessage = error instanceof Error ? error.message : 'Unknown error';\n  const safeMessage = apiKey\n    ? rawMessage.split(apiKey).join('[REDACTED]')\n    : rawMessage;\n  return safeMessage.slice(0, 300);\n}",
@@ -87869,7 +87888,7 @@
     },
     {
       "path": "server/routes/podcast.ts",
-      "line": 352,
+      "line": 364,
       "kind": "authored-message-variable",
       "field": "rawMessage",
       "expression": "error instanceof Error ? error.message : 'Unknown error'",
@@ -87878,7 +87897,7 @@
     },
     {
       "path": "server/routes/podcast.ts",
-      "line": 353,
+      "line": 365,
       "kind": "authored-message-variable",
       "field": "safeMessage",
       "expression": "apiKey\n    ? rawMessage.split(apiKey).join('[REDACTED]')\n    : rawMessage",
@@ -87887,7 +87906,7 @@
     },
     {
       "path": "server/routes/podcast.ts",
-      "line": 353,
+      "line": 365,
       "kind": "authored-message-variable",
       "field": "safeMessage",
       "expression": "apiKey\n    ? rawMessage.split(apiKey).join('[REDACTED]')\n    : rawMessage",
@@ -87896,7 +87915,7 @@
     },
     {
       "path": "server/routes/podcast.ts",
-      "line": 356,
+      "line": 368,
       "kind": "message-helper-return",
       "field": "message",
       "expression": "safeMessage.slice(0, 300)",
@@ -87905,7 +87924,7 @@
     },
     {
       "path": "server/routes/podcast.ts",
-      "line": 359,
+      "line": 371,
       "kind": "authored-message-variable",
       "field": "handlePodcastError",
       "expression": "(\n  res: Response,\n  error: unknown,\n  apiKey = getSettings().audiobookshelf?.apiKey\n): Response => {\n  if (error instanceof AudiobookshelfAuthError) {\n    logger.warn('Audiobookshelf rejected podcast API request', {\n      label: 'Podcast API',\n      upstreamStatus: error.status,\n    });\n    return res.status(502).json({\n      message:\n        'Audiobookshelf rejected the request. Check its API key permissions.',\n    });\n  }\n  if (error instanceof AudiobookshelfNotFoundError) {\n    return res.status(404).json({ message: 'Podcast not found.' });\n  }\n  if (error instanceof PodcastFeedError) {\n    return res\n      .status(error.kind === 'unreachable' ? 502 : 400)\n      .json({ message: error.message });\n  }\n  if (error instanceof PodcastProxyUnavailableError) {\n    return res.status(503).json({ message: error.message });\n  }\n  if (error instanceof AudiobookshelfRequestError) {\n    const reason = error.reason\n      ? sanitizeAbsErrorMessage(new Error(error.reason), apiKey).slice(0, 200)\n      : null;\n    logger.warn('Audiobookshelf refused a podcast API request', {\n      label: 'Podcast API',\n      upstreamStatus: error.status,\n      reason,\n    });\n    return res.status(400).json({\n      message: reason\n        ? `Audiobookshelf refused: ${reason}`\n        : 'Audiobookshelf refused the request.',\n    });\n  }\n  logger.warn('Audiobookshelf podcast API request failed', {\n    label: 'Podcast API',\n    errorMessage: sanitizeAbsErrorMessage(error, apiKey),\n  });\n  return res\n    .status(502)\n    .json({ message: 'Audiobookshelf could not be reached.' });\n}",
@@ -87914,7 +87933,7 @@
     },
     {
       "path": "server/routes/podcast.ts",
-      "line": 369,
+      "line": 381,
       "kind": "message-helper-return",
       "field": "message",
       "expression": "res.status(502).json({\n      message:\n        'Audiobookshelf rejected the request. Check its API key permissions.',\n    })",
@@ -87923,7 +87942,7 @@
     },
     {
       "path": "server/routes/podcast.ts",
-      "line": 375,
+      "line": 387,
       "kind": "message-helper-return",
       "field": "message",
       "expression": "res.status(404).json({ message: 'Podcast not found.' })",
@@ -87932,7 +87951,7 @@
     },
     {
       "path": "server/routes/podcast.ts",
-      "line": 378,
+      "line": 390,
       "kind": "message-helper-return",
       "field": "message",
       "expression": "res\n      .status(error.kind === 'unreachable' ? 502 : 400)\n      .json({ message: error.message })",
@@ -87941,7 +87960,7 @@
     },
     {
       "path": "server/routes/podcast.ts",
-      "line": 380,
+      "line": 392,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "error.message",
@@ -87950,7 +87969,7 @@
     },
     {
       "path": "server/routes/podcast.ts",
-      "line": 383,
+      "line": 395,
       "kind": "message-helper-return",
       "field": "message",
       "expression": "res.status(503).json({ message: error.message })",
@@ -87959,7 +87978,7 @@
     },
     {
       "path": "server/routes/podcast.ts",
-      "line": 383,
+      "line": 395,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "error.message",
@@ -87968,7 +87987,7 @@
     },
     {
       "path": "server/routes/podcast.ts",
-      "line": 386,
+      "line": 398,
       "kind": "authored-message-variable",
       "field": "reason",
       "expression": "error.reason\n      ? sanitizeAbsErrorMessage(new Error(error.reason), apiKey).slice(0, 200)\n      : null",
@@ -87977,7 +87996,7 @@
     },
     {
       "path": "server/routes/podcast.ts",
-      "line": 386,
+      "line": 398,
       "kind": "authored-message-variable",
       "field": "reason",
       "expression": "error.reason\n      ? sanitizeAbsErrorMessage(new Error(error.reason), apiKey).slice(0, 200)\n      : null",
@@ -87986,7 +88005,7 @@
     },
     {
       "path": "server/routes/podcast.ts",
-      "line": 387,
+      "line": 399,
       "kind": "app-error-candidate",
       "field": "message",
       "expression": "error.reason",
@@ -87995,7 +88014,7 @@
     },
     {
       "path": "server/routes/podcast.ts",
-      "line": 394,
+      "line": 406,
       "kind": "message-helper-return",
       "field": "message",
       "expression": "res.status(400).json({\n      message: reason\n        ? `Audiobookshelf refused: ${reason}`\n        : 'Audiobookshelf refused the request.',\n    })",
@@ -88004,7 +88023,7 @@
     },
     {
       "path": "server/routes/podcast.ts",
-      "line": 402,
+      "line": 414,
       "kind": "authored-message-field",
       "field": "errorMessage",
       "expression": "sanitizeAbsErrorMessage(error, apiKey)",
@@ -88013,7 +88032,7 @@
     },
     {
       "path": "server/routes/podcast.ts",
-      "line": 404,
+      "line": 416,
       "kind": "message-helper-return",
       "field": "message",
       "expression": "res\n    .status(502)\n    .json({ message: 'Audiobookshelf could not be reached.' })",
@@ -88022,7 +88041,7 @@
     },
     {
       "path": "server/routes/podcast.ts",
-      "line": 573,
+      "line": 585,
       "kind": "authored-message-field",
       "field": "errorMessage",
       "expression": "sanitizeAbsErrorMessage(error, configured.settings.apiKey)",
@@ -88031,7 +88050,7 @@
     },
     {
       "path": "server/routes/podcast.ts",
-      "line": 744,
+      "line": 813,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "parsedPage.error",
@@ -88040,7 +88059,7 @@
     },
     {
       "path": "server/routes/podcast.ts",
-      "line": 754,
+      "line": 823,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "parsedLimit.error",
@@ -88049,7 +88068,7 @@
     },
     {
       "path": "server/routes/podcast.ts",
-      "line": 766,
+      "line": 835,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "parsedSort.error",
@@ -88058,7 +88077,7 @@
     },
     {
       "path": "server/routes/podcast.ts",
-      "line": 827,
+      "line": 896,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "parsedId.error",
@@ -88067,7 +88086,7 @@
     },
     {
       "path": "server/routes/podcast.ts",
-      "line": 900,
+      "line": 969,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "parsedId.error",
@@ -88076,7 +88095,7 @@
     },
     {
       "path": "server/routes/podcast.ts",
-      "line": 930,
+      "line": 999,
       "kind": "response-body",
       "field": "body",
       "expression": "cover.buffer",
@@ -88085,7 +88104,7 @@
     },
     {
       "path": "server/routes/podcast.ts",
-      "line": 942,
+      "line": 1011,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "parsedQuery.error",
@@ -88094,7 +88113,7 @@
     },
     {
       "path": "server/routes/podcast.ts",
-      "line": 1002,
+      "line": 1075,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "parsedFeedUrl.error",
@@ -88103,7 +88122,7 @@
     },
     {
       "path": "server/routes/podcast.ts",
-      "line": 1043,
+      "line": 1116,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "parsedFeedUrl.error",
@@ -88112,7 +88131,7 @@
     },
     {
       "path": "server/routes/podcast.ts",
-      "line": 1115,
+      "line": 1188,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "parsedFeedUrl.error",
@@ -88121,7 +88140,7 @@
     },
     {
       "path": "server/routes/podcast.ts",
-      "line": 1163,
+      "line": 1236,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "parsedKey.error",
@@ -88130,7 +88149,7 @@
     },
     {
       "path": "server/routes/podcast.ts",
-      "line": 1214,
+      "line": 1287,
       "kind": "authored-message-field",
       "field": "errorMessage",
       "expression": "sanitizeAbsErrorMessage(error, ctx.settings.apiKey)",
@@ -88139,7 +88158,7 @@
     },
     {
       "path": "server/routes/podcast.ts",
-      "line": 1302,
+      "line": 1375,
       "kind": "authored-message-field",
       "field": "errorMessage",
       "expression": "sanitizeAbsErrorMessage(error, context.settings.apiKey)",
@@ -88148,7 +88167,7 @@
     },
     {
       "path": "server/routes/podcast.ts",
-      "line": 1328,
+      "line": 1401,
       "kind": "authored-message-field",
       "field": "errorMessage",
       "expression": "sanitizeAbsErrorMessage(error, context.settings.apiKey)",
@@ -88157,7 +88176,7 @@
     },
     {
       "path": "server/routes/podcast.ts",
-      "line": 1347,
+      "line": 1420,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "parsedId.error",
@@ -88166,7 +88185,7 @@
     },
     {
       "path": "server/routes/podcast.ts",
-      "line": 1395,
+      "line": 1468,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "parsedKey.error",
@@ -88175,7 +88194,7 @@
     },
     {
       "path": "server/routes/podcast.ts",
-      "line": 1469,
+      "line": 1542,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "parsedId.error",
@@ -88184,7 +88203,7 @@
     },
     {
       "path": "server/routes/podcast.ts",
-      "line": 1479,
+      "line": 1552,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "parsedPage.error",
@@ -88193,7 +88212,7 @@
     },
     {
       "path": "server/routes/podcast.ts",
-      "line": 1488,
+      "line": 1561,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "parsedLimit.error",
@@ -88202,7 +88221,7 @@
     },
     {
       "path": "server/routes/podcast.ts",
-      "line": 1540,
+      "line": 1613,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "parsedId.error",
@@ -88211,7 +88230,7 @@
     },
     {
       "path": "server/routes/podcast.ts",
-      "line": 1597,
+      "line": 1670,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "parsedId.error",
@@ -88220,7 +88239,7 @@
     },
     {
       "path": "server/routes/podcast.ts",
-      "line": 1635,
+      "line": 1708,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "parsedId.error",
@@ -88229,7 +88248,7 @@
     },
     {
       "path": "server/routes/podcast.ts",
-      "line": 1683,
+      "line": 1756,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "parsedId.error",
@@ -88238,7 +88257,7 @@
     },
     {
       "path": "server/routes/podcast.ts",
-      "line": 1734,
+      "line": 1807,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "parsedId.error",
@@ -88247,7 +88266,7 @@
     },
     {
       "path": "server/routes/podcast.ts",
-      "line": 1772,
+      "line": 1845,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "parsedGenre.error",
@@ -88256,7 +88275,7 @@
     },
     {
       "path": "server/routes/podcast.ts",
-      "line": 1782,
+      "line": 1855,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "parsedLimit.error",
@@ -88265,7 +88284,7 @@
     },
     {
       "path": "server/routes/podcast.ts",
-      "line": 1819,
+      "line": 1892,
       "kind": "authored-message-field",
       "field": "errorMessage",
       "expression": "error instanceof Error ? error.message.slice(0, 300) : 'Unknown error'",
@@ -88274,7 +88293,7 @@
     },
     {
       "path": "server/routes/podcast.ts",
-      "line": 1851,
+      "line": 1924,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "parsedLimit.error",
@@ -90191,7 +90210,7 @@
     },
     {
       "path": "server/routes/search.ts",
-      "line": 263,
+      "line": 268,
       "kind": "message-helper-expression",
       "field": "message",
       "expression": "({ error })",
@@ -90200,7 +90219,7 @@
     },
     {
       "path": "server/routes/search.ts",
-      "line": 383,
+      "line": 388,
       "kind": "authored-message-field",
       "field": "reason",
       "expression": "'intent' as const",
@@ -90209,7 +90228,7 @@
     },
     {
       "path": "server/routes/search.ts",
-      "line": 398,
+      "line": 403,
       "kind": "authored-message-field",
       "field": "reason",
       "expression": "'intent' as const",
@@ -90218,7 +90237,7 @@
     },
     {
       "path": "server/routes/search.ts",
-      "line": 422,
+      "line": 427,
       "kind": "authored-message-field",
       "field": "reason",
       "expression": "'match' as const",
@@ -90227,7 +90246,7 @@
     },
     {
       "path": "server/routes/search.ts",
-      "line": 615,
+      "line": 620,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "parsed.error",
@@ -90236,7 +90255,7 @@
     },
     {
       "path": "server/routes/search.ts",
-      "line": 1059,
+      "line": 1064,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "parsedQuery.error",
@@ -90245,7 +90264,7 @@
     },
     {
       "path": "server/routes/search.ts",
-      "line": 1076,
+      "line": 1081,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "parsedLanguage.error",
@@ -90254,7 +90273,7 @@
     },
     {
       "path": "server/routes/search.ts",
-      "line": 1088,
+      "line": 1093,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "parsedType.error",
@@ -90263,7 +90282,7 @@
     },
     {
       "path": "server/routes/search.ts",
-      "line": 1093,
+      "line": 1098,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "parsedMusicFilters.error",
@@ -90272,7 +90291,7 @@
     },
     {
       "path": "server/routes/search.ts",
-      "line": 1109,
+      "line": 1114,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "parsedResultFilter.error",
@@ -90281,7 +90300,7 @@
     },
     {
       "path": "server/routes/search.ts",
-      "line": 1120,
+      "line": 1125,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "parsedFormat.error",
@@ -90290,7 +90309,7 @@
     },
     {
       "path": "server/routes/search.ts",
-      "line": 2381,
+      "line": 2386,
       "kind": "authored-message-field",
       "field": "errorMessage",
       "expression": "e instanceof Error ? e.message : 'Unknown error'",
@@ -90299,43 +90318,7 @@
     },
     {
       "path": "server/routes/search.ts",
-      "line": 2428,
-      "kind": "authored-message-field",
-      "field": "message",
-      "expression": "parsedQuery.error",
-      "source": "{value0}",
-      "reason": "dynamic/provider/user value"
-    },
-    {
-      "path": "server/routes/search.ts",
-      "line": 2552,
-      "kind": "authored-message-variable",
-      "field": "error",
-      "expression": "'error' in outcome\n            ? outcome.error\n            : {\n                status: outcome.status,\n                message: String(outcome.body.message ?? 'Search failed.'),\n              }",
-      "source": "{value0}",
-      "reason": "dynamic/provider/user value"
-    },
-    {
-      "path": "server/routes/search.ts",
-      "line": 2552,
-      "kind": "authored-message-variable",
-      "field": "error",
-      "expression": "'error' in outcome\n            ? outcome.error\n            : {\n                status: outcome.status,\n                message: String(outcome.body.message ?? 'Search failed.'),\n              }",
-      "source": "{value0}",
-      "reason": "dynamic/provider/user value"
-    },
-    {
-      "path": "server/routes/search.ts",
-      "line": 2556,
-      "kind": "authored-message-field",
-      "field": "message",
-      "expression": "String(outcome.body.message ?? 'Search failed.')",
-      "source": "{value0}",
-      "reason": "dynamic/provider/user value"
-    },
-    {
-      "path": "server/routes/search.ts",
-      "line": 2581,
+      "line": 2469,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "parsedQuery.error",
@@ -90345,15 +90328,33 @@
     {
       "path": "server/routes/search.ts",
       "line": 2596,
-      "kind": "authored-message-field",
-      "field": "errorMessage",
-      "expression": "e.message",
+      "kind": "authored-message-variable",
+      "field": "error",
+      "expression": "'error' in outcome\n            ? outcome.error\n            : {\n                status: outcome.status,\n                message: String(outcome.body.message ?? 'Search failed.'),\n              }",
       "source": "{value0}",
       "reason": "dynamic/provider/user value"
     },
     {
       "path": "server/routes/search.ts",
-      "line": 2609,
+      "line": 2596,
+      "kind": "authored-message-variable",
+      "field": "error",
+      "expression": "'error' in outcome\n            ? outcome.error\n            : {\n                status: outcome.status,\n                message: String(outcome.body.message ?? 'Search failed.'),\n              }",
+      "source": "{value0}",
+      "reason": "dynamic/provider/user value"
+    },
+    {
+      "path": "server/routes/search.ts",
+      "line": 2600,
+      "kind": "authored-message-field",
+      "field": "message",
+      "expression": "String(outcome.body.message ?? 'Search failed.')",
+      "source": "{value0}",
+      "reason": "dynamic/provider/user value"
+    },
+    {
+      "path": "server/routes/search.ts",
+      "line": 2625,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "parsedQuery.error",
@@ -90362,7 +90363,25 @@
     },
     {
       "path": "server/routes/search.ts",
-      "line": 2624,
+      "line": 2640,
+      "kind": "authored-message-field",
+      "field": "errorMessage",
+      "expression": "e.message",
+      "source": "{value0}",
+      "reason": "dynamic/provider/user value"
+    },
+    {
+      "path": "server/routes/search.ts",
+      "line": 2653,
+      "kind": "authored-message-field",
+      "field": "message",
+      "expression": "parsedQuery.error",
+      "source": "{value0}",
+      "reason": "dynamic/provider/user value"
+    },
+    {
+      "path": "server/routes/search.ts",
+      "line": 2668,
       "kind": "authored-message-field",
       "field": "errorMessage",
       "expression": "e.message",

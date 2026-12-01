@@ -763,6 +763,8 @@ export const apiMessages: Record<
   m33a8257665edf65efe72: 'Invalid video metadata identity',
   m33abb2951dc0eddba6a0:
     'BookshelfNG returned an incomplete media-move preview.',
+  m33c5894308f0ed2b18bc:
+    "We couldn''t get this one. You can try again, and if it still doesn''t work, let your admin know.",
   m33ff02e02159709e7933: 'No confident MusicBrainz album match was found.',
   m341d69c958e518fc2c5b: 'Aurral returned an invalid health response.',
   m341e904f7bfcf9040d4d:
@@ -2419,6 +2421,8 @@ export const apiMessages: Record<
   ma40e83bcf0de16949144:
     'Add an account username and password in Settings > Services > Reader Apps first.',
   ma410cadb87bcb2f1c743: 'Invalid blocklist payload.',
+  ma411d53592e6ee7feef3:
+    "Getting this ready. It will show as available once it''s in the library.",
   ma42012334ccc146fa6c8: 'Select between 1 and {value0} unique authors.',
   ma437c793ada67ec5f158: 'BookOrbit account is invalid.',
   ma451bae396b20746f5ac: 'Invalid Simkl watched episode lookup.',
@@ -2469,6 +2473,8 @@ export const apiMessages: Record<
   ma7fbc5c2e99a0f80fd56:
     'Trakt API request failed: {value0} {value1} returned {value2}',
   ma81c93a141fa6cdf534f: 'Kind must be albums or artists.',
+  ma82d0053fa897a95f8a0:
+    "There''s no copy to get right now. You can try again later.",
   ma842fb261abd76baed82: '{value0} does not match its certificate.',
   ma856bf13473674a9d243: 'Choose a system assigned to this emulation category.',
   ma86f986da6ecd7ae2d47: 'Tunerr settings could not be saved.',

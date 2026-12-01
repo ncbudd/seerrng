@@ -8010,4 +8010,27 @@ export const messages = {
   'lumen.bookDetail.edition': 'Edition',
   'lumen.bookDetail.ebookEpub': 'Ebook · EPUB',
   'lumen.bookDetail.pageCount': '{count} pages',
+  'lumen.member.adminOnlyTitle': 'This page is for admins',
+  'lumen.member.adminOnlyBody':
+    'Only your admin can open it. Everything you can use is in Discover, Search, Requests and You.',
+  'lumen.member.notAvailable':
+    'This isn’t available on this server. Ask your admin.',
+  'lumen.member.askAdmin': 'Ask your admin if you’d like it.',
+  'lumen.bookRecommendations.memberUnavailable':
+    'Book recommendations aren’t set up for your account. Ask your admin.',
+  'lumen.request.undo': 'Undo',
+  'lumen.request.undone': 'Request cancelled.',
+  'lumen.request.undoFailed':
+    'Couldn’t cancel it here. You can cancel it in Requests.',
+  'lumen.request.confirmMovieTitle': 'Request {title}?',
+  'lumen.request.confirmMovieBody': 'It starts downloading right away.',
+  'lumen.request.notNow': 'Not now',
+  'lumen.detail.thisMovie': 'this movie',
+  'lumen.tv.alsoGetNewSeasons': 'Also get new seasons when they air',
+  'lumen.tv.notAiredYet': 'Not aired yet',
+  'lumen.tv.nextEpisodes.one': 'Gets the next episode as you watch',
+  'lumen.tv.nextEpisodes.many': 'Gets the next {count} episodes as you watch',
+  'lumen.requests.row.nextEpisode': 'Next episode, as you watch',
+  'lumen.requests.row.episodesAhead':
+    'Keeps {count} episodes ahead as you watch',
 } as const;

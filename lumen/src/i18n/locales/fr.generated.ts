@@ -8797,4 +8797,31 @@ export const messages = {
   'lumen.bookDetail.edition': 'Édition',
   'lumen.bookDetail.ebookEpub': 'Livre numérique · EPUB',
   'lumen.bookDetail.pageCount': '{count} pages',
+  'lumen.member.adminOnlyTitle': 'Cette page est réservée aux administrateurs',
+  'lumen.member.adminOnlyBody':
+    'Seul votre administrateur peut l’ouvrir. Tout ce que vous pouvez utiliser se trouve dans Découvrir, Rechercher, Demandes et Vous.',
+  'lumen.member.notAvailable':
+    'Ce n’est pas disponible sur ce serveur. Demandez à votre administrateur.',
+  'lumen.member.askAdmin':
+    'Demandez à votre administrateur si vous le souhaitez.',
+  'lumen.bookRecommendations.memberUnavailable':
+    'Les recommandations de livres ne sont pas configurées pour votre compte. Demandez à votre administrateur.',
+  'lumen.request.undo': 'Annuler',
+  'lumen.request.undone': 'Demande annulée.',
+  'lumen.request.undoFailed':
+    'Impossible de l’annuler ici. Vous pouvez l’annuler dans Demandes.',
+  'lumen.request.confirmMovieTitle': 'Demander {title} ?',
+  'lumen.request.confirmMovieBody': 'Le téléchargement commence tout de suite.',
+  'lumen.request.notNow': 'Pas maintenant',
+  'lumen.detail.thisMovie': 'ce film',
+  'lumen.tv.alsoGetNewSeasons':
+    'Obtenir aussi les nouvelles saisons à leur diffusion',
+  'lumen.tv.notAiredYet': 'Pas encore diffusée',
+  'lumen.tv.nextEpisodes.one':
+    'Récupère l’épisode suivant au fil de votre visionnage',
+  'lumen.tv.nextEpisodes.many':
+    'Récupère les {count} épisodes suivants au fil de votre visionnage',
+  'lumen.requests.row.nextEpisode': 'Épisode suivant, au fil du visionnage',
+  'lumen.requests.row.episodesAhead':
+    'Garde {count} épisodes d’avance au fil du visionnage',
 } as const;

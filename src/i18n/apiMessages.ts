@@ -1791,6 +1791,7 @@ export const apiMessages: Record<
   m77daa7c9d23678327c1d: 'Missing media identifier',
   m77dbb592bfc8e274c449:
     'Library availability changed or could not be verified. Refresh and review the current status.',
+  m77dbcdabc8a0fd94e92a: 'Missing media ID.',
   m77dbdfeadccab4cf81d8: 'Radarr did not confirm the requester tag update.',
   m77e57b00abe0d6c7d615: 'Playlist ID is invalid.',
   m78035dc8f5b95b89966e:
@@ -2390,6 +2391,7 @@ export const apiMessages: Record<
     'Skipping book metadata lookup while the service recovers.',
   ma1a608f90ceef494e8d6: 'Invalid cancellation confirmation.',
   ma1b1cc7b6179d51d5f03: 'Anthropic returned HTTP error.',
+  ma1ba4521c1e20f76bcae: 'Unable to process item.',
   ma1c313b231ced57dd78c: 'Servarr returned an invalid command',
   ma1dca3e758754d7ae6d8: '[Lidarr] Failed to retrieve artists: {value0}',
   ma1ebb18159bb5be04741: 'Choose a valid SeerrNG setup connections JSON file.',

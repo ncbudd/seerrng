@@ -8010,4 +8010,44 @@ export const messages = {
   'lumen.bookDetail.edition': 'Edition',
   'lumen.bookDetail.ebookEpub': 'Ebook · EPUB',
   'lumen.bookDetail.pageCount': '{count} pages',
+  'lumen.bulkBooks.inLibrary': 'In library',
+  'lumen.bulkBooks.requested': 'Requested',
+  'lumen.bulkBooks.failedEarlier': 'Didn’t go through',
+  'lumen.bulkBooks.blocked': 'Not available to request',
+  'lumen.bulkBooks.outcome.created': 'Requested',
+  'lumen.bulkBooks.outcome.inLibrary': 'Already in the library',
+  'lumen.bulkBooks.outcome.alreadyRequested': 'Already requested',
+  'lumen.bulkBooks.outcome.failedRequest':
+    'Your earlier request didn’t go through',
+  'lumen.bulkBooks.outcome.blocklisted': 'Not available to request',
+  'lumen.bulkBooks.outcome.editionUnavailable':
+    'That narration isn’t available. Try “Any English narrator”.',
+  'lumen.bulkBooks.outcome.quota': 'Over your request limit',
+  'lumen.bulkBooks.outcome.notAllowed': 'Your account can’t request this one',
+  'lumen.bulkBooks.outcome.unavailable':
+    'Couldn’t request this one. Try again later.',
+  'lumen.bulkBooks.retryFailed': 'Couldn’t try this one again',
+  'lumen.bulkBooks.retrying': 'Trying again',
+  'lumen.bulkBooks.retry': 'Retry',
+  'lumen.bulkBooks.narrator': 'Narrator',
+  'lumen.bulkBooks.anyNarrator': 'Any English narrator',
+  'lumen.bulkBooks.sameNarrator': 'Same narrator for the whole series',
+  'lumen.bulkBooks.narratorCoverage': '{narrator} · {covered} of {total} books',
+  'lumen.bulkBooks.sameNarratorHelp':
+    'Books this narrator didn’t record get another English narrator.',
+  'lumen.cards.bookRetrying': 'Trying {title} again · {format}',
+  'lumen.cards.retryFailed': 'Couldn’t try this request again',
+  'lumen.cards.retryInstead':
+    'Your earlier request for {title} didn’t go through. Use Retry to try it again.',
+  'lumen.cards.retryBookLabel': 'Retry {title} ({format})',
+  'lumen.cards.retry': 'Retry',
+  'lumen.bookDetail.retryInstead':
+    'Your earlier request for this book didn’t go through. Use Retry to try it again.',
+  'lumen.bookDetail.retrying': 'Trying {title} again',
+  'lumen.bookDetail.retryFailed': 'Couldn’t try this request again',
+  'lumen.bookDetail.askForBookAccess': 'Ask your admin for book access',
+  'lumen.bookDetail.retryRequest': 'Retry request',
+  'lumen.bulkBooks.retryTitle': 'Retry {title}',
+  'lumen.bulkBooks.outcome.editionUnavailableEbook':
+    'That edition isn’t available to request.',
 } as const;

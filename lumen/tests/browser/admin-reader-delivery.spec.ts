@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { openPhoneSections } from './phoneSections';
 import { testAppPath } from './testAppPath';
 
 test('reader delivery saves preferences, tests a saved connection, and removes a managed shelf', async ({
@@ -12,6 +13,7 @@ test('reader delivery saves preferences, tests a saved connection, and removes a
     bookorbitUrl: 'https://orbit.example.test',
     bookorbitUsername: '',
     bookorbitPassword: '',
+    bookorbitApiKey: '',
     preferredProvider: 'grimmory',
   };
   let deleteCount = 0;
@@ -107,6 +109,7 @@ test('reader delivery saves preferences, tests a saved connection, and removes a
         });
       if (saveCount === 0) staleReadback = saved;
       saved = { ...saved, ...change };
+      if (change.bookorbitApiKey) saved.bookorbitApiKey = '[REDACTED]';
       if (change.clearGrimmoryCredentials) {
         saved.grimmoryUsername = '';
         saved.grimmoryPassword = '';
@@ -120,6 +123,7 @@ test('reader delivery saves preferences, tests a saved connection, and removes a
     return route.fulfill({ json: saved });
   });
   await page.goto(testAppPath('/admin'));
+  await openPhoneSections(page);
   await page.getByRole('link', { name: 'Open Reader Delivery' }).click();
   await expect(page.getByLabel('Grimmory Password')).toHaveValue('');
   await expect(page.getByLabel('Grimmory OPDS Catalog')).toHaveValue(
@@ -156,6 +160,20 @@ test('reader delivery saves preferences, tests a saved connection, and removes a
   await expect(
     page.getByText('BookOrbit connected.', { exact: false })
   ).toBeVisible();
+  const apiKey = page.getByLabel('BookOrbit API Key', { exact: true });
+  const key = 'bok_' + 'A'.repeat(49);
+  await apiKey.fill(key);
+  await save.click();
+  await expect(save).toBeDisabled();
+  await expect(apiKey).toHaveValue('');
+  await expect(apiKey).toHaveAttribute('placeholder', 'Saved Credential');
+  expect(changes.at(-1)).toMatchObject({ bookorbitApiKey: key });
+  await page.getByRole('checkbox', { name: 'Clear BookOrbit API Key' }).check();
+  await save.click();
+  await expect(save).toBeDisabled();
+  await expect(apiKey).not.toHaveAttribute('placeholder');
+  expect(changes.at(-1)).toMatchObject({ bookorbitApiKey: '' });
+
   const remove = page.getByRole('button', { name: 'Remove Shelf' });
   await remove.click();
   const confirm = page.getByRole('alertdialog');

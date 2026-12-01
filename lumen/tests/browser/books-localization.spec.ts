@@ -1,9 +1,12 @@
 import { expect, test } from '@playwright/test';
+import { openDiscoveryFilters } from './discoveryFilters';
 import { testAppPath } from './testAppPath';
 
 const copy = {
   en: {
     title: 'Trending ebooks',
+    share: 'Share & Identify',
+    following: 'Following',
     recommendations: 'Book Recommendations',
     series: 'Find a Book Series',
     format: 'Format',
@@ -22,6 +25,8 @@ const copy = {
   },
   fr: {
     title: 'Tendances livres numériques',
+    share: 'Partager & Identifier',
+    following: 'Suivis',
     recommendations: 'Recommandations de livres',
     series: 'Trouver une série de livres',
     format: 'Format',
@@ -40,6 +45,8 @@ const copy = {
   },
   ar: {
     title: 'الرائجة كتب إلكترونية',
+    share: 'مشاركة وتحديد',
+    following: 'المتابَع',
     recommendations: 'توصيات الكتب',
     series: 'العثور على سلسلة كتب',
     format: 'التنسيق',
@@ -72,10 +79,20 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
           json: { id: 1, displayName: 'Fixture', permissions: 2 },
         });
       if (path === '/user/1/settings/main')
-        return route.fulfill({ json: { locale } });
+        return route.fulfill({
+          json: {
+            locale,
+            enabledMediaCategories: { ebook: true, audiobook: true },
+          },
+        });
       if (path === '/settings/public')
         return route.fulfill({
-          json: { initialized: true, ebookServiceEnabled: true },
+          json: {
+            initialized: true,
+            ebookServiceEnabled: true,
+            audiobookServiceEnabled: true,
+            enabledMediaCategories: { ebook: true, audiobook: true },
+          },
         });
       if (path === '/discover/books')
         return route.fulfill({ json: { results: [], page: 1, totalPages: 1 } });
@@ -84,6 +101,12 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
     await page.goto(testAppPath('/books?sort=trending'));
     const text = copy[locale];
     await expect(page.getByRole('heading', { name: text.title })).toBeVisible();
+    await expect(
+      page.locator('#view').getByRole('link', { name: text.share })
+    ).toHaveAttribute('href', testAppPath('/share'));
+    await expect(
+      page.locator('#view').getByRole('link', { name: text.following })
+    ).toHaveAttribute('href', testAppPath('/following'));
     await expect(
       page.locator('#view').getByRole('link', { name: text.recommendations })
     ).toBeVisible();
@@ -96,6 +119,7 @@ for (const locale of ['en', 'fr', 'ar'] as const) {
         .getByRole('group', { name: text.library })
         .getByRole('button', { name: text.all })
     ).toBeVisible();
+    await openDiscoveryFilters(page);
     await expect(
       page.getByRole('searchbox', { name: text.titleFilter })
     ).toBeVisible();

@@ -1,4 +1,5 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
+import { openSections } from './discoveryFilters';
 import { testAppPath } from './testAppPath';
 
 // Review fixes: admin settings never save over a config they couldn't read, settings
@@ -53,6 +54,13 @@ async function fixtures(
           enabledMediaCategories: {},
         },
       });
+    if (path === '/user/1/settings/main')
+      return route.fulfill({
+        json: {
+          enabledMediaCategories: {},
+          lumenPreferences: { showBooks: true },
+        },
+      });
     if (path === '/user/1/settings/discover-book-sections')
       return route.fulfill({ json: [] });
     if (path === '/request' && req.method() === 'POST')
@@ -104,6 +112,7 @@ test('a config that fails to load keeps Save and Upload off', async ({
   });
   const puts = await writableStorage(page);
   await page.goto(testAppPath('/me/lumen'));
+  await openSections(page);
   await expect(page.getByRole('alert')).toContainText(
     'Couldn’t load the current settings'
   );
@@ -159,6 +168,7 @@ test('changes made while the config is still loading are saved on top of it', as
   });
   const puts = await writableStorage(page);
   await page.goto(testAppPath('/me/lumen'));
+  await openSections(page);
   // the settings are read again after sign-in; should that share the failed read, retry
   const retry = page.getByRole('button', { name: 'Try again' });
   const loading = page.getByText('Loading the current settings…');
@@ -187,6 +197,7 @@ test('settings controls keep focus while they change', async ({ page }) => {
   await fixtures(page);
   await writableStorage(page);
   await page.goto(testAppPath('/me/lumen'));
+  await openSections(page);
   await expect(
     page.getByRole('button', { name: 'Save for everyone' })
   ).toBeEnabled();
@@ -199,7 +210,9 @@ test('settings controls keep focus while they change', async ({ page }) => {
   await expect(select).toBeFocused();
   await select.selectOption('on');
   await expect(select).toBeFocused();
-  const lock = page.getByRole('checkbox', { name: 'Let people change it' });
+  const lock = page
+    .getByRole('checkbox', { name: 'Let people change it' })
+    .first();
   await lock.focus();
   await lock.press('Space');
   await expect(lock).not.toBeChecked();
@@ -212,18 +225,25 @@ test('a 4K-only request leaves the HD request open on posters', async ({
   await fixtures(page, {
     permissions: 32,
     api: (path) =>
-      path === '/discover/movies'
-        ? paged([
-            {
-              id: 501,
-              title: 'Pending In 4K',
-              mediaType: 'movie',
-              releaseDate: '2020-01-01',
-              posterPath: '/p501.png',
-              mediaInfo: { id: 5, status: 1, status4k: 2 },
-            },
-          ])
-        : undefined,
+      path === '/settings/public'
+        ? {
+            applicationTitle: 'Seerr',
+            mediaServerType: 1,
+            movie4kEnabled: true,
+            enabledMediaCategories: { movie: true },
+          }
+        : path === '/discover/movies'
+          ? paged([
+              {
+                id: 501,
+                title: 'Pending In 4K',
+                mediaType: 'movie',
+                releaseDate: '2020-01-01',
+                posterPath: '/p501.png',
+                mediaInfo: { id: 5, status: 1, status4k: 2 },
+              },
+            ])
+          : undefined,
   });
   await page.goto(testAppPath('/movies'));
   const poster = page.locator('.poster', { hasText: 'Pending In 4K' });

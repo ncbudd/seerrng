@@ -4,6 +4,7 @@ import { api, ApiError } from '../api';
 import { Section } from '../components/cards';
 import { ServiceNote } from '../components/extra';
 import { SavedConnectionHost } from '../components/SavedConnectionHost';
+import { friendlyError } from '../errors';
 import { useApi } from '../hooks';
 import { useLumenLocale } from '../i18n';
 import { sessionGeneration } from '../sessionState';
@@ -88,6 +89,7 @@ interface Service {
   animeTags?: number[];
   tags?: number[];
   syncExcludedTags?: number[];
+  overrideRule?: number[];
 }
 interface Options {
   profiles: { id: number; name: string }[];
@@ -237,13 +239,16 @@ function ServiceForm({
           backend,
           serviceType: draft.serviceType ?? 'ebook',
           ...(bookorbit
-            ? { bookorbitUsername: draft.bookorbitUsername?.trim() }
+            ? { bookorbitUsername: draft.bookorbitUsername?.trim() ?? '' }
             : {}),
         }
       : {}),
   };
   const connected =
-    (!bookorbit || !!draft.bookorbitUsername?.trim()) &&
+    (!bookorbit ||
+      !!draft.bookorbitUsername?.trim() ||
+      /^bok_[0-9A-Za-z]{49}$/.test(key.trim()) ||
+      (key === '[REDACTED]' && !initial.bookorbitUsername?.trim())) &&
     !!draft.hostname.trim() &&
     !!key &&
     Number.isInteger(draft.port) &&
@@ -312,8 +317,9 @@ function ServiceForm({
       const actionFailure = await action();
       if (generation === sessionGeneration() && actionFailure)
         setFailure(actionFailure);
-    } catch {
-      if (generation === sessionGeneration()) setFailure(error);
+    } catch (cause) {
+      if (generation === sessionGeneration())
+        setFailure(friendlyError(cause, error, t));
     } finally {
       pending.current = false;
       setBusy(false);
@@ -402,8 +408,17 @@ function ServiceForm({
                   }
                 : {
                     ...draft,
+                    isDefault: draft.isDefault ?? false,
+                    is4k: draft.is4k ?? false,
+                    syncEnabled: draft.syncEnabled ?? false,
+                    preventSearch: managed || (draft.preventSearch ?? false),
+                    tagRequests: !managed && (draft.tagRequests ?? false),
+                    tags: draft.tags ?? [],
+                    overrideRule: draft.overrideRule ?? [],
                     ...(isSonarr
                       ? {
+                          enableSeasonFolders:
+                            draft.enableSeasonFolders ?? false,
                           seriesType: draft.seriesType ?? 'standard',
                           animeSeriesType: draft.animeSeriesType ?? 'anime',
                           monitorNewItems: draft.monitorNewItems ?? 'all',
@@ -452,12 +467,10 @@ function ServiceForm({
                             ? 'BookOrbit managed'
                             : 'Bindery managed',
                           activeDirectory: '/',
-                          preventSearch: true,
-                          tagRequests: false,
                           ...(bookorbit
                             ? {
                                 bookorbitUsername:
-                                  draft.bookorbitUsername?.trim(),
+                                  draft.bookorbitUsername?.trim() ?? '',
                               }
                             : { binderyUserMappings: mappings }),
                         }
@@ -625,7 +638,10 @@ function ServiceForm({
               {bookorbit && (
                 <label className="set cfg-row">
                   <span>
-                    {t('lumen.servarr.bookorbitUsername', 'BookOrbit Username')}
+                    {t(
+                      'lumen.servarr.bookorbitUsernameOptional',
+                      'BookOrbit Username (leave blank for an API key)'
+                    )}
                   </span>
                   <input
                     className="cfg-input"
@@ -647,7 +663,10 @@ function ServiceForm({
             <label className="set cfg-row" key={field}>
               <span>
                 {field === 'apiKey' && bookorbit
-                  ? t('lumen.servarr.bookorbitPassword', 'BookOrbit Password')
+                  ? t(
+                      'lumen.servarr.bookorbitPasswordOrKey',
+                      'BookOrbit Password or API Key'
+                    )
                   : t(`lumen.servarr.connection.${field}`, label)}
               </span>
               <input

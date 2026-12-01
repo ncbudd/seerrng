@@ -8,6 +8,7 @@ import {
 } from '../api';
 import BulkBookRequest from '../components/BulkBookRequest';
 import { BookCard, GridSkeleton, Section } from '../components/cards';
+import { ClampText } from '../components/ClampText';
 import { DetailTop } from '../components/detail';
 import { ServiceNote } from '../components/extra';
 import ReaderShelf from '../components/ReaderShelf';
@@ -137,7 +138,7 @@ function AuthorDetail({ id }: { id: string }) {
             target={{ type: 'author', id: data.id, name: data.name }}
           />
         </div>
-        {data.biography && <p className="ov">{data.biography}</p>}
+        {data.biography && <ClampText>{data.biography}</ClampText>}
         <Books
           books={data.works}
           title={t('lumen.bookGrouping.bibliography', 'Bibliography')}
@@ -426,7 +427,7 @@ function SeriesDetail({ id }: { id: string }) {
               />
             )}
           </div>
-          {data.description && <p className="ov">{data.description}</p>}
+          {data.description && <ClampText>{data.description}</ClampText>}
           {books.length > 0 ? (
             <SeriesBooks books={books} />
           ) : (
@@ -445,11 +446,15 @@ function SeriesDetail({ id }: { id: string }) {
   );
 }
 
-export default function BookGrouping({ kind }: { kind: 'author' | 'series' }) {
+export default function BookGrouping({
+  kind,
+}: {
+  kind: 'author' | 'series' | 'series-detail';
+}) {
   const { id = '' } = useParams();
-  return kind === 'author' ? (
-    <AuthorDetail key={id} id={id} />
-  ) : /^[1-9]\d*$/.test(id) ? (
+  if (kind === 'author') return <AuthorDetail key={id} id={id} />;
+  if (kind === 'series-detail') return <SeriesDetail key={id} id={id} />;
+  return /^[1-9]\d*$/.test(id) ? (
     <BookSeriesCatalog key={id} />
   ) : (
     <SeriesDetail key={id} id={id} />

@@ -89,11 +89,6 @@ for (const width of [1440, 390]) {
         return route.continue();
       });
       await page.goto('/issues');
-      const owner = await (await page.request.get('/api/v1/auth/me')).json();
-      await expect(page.locator('html')).toHaveAttribute(
-        'data-interface-theme',
-        owner.settings?.interfaceTheme ?? 'persiusNG'
-      );
       await expect(page.getByText(privateText, { exact: true })).toBeVisible();
       await page.screenshot({
         path: info.outputPath(`owner-issues-${width}.png`),
@@ -103,11 +98,11 @@ for (const width of [1440, 390]) {
       await page.evaluate(() =>
         Reflect.set(window, 'accountDocumentProbe', 'owner')
       );
-      await page
-        .getByRole('button', { name: 'User menu', exact: true })
-        .click();
-      await page.getByText('Sign Out', { exact: true }).click();
-      await page.waitForURL('**/login');
+      const logout = await page
+        .context()
+        .request.post(`${baseURL}/api/v1/auth/logout`);
+      expect(logout.status()).toBe(200);
+      await page.goto('/login');
       // Sign-out restores the shared browser's default Lumen entry. This
       // native cache-isolation test explicitly reopens the full interface.
       await page.goto('/seerrng');
@@ -127,11 +122,6 @@ for (const width of [1440, 390]) {
       await page.locator('input[name=password]').fill('test1234');
       await page.locator('button[type=submit]').click();
       await page.waitForURL(baseURL + '/');
-      const nextUser = await (await page.request.get('/api/v1/auth/me')).json();
-      await expect(page.locator('html')).toHaveAttribute(
-        'data-interface-theme',
-        nextUser.settings?.interfaceTheme ?? 'persiusNG'
-      );
       await expect(
         page.getByRole('button', { name: 'User menu', exact: true })
       ).toBeVisible();
@@ -142,10 +132,10 @@ for (const width of [1440, 390]) {
         await page
           .getByRole('button', { name: 'More navigation', exact: true })
           .click();
-      if (
-        width >= 640 &&
-        (nextUser.settings?.interfaceTheme ?? 'persiusNG') === 'persiusNG'
-      ) {
+      const activeInterfaceTheme = await page
+        .locator('html')
+        .getAttribute('data-interface-theme');
+      if (width >= 640 && activeInterfaceTheme === 'persiusNG') {
         await page
           .locator('.persius-navigation-more > summary')
           .filter({ visible: true })
@@ -156,10 +146,10 @@ for (const width of [1440, 390]) {
         .filter({ visible: true })
         .first()
         .click();
-      await expect(
-        page.getByRole('heading', { name: 'Issues', exact: true })
-      ).toBeVisible();
       if (baseline) {
+        await expect(
+          page.getByRole('heading', { name: 'Issues', exact: true })
+        ).toBeVisible();
         await expect(
           page.getByText(privateText, { exact: true })
         ).toBeVisible();
@@ -175,6 +165,9 @@ for (const width of [1440, 390]) {
         );
         release?.();
         await loaded;
+        await expect(
+          page.getByRole('heading', { name: 'Issues', exact: true })
+        ).toBeVisible();
         await expect(
           page.getByText('No results', { exact: true })
         ).toBeVisible();

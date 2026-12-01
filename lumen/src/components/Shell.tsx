@@ -7,8 +7,10 @@ import {
   useNavigationType,
 } from 'react-router-dom';
 import { api } from '../api';
+import { shared } from '../apiCache';
 import { isAdministrator, useAuth } from '../auth';
 import { useBlocklistNavigation } from '../blocklist';
+import { bookFormatServiceEnabled } from '../bookFormats';
 import { canManageDownloads } from '../downloadPermissions';
 import { useExtras } from '../extras';
 import { canViewFollowing } from '../followPermissions';
@@ -24,8 +26,9 @@ import { canSearchIndexers } from '../indexerPermissions';
 import { canManageIssues, canReadIssues } from '../issuePermissions';
 import { useLiveTvStatus } from '../liveTv';
 import { scrollBehavior } from '../motion';
+import { readRecentSearches } from '../recentSearches';
 import { normalizeSearchParams } from '../searchParams';
-import { usePrefs } from '../settings';
+import { usePrefs, useYouPage } from '../settings';
 import { VideoAvailabilityProvider } from '../videoAvailability';
 import AvatarContent from './AvatarContent';
 import { BrandMark, brandName } from './brand';
@@ -36,6 +39,8 @@ import {
   useShareAvailable,
 } from './detail';
 import { MusicPreviewBar } from './MusicPlayback';
+import { useSuggestionCombobox } from './SearchSuggestions';
+import { useToast } from './toast';
 
 // scroll position of each history entry, for Back
 const scrollSpots = new Map<string, number>();
@@ -93,10 +98,12 @@ const TABS: [string, IconName, string, string][] = [
 export function Avatar({ className = 'avatar' }: { className?: string }) {
   const { user } = useAuth();
   const { t } = useLumenLocale();
+  const you = useYouPage();
   return (
     <Link
       className={className}
-      to="/me"
+      // with the You page hidden by the admin, the avatar opens My Profile
+      to={you.page ? '/me' : '/household/me'}
       aria-label={t('components.Layout.UserDropdown.myprofile', 'Profile')}
     >
       <AvatarContent
@@ -109,7 +116,11 @@ export function Avatar({ className = 'avatar' }: { className?: string }) {
 }
 
 export default function Shell({ children }: { children: ReactNode }) {
-  const { user } = useAuth();
+  const { user, signOut } = useAuth();
+  const toast = useToast();
+  // the admin can hide the You page from people who aren't admins: no You tab, and the
+  // menu keeps My Profile and Sign out
+  const you = useYouPage();
   const shareAvailable = useShareAvailable(user?.permissions);
   const { t } = useLumenLocale();
   const liveTv = useLiveTvStatus();
@@ -138,26 +149,12 @@ export default function Shell({ children }: { children: ReactNode }) {
     '/books': 'ebook',
     '/audiobooks': 'audiobook',
   };
-  const bookFormatServiceEnabled = (format: 'ebook' | 'audiobook') => {
-    const settings = swipeSettings.data;
-    if (!settings) return false;
-    if (format === 'ebook')
-      return settings.ebookServiceEnabled ?? settings.booksEnabled;
-    if (
-      settings.readmeabookEnabled !== undefined ||
-      settings.audiobookServiceEnabled !== undefined
-    )
-      return (
-        settings.readmeabookEnabled === true ||
-        settings.audiobookServiceEnabled === true
-      );
-    return settings.booksEnabled;
-  };
   const categoryVisible = (h: string) => {
     const key = navCategory[h];
     const format =
       h === '/books' ? 'ebook' : h === '/audiobooks' ? 'audiobook' : undefined;
-    const serviceVisible = !format || bookFormatServiceEnabled(format);
+    const serviceVisible =
+      !format || bookFormatServiceEnabled(swipeSettings.data, format);
     const categoryEnabled =
       !key ||
       (!!swipeSettings.data &&
@@ -207,7 +204,8 @@ export default function Shell({ children }: { children: ReactNode }) {
     }
     let live = true;
     const refresh = () => {
-      api<{ pending: number }>('/request/count')
+      // shared with the Requests page when both ask together
+      shared('/request/count', () => api<{ pending: number }>('/request/count'))
         .then((count) => live && setPendingRequests(count.pending || 0))
         .catch(() => live && setPendingRequests(0));
     };
@@ -414,6 +412,20 @@ export default function Shell({ children }: { children: ReactNode }) {
     if (scope !== 'all') u.set('f', scope);
     return '/search' + (u.toString() ? '?' + u : '');
   };
+  // suggestions while typing, on every page, scoped to the section you're in: Music suggests
+  // artists, albums and songs and Podcasts suggests shows from their own searches (the same
+  // answers their pages show); the others narrow the shared suggestions to their kind
+  const [recentTerms, setRecentTerms] = useState<string[]>([]);
+  const suggestions = useSuggestionCombobox({
+    term,
+    enabled: true,
+    scope,
+    recent: recentTerms,
+    onSearch: (value) => {
+      setTerm(value);
+      nav(searchUrl(value));
+    },
+  });
 
   useEffect(() => {
     document.body.classList.toggle('is-detail', detail);
@@ -425,6 +437,8 @@ export default function Shell({ children }: { children: ReactNode }) {
   const entry = useRef(loc.key);
   const topbar = useRef<HTMLDivElement>(null);
   const [tabsHidden, setTabsHidden] = useState(false);
+  // the box being edited was tapped or tabbed into (not focused by the page itself)
+  const editingByGesture = useRef(false);
   entry.current = loc.key;
   useEffect(() => {
     history.scrollRestoration = 'manual';
@@ -477,7 +491,7 @@ export default function Shell({ children }: { children: ReactNode }) {
           document.activeElement.matches(EDITABLE_CONTROL);
         const obscuresAction =
           checkOverlap && !focusInTabs && tabbarCoversAction();
-        if (focusInEditor) {
+        if (focusInEditor && editingByGesture.current) {
           setTabsHidden(true);
           directionAnchor = offset;
         } else if (obscuresAction) {
@@ -572,18 +586,34 @@ export default function Shell({ children }: { children: ReactNode }) {
   useEffect(() => {
     const isEditingControl = (target: EventTarget | null) =>
       target instanceof HTMLElement && !!target.closest(EDITABLE_CONTROL);
+    // A box the person taps into hides the tabs for the keyboard. One a page focuses by
+    // itself as it opens (Search on phones) does not: no keyboard comes up, and the tabs would
+    // vanish from a page opened straight from a link. Pages arrive after the shell now (each
+    // in its own chunk), so their autofocus is seen here; a recent tap or key tells them apart.
+    let lastGesture = -Infinity;
+    const gesture = () => {
+      lastGesture = performance.now();
+    };
     const hideForEditing = (event: FocusEvent) => {
-      if (isEditingControl(event.target)) setTabsHidden(true);
+      if (!isEditingControl(event.target)) return;
+      editingByGesture.current = performance.now() - lastGesture <= 1000;
+      if (editingByGesture.current) setTabsHidden(true);
     };
     const restoreAfterEditing = () => {
       requestAnimationFrame(() => {
+        if (!isEditingControl(document.activeElement))
+          editingByGesture.current = false;
         if (!isEditingControl(document.activeElement) && window.scrollY <= 48)
           setTabsHidden(false);
       });
     };
+    document.addEventListener('pointerdown', gesture, true);
+    document.addEventListener('keydown', gesture, true);
     document.addEventListener('focusin', hideForEditing);
     document.addEventListener('focusout', restoreAfterEditing);
     return () => {
+      document.removeEventListener('pointerdown', gesture, true);
+      document.removeEventListener('keydown', gesture, true);
       document.removeEventListener('focusin', hideForEditing);
       document.removeEventListener('focusout', restoreAfterEditing);
     };
@@ -726,11 +756,10 @@ export default function Shell({ children }: { children: ReactNode }) {
           ))}
           {extras.ready &&
             canUseRequestAccess(user?.permissions) &&
-            (extras.categoryEnabled('ebook') ||
-              extras.categoryEnabled('audiobook')) && (
+            (categoryVisible('/books') || categoryVisible('/audiobooks')) && (
               <NavLink
                 to={
-                  extras.categoryEnabled('ebook')
+                  categoryVisible('/books')
                     ? '/books/recommendations'
                     : '/books/recommendations?format=audiobook'
                 }
@@ -917,6 +946,13 @@ export default function Shell({ children }: { children: ReactNode }) {
               {t('components.Layout.Sidebar.comingSoon', 'Coming soon')}
             </NavLink>
           )}
+          {(extras.categoryEnabled('movie') ||
+            extras.categoryEnabled('tv')) && (
+            <NavLink to="/providers">
+              <Icon name="list" />
+              {t('i18n.providerDiscovery', 'Provider Discovery')}
+            </NavLink>
+          )}
           {administrator && versionStatus && (
             <Link
               className="version-status"
@@ -973,7 +1009,7 @@ export default function Shell({ children }: { children: ReactNode }) {
               </span>
             </Link>
           )}
-          <Link className="me" to="/me">
+          <Link className="me" to={you.page ? '/me' : '/household/me'}>
             <span className="avatar">
               <AvatarContent
                 key={user?.id}
@@ -986,6 +1022,25 @@ export default function Shell({ children }: { children: ReactNode }) {
               <small>{t('lumen.nav.signedIn', 'Signed in')}</small>
             </span>
           </Link>
+          {!you.page && (
+            <button
+              type="button"
+              className="side-action"
+              onClick={() =>
+                signOut().catch(() =>
+                  toast(
+                    t(
+                      'lumen.me.signOutFailure',
+                      'Couldn’t sign out. Try again.'
+                    )
+                  )
+                )
+              }
+            >
+              <Icon name="signOut" />
+              {t('lumen.me.signOut', 'Sign out')}
+            </button>
+          )}
         </nav>
         {moreOpen && (
           <button
@@ -1017,6 +1072,17 @@ export default function Shell({ children }: { children: ReactNode }) {
                   spellCheck={false}
                   enterKeyHint="search"
                   value={term}
+                  {...suggestions.inputProps}
+                  onFocus={() => {
+                    setRecentTerms(
+                      scope === 'music'
+                        ? readRecentSearches('music')
+                        : scope === 'podcast'
+                          ? []
+                          : readRecentSearches()
+                    );
+                    suggestions.inputProps.onFocus();
+                  }}
                   onChange={(e) => {
                     const value = e.target.value;
                     setTerm(value);
@@ -1033,6 +1099,7 @@ export default function Shell({ children }: { children: ReactNode }) {
                       nav(searchUrl(value), { replace: true });
                   }}
                   onKeyDown={(e) => {
+                    if (suggestions.handleKeyDown(e)) return;
                     if (e.key !== 'Enter') return;
                     const value = e.currentTarget.value;
                     window.clearTimeout(musicTyping.current);
@@ -1042,6 +1109,7 @@ export default function Shell({ children }: { children: ReactNode }) {
                 />
                 <kbd>/</kbd>
               </label>
+              {suggestions.list}
             </div>
           </div>
           <main className="view" id="view">
@@ -1065,13 +1133,11 @@ export default function Shell({ children }: { children: ReactNode }) {
       </div>
       {/* phones: detail pages hide the tab bar, so this is the way out (also while loading) */}
       {detail && (
-        <button
-          className="dback ph-only"
-          aria-label={t('lumen.shell.back', 'Back')}
-          onClick={back}
-        >
-          <Icon name="chevL" />
-        </button>
+        <DetailBack
+          key={loc.pathname}
+          label={t('lumen.shell.back', 'Back')}
+          onBack={back}
+        />
       )}
       <nav
         className="tabbar"
@@ -1081,7 +1147,10 @@ export default function Shell({ children }: { children: ReactNode }) {
         inert={tabsHidden}
       >
         {TABS.filter(
-          ([h]) => (prefs.showBooks || !isBook(h)) && categoryVisible(h)
+          ([h]) =>
+            (prefs.showBooks || !isBook(h)) &&
+            categoryVisible(h) &&
+            (h !== '/me' || you.page)
         ).map(([h, i, message, fallback]) => (
           <NavLink
             key={h}
@@ -1166,5 +1235,35 @@ export function Placeholder({ title }: { title: string }) {
         .
       </div>
     </>
+  );
+}
+
+// Phones: the back button floats over the art at the top of a detail page. Scrolled down it
+// would sit on the content, so it joins a solid bar with the page's title instead.
+function DetailBack({ label, onBack }: { label: string; onBack: () => void }) {
+  const [title, setTitle] = useState('');
+  useEffect(() => {
+    const update = () => {
+      const heading = document.querySelector('.dtitle h1, .detail h1');
+      const below = heading
+        ? heading.getBoundingClientRect().bottom < 64
+        : window.scrollY > 240;
+      setTitle(below ? heading?.textContent?.trim() || ' ' : '');
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
+  }, []);
+  return (
+    <div className="dbar ph-only" data-solid={title ? 'true' : undefined}>
+      <button className="dback ph-only" aria-label={label} onClick={onBack}>
+        <Icon name="chevL" />
+      </button>
+      {title && (
+        <span className="dbar-title" aria-hidden="true">
+          {title}
+        </span>
+      )}
+    </div>
   );
 }

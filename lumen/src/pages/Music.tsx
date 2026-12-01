@@ -6,6 +6,7 @@ import {
   type CSSProperties,
   type KeyboardEvent,
 } from 'react';
+import { flushSync } from 'react-dom';
 import {
   Link,
   useNavigate,
@@ -33,6 +34,7 @@ import {
   type QualityStatus,
   type Stat,
 } from '../components/cards';
+import { ClampText } from '../components/ClampText';
 import { ConfirmSheet } from '../components/ConfirmSheet';
 import {
   AdvancedOptions,
@@ -58,6 +60,7 @@ import FollowButton from '../components/FollowButton';
 import { GenrePicker } from '../components/GenrePicker';
 import IndexerSearchLink from '../components/IndexerSearchLink';
 import { ManageMediaAction } from '../components/ManageMediaSheet';
+import { MoreActions } from '../components/MoreActions';
 import MusicEditionCompare from '../components/MusicEditionCompare';
 import {
   ActivityTab,
@@ -71,7 +74,6 @@ import {
 } from '../components/MusicHome';
 import {
   PlayButton,
-  PlayOpensIn,
   PreviewButton,
   useMusicPlayer,
 } from '../components/MusicPlayback';
@@ -92,7 +94,13 @@ import {
   YourMusicRequests,
 } from '../components/MusicSections';
 import OpenIssueReports from '../components/OpenIssueReports';
+import {
+  PhoneFilterBar,
+  usePhone,
+  type AppliedFilter,
+} from '../components/PhoneFilters';
 import ReportIssueButton from '../components/ReportIssueButton';
+import { useSuggestionCombobox } from '../components/SearchSuggestions';
 import { useToast } from '../components/toast';
 import WatchlistButton from '../components/WatchlistButton';
 import {
@@ -116,7 +124,7 @@ import {
   type TrackRequestStatus,
 } from '../extras';
 import { useApi, usePaged, usePublicSettings } from '../hooks';
-import { useLumenLocale } from '../i18n';
+import { pluralMessage, useLumenLocale } from '../i18n';
 import { Icon } from '../icons';
 import { openPlayer } from '../musicPlayback';
 import {
@@ -136,6 +144,7 @@ import {
   saveRecentSearches,
 } from '../recentSearches';
 import { apiQueryString } from '../searchParams';
+import { isMusicSearchable, musicSearchPath } from '../searchSuggest';
 import { useLiveMediaProgress } from '../useLiveDownloadProgress';
 import { AssociationLink } from './Associations';
 
@@ -701,6 +710,9 @@ const MUSIC_FILTERS = [
   },
 ] as const;
 
+// The catalog filter's artist field. It suggests artists while typing (the same combobox as
+// every search box); picking one filters by that exact artist (its MusicBrainz id) at once.
+// Typed text without a pick still filters by name.
 function MusicArtistFilter({
   artist,
   artistId,
@@ -711,87 +723,55 @@ function MusicArtistFilter({
   const { t } = useLumenLocale();
   const [name, setName] = useState(artist);
   const [selectedId, setSelectedId] = useState(artistId);
-  const [term, setTerm] = useState('');
-  const [debouncedTerm, setDebouncedTerm] = useState('');
-  useEffect(() => {
-    const timer = setTimeout(() => setDebouncedTerm(term), 350);
-    return () => clearTimeout(timer);
-  }, [term]);
-  const path =
-    term && term === debouncedTerm
-      ? '/search?' +
-        apiQueryString(new URLSearchParams({ query: term, type: 'artist' }))
-      : null;
-  const lookup = useApi<{
-    results: {
-      id: string;
-      mediaType: string;
-      name: string;
-      disambiguation?: string;
-    }[];
-  }>(path, { currentPathOnly: true });
-  const matches =
-    lookup.data?.results.filter((result) => result.mediaType === 'artist') ??
-    [];
+  const [typing, setTyping] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+  const suggestions = useSuggestionCombobox({
+    // only what is typed here asks; a name that arrives with the page does not
+    term: typing ? name : '',
+    enabled: true,
+    scope: 'artist',
+    onSearch: (value) => setName(value),
+    onPick: (item) => {
+      flushSync(() => {
+        setName(item.title);
+        setSelectedId(String(item.id));
+        setTyping(false);
+      });
+      input.current?.form?.requestSubmit();
+    },
+  });
   return (
     <>
-      <label className="sel">
-        <span className="lbl">{t('lumen.music.filter.artist', 'Artist')}</span>
-        <input
-          className="cfg-input"
-          type="search"
-          name="artist"
-          maxLength={256}
-          value={name}
-          onChange={(event) => {
-            setName(event.currentTarget.value);
-            setTerm(event.currentTarget.value.trim());
-            setSelectedId('');
-          }}
-        />
-      </label>
-      <input type="hidden" name="artistId" value={selectedId} />
-      {matches.length > 0 && (
+      <div className="search-suggest-anchor music-artist-field">
         <label className="sel">
           <span className="lbl">
-            {t('lumen.music.artistMatch', 'Artist Match')}
+            {t('lumen.music.filter.artist', 'Artist')}
           </span>
-          <select
-            value={selectedId}
+          <input
+            ref={input}
+            className="cfg-input"
+            type="search"
+            name="artist"
+            maxLength={256}
+            autoComplete="off"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            value={name}
+            {...suggestions.inputProps}
             onChange={(event) => {
-              const match = matches.find(
-                ({ id }) => id === event.currentTarget.value
-              );
-              setSelectedId(match?.id ?? '');
-              if (match) setName(match.name);
+              setName(event.currentTarget.value);
+              setTyping(true);
+              setSelectedId('');
             }}
-          >
-            <option value="">
-              {t('lumen.music.useArtistText', 'Use Artist Text')}
-            </option>
-            {matches.map((match) => (
-              <option key={match.id} value={match.id}>
-                {match.name}
-                {match.disambiguation ? ` (${match.disambiguation})` : ''}
-              </option>
-            ))}
-          </select>
+            onKeyDown={(event) => {
+              suggestions.handleKeyDown(event);
+            }}
+          />
         </label>
-      )}
-      {lookup.error && (
-        <button
-          className="btn btn-quiet btn-sm"
-          type="button"
-          onClick={lookup.reload}
-        >
-          {t('lumen.music.retryArtistLookup', 'Retry Artist Lookup')}
-        </button>
-      )}
-      {lookup.data && matches.length === 0 && (
-        <span className="note" role="status">
-          {t('lumen.music.noMatchingArtists', 'No matching artists.')}
-        </span>
-      )}
+        {suggestions.list}
+      </div>
+      <input type="hidden" name="artistId" value={selectedId} />
     </>
   );
 }
@@ -862,7 +842,9 @@ export const AlbumCard = ({ a }: { a: Album }) => {
           : undefined
       }
       href={`/music/${a.id}`}
-      img={a.posterPath}
+      // Cover Art Archive links (often missing or not there yet) go through SeerrNG's
+      // album-art lookup, which falls back to Deezer and iTunes; so does an album without one
+      img={albumArt(a.posterPath, a.id, artistOf(a), a.title)}
       title={a.title}
       shape="sq"
       titleKind="album"
@@ -971,10 +953,11 @@ const SEARCH_TABS: readonly SearchTab[] = [
 
 // One Latin letter finds nothing useful (and costs three catalog lookups); a single
 // character of a non-Latin script can be a whole word.
-const isSearchable = (term: string) =>
-  term.length >= 2 || /[^\u0020-\u024f]/u.test(term);
+// (shared with the suggestions, which ask the same search path: one search for both)
+const isSearchable = isMusicSearchable;
 
 export function Music() {
+  const phone = usePhone();
   const { t, locale } = useLumenLocale();
   const navigate = useNavigate();
   const releaseTypeOptions = RELEASE_TYPES.map(({ value, label }) => ({
@@ -1057,13 +1040,6 @@ export function Music() {
   const catalogParam = p.get('catalog');
   const catalogOpen =
     catalogParam === '1' || (catalogParam !== '0' && catalogAsked);
-  const setCatalogOpen = (open: boolean) => {
-    if (open === catalogOpen) return;
-    const next = new URLSearchParams(p);
-    if (open === catalogAsked) next.delete('catalog');
-    else next.set('catalog', open ? '1' : '0');
-    setP(next, { replace: true });
-  };
 
   const upd = (k: string, v: string) => {
     const n = new URLSearchParams(p);
@@ -1121,7 +1097,7 @@ export function Music() {
   const aurralEnabled = aurralConfigured && canRequest;
   const aurralSearch = useApi<AurralSearchResponse>(
     aurralEnabled && trimmedQuery && searchable
-      ? `/music/search?q=${encodeURIComponent(trimmedQuery)}&limit=12`
+      ? musicSearchPath(trimmedQuery)
       : null,
     { currentPathOnly: true }
   );
@@ -1253,6 +1229,19 @@ export function Music() {
       return next;
     });
   }, []);
+  // a chosen suggestion or recent search is searched at once, without the typing pause
+  const searchNow = (value: string) => {
+    const term = value.trim();
+    setQ(term);
+    const next = new URLSearchParams(p);
+    next.delete('search');
+    next.delete('stab');
+    if (term) next.set('q', term);
+    else next.delete('q');
+    committed.current = term;
+    setP(next, { replace: true });
+    rememberSearch(term);
+  };
   // a search joins them once typing has stopped for a moment (or a result is opened),
   // never a half-typed word
   const searchFound = Boolean(aurralSearch.data) && hasAnySearchResults;
@@ -1298,130 +1287,211 @@ export function Music() {
     ? wantedSearchTab
     : 'all';
 
-  const renderCatalogBrowser = () => (
-    <>
-      <div className="toolbar">
+  const catalogSort = (
+    <label className="sel">
+      <span className="lbl">{t('lumen.music.sort', 'Sort')}</span>
+      <select value={sort} onChange={(e) => upd('sort', e.target.value)}>
+        {SORTS.map(([v, key, fallback]) => (
+          <option key={v} value={v}>
+            {t(key, fallback)}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+  const catalogTypes = (
+    <GenrePicker
+      labels={{
+        title: t('lumen.music.releaseTypes', 'Release Types'),
+        all: t('lumen.music.anyReleaseType', 'Any Release Type'),
+      }}
+      options={releaseTypeOptions}
+      picked={types}
+      onChange={(value) => upd('type', value.join(','))}
+    />
+  );
+  const catalogMore = (
+    <details
+      className="adv more-filters"
+      open={
+        // a genre picked from Your genres narrows those rows, not the catalogue
+        (filters.size > 0 && (catalogOpen || !showingAurralDiscovery)) ||
+        undefined
+      }
+    >
+      <summary>{t('lumen.browse.moreFilters', 'More Filters')}</summary>
+      <form
+        className="toolbar"
+        aria-label={t(
+          'lumen.music.discoveryFilters',
+          'Music Discovery Filters'
+        )}
+        key={filters.toString()}
+        onSubmit={(event) => {
+          event.preventDefault();
+          const form = new FormData(event.currentTarget);
+          const next = new URLSearchParams(p);
+          for (const key of [
+            ...MUSIC_FILTERS.map((field) => field.key),
+            'artistId',
+            'availability',
+          ]) {
+            const value = String(form.get(key) ?? '').trim();
+            if (value) next.set(key, value);
+            else next.delete(key);
+          }
+          setP(next, { replace: true });
+        }}
+      >
+        {MUSIC_FILTERS.map(({ key, label, fallback, type }) =>
+          key === 'artist' ? (
+            <MusicArtistFilter
+              key={key}
+              artist={filters.get(key) ?? ''}
+              artistId={filters.get('artistId') ?? ''}
+            />
+          ) : (
+            <label className="sel" key={key}>
+              <span className="lbl">{t(label, fallback)}</span>
+              <input
+                className="cfg-input"
+                type={type}
+                name={key}
+                defaultValue={filters.get(key) ?? ''}
+                maxLength={type === 'search' ? 256 : undefined}
+              />
+            </label>
+          )
+        )}
         <label className="sel">
-          <span className="lbl">{t('lumen.music.sort', 'Sort')}</span>
-          <select value={sort} onChange={(e) => upd('sort', e.target.value)}>
-            {SORTS.map(([v, key, fallback]) => (
-              <option key={v} value={v}>
-                {t(key, fallback)}
-              </option>
-            ))}
+          <span className="lbl">
+            {t('lumen.music.inLibrary', 'In Library')}
+          </span>
+          <select
+            name="availability"
+            defaultValue={filters.get('availability') ?? ''}
+          >
+            <option value="">
+              {t('lumen.music.anyQuality', 'Any Quality')}
+            </option>
+            <option value="mp3">MP3</option>
+            <option value="flac">FLAC</option>
           </select>
         </label>
-        <GenrePicker
-          labels={{
-            title: t('lumen.music.releaseTypes', 'Release Types'),
-            all: t('lumen.music.anyReleaseType', 'Any Release Type'),
-          }}
-          options={releaseTypeOptions}
-          picked={types}
-          onChange={(value) => upd('type', value.join(','))}
-        />
-      </div>
-      <details
-        className="adv more-filters"
-        open={filters.size > 0 || undefined}
-      >
-        <summary>{t('lumen.browse.moreFilters', 'More Filters')}</summary>
-        <form
-          className="toolbar"
-          aria-label={t(
-            'lumen.music.discoveryFilters',
-            'Music Discovery Filters'
-          )}
-          key={filters.toString()}
-          onSubmit={(event) => {
-            event.preventDefault();
-            const form = new FormData(event.currentTarget);
-            const next = new URLSearchParams(p);
-            for (const key of [
-              ...MUSIC_FILTERS.map((field) => field.key),
-              'artistId',
-              'availability',
-            ]) {
-              const value = String(form.get(key) ?? '').trim();
-              if (value) next.set(key, value);
-              else next.delete(key);
-            }
-            setP(next, { replace: true });
-          }}
-        >
-          {MUSIC_FILTERS.map(({ key, label, fallback, type }) =>
-            key === 'artist' ? (
-              <MusicArtistFilter
-                key={key}
-                artist={filters.get(key) ?? ''}
-                artistId={filters.get('artistId') ?? ''}
-              />
-            ) : (
-              <label className="sel" key={key}>
-                <span className="lbl">{t(label, fallback)}</span>
-                <input
-                  className="cfg-input"
-                  type={type}
-                  name={key}
-                  defaultValue={filters.get(key) ?? ''}
-                  maxLength={type === 'search' ? 256 : undefined}
-                />
-              </label>
-            )
-          )}
-          <label className="sel">
-            <span className="lbl">
-              {t('lumen.music.inLibrary', 'In Library')}
-            </span>
-            <select
-              name="availability"
-              defaultValue={filters.get('availability') ?? ''}
-            >
-              <option value="">
-                {t('lumen.music.anyQuality', 'Any Quality')}
-              </option>
-              <option value="mp3">MP3</option>
-              <option value="flac">FLAC</option>
-            </select>
-          </label>
-          <button className="btn btn-tonal btn-sm" type="submit">
-            {t('lumen.music.applyFilters', 'Apply Music Filters')}
+        <button className="btn btn-tonal btn-sm" type="submit">
+          {t('lumen.music.applyFilters', 'Apply Music Filters')}
+        </button>
+        {filters.has('genre') && (
+          <button
+            className="chip"
+            type="button"
+            onClick={() => upd('genre', '')}
+          >
+            {t('lumen.music.clearGenre', 'Clear Genre: {genre}', {
+              genre: filters.get('genre') ?? '',
+            })}
           </button>
-          {filters.has('genre') && (
-            <button
-              className="chip"
-              type="button"
-              onClick={() => upd('genre', '')}
-            >
-              {t('lumen.music.clearGenre', 'Clear Genre: {genre}', {
-                genre: filters.get('genre') ?? '',
-              })}
-            </button>
-          )}
-          {filters.has('artistId') && (
-            <button
-              className="chip"
-              type="button"
-              onClick={() => upd('artistId', '')}
-            >
-              {t('lumen.music.clearExactArtist', 'Clear Exact Artist')}
-            </button>
-          )}
-          {filters.size > 0 && (
-            <button
-              className="chip"
-              type="button"
-              onClick={() => {
-                const next = new URLSearchParams(p);
-                for (const key of filters.keys()) next.delete(key);
-                setP(next, { replace: true });
-              }}
-            >
-              {t('lumen.music.clearFilters', 'Clear Music Filters')}
-            </button>
-          )}
-        </form>
-      </details>
+        )}
+        {filters.has('artistId') && (
+          <button
+            className="chip"
+            type="button"
+            onClick={() => upd('artistId', '')}
+          >
+            {t('lumen.music.clearExactArtist', 'Clear Exact Artist')}
+          </button>
+        )}
+        {filters.size > 0 && (
+          <button
+            className="chip"
+            type="button"
+            onClick={() => {
+              const next = new URLSearchParams(p);
+              for (const key of filters.keys()) next.delete(key);
+              setP(next, { replace: true });
+            }}
+          >
+            {t('lumen.music.clearFilters', 'Clear Music Filters')}
+          </button>
+        )}
+      </form>
+    </details>
+  );
+  // Discover's list view: back to the rows clears what opened it
+  const closeCatalog = () => {
+    const next = new URLSearchParams(p);
+    for (const key of [
+      'sort',
+      'sortBy',
+      'type',
+      'releaseType',
+      'catalog',
+      ...filters.keys(),
+    ])
+      next.delete(key);
+    setP(next, { replace: true });
+  };
+  const catalogChips: AppliedFilter[] = [];
+  if (phone) {
+    if (showingAurralDiscovery && catalogOpen)
+      catalogChips.push({
+        key: 'catalog',
+        label: t('lumen.music.browseCatalog', 'Browse catalog'),
+        aria: t('lumen.music.backToDiscover', 'Back to Discover'),
+        remove: closeCatalog,
+      });
+    for (const [key, value] of filters) {
+      // Your genres shows its own pick on Discover's rows
+      if (key === 'genre' && showingAurralDiscovery && !catalogOpen) continue;
+      const field = MUSIC_FILTERS.find((item) => item.key === key);
+      const label = field
+        ? `${t(field.label, field.fallback)}: ${value}`
+        : key === 'artistId'
+          ? t('lumen.music.clearExactArtist', 'Clear Exact Artist')
+          : key === 'availability'
+            ? value.toUpperCase()
+            : `${key}: ${value}`;
+      catalogChips.push({
+        key,
+        label,
+        aria:
+          key === 'genre'
+            ? t('lumen.music.clearGenre', 'Clear Genre: {genre}', {
+                genre: value,
+              })
+            : undefined,
+        remove: () => upd(key, ''),
+      });
+    }
+  }
+  const renderCatalogControls = () => (
+    <>
+      {phone ? (
+        <PhoneFilterBar
+          primary={catalogTypes}
+          chips={catalogChips}
+          panel={catalogMore}
+        >
+          {catalogSort}
+        </PhoneFilterBar>
+      ) : (
+        <>
+          <div className="toolbar">
+            {catalogSort}
+            {catalogTypes}
+            {showingAurralDiscovery && catalogOpen && (
+              <button className="chip" type="button" onClick={closeCatalog}>
+                {t('lumen.music.backToDiscover', 'Back to Discover')}
+              </button>
+            )}
+          </div>
+          {catalogMore}
+        </>
+      )}
+    </>
+  );
+  const renderCatalogResults = () => (
+    <>
       <ServiceNote
         error={list.items.length ? null : list.error}
         what="music"
@@ -1470,6 +1540,12 @@ export function Music() {
       />
     </>
   );
+  const renderCatalogBrowser = () => (
+    <>
+      {renderCatalogControls()}
+      {renderCatalogResults()}
+    </>
+  );
 
   const shortcuts = (
     <div
@@ -1481,12 +1557,19 @@ export function Music() {
         {t('lumen.music.importPlaylist', 'Import Playlist')}
       </Link>
       {canUseRequestAccess(user?.permissions) && (
-        <Link className="chip" to="/music/collectors">
-          <Icon name="star" size="sm" />
-          {t('lumen.music.collectorPicks', 'Collector Picks')}
-        </Link>
+        <>
+          <Link className="chip" to="/share">
+            {t('components.Layout.Sidebar.share', 'Share & Identify')}
+          </Link>
+          <Link className="chip" to="/following">
+            {t('components.Layout.Sidebar.following', 'Following')}
+          </Link>
+          <Link className="chip" to="/music/collectors">
+            <Icon name="star" size="sm" />
+            {t('lumen.music.collectorPicks', 'Collector Picks')}
+          </Link>
+        </>
       )}
-      {aurralAvailable && <PlayOpensIn />}
     </div>
   );
 
@@ -1508,6 +1591,12 @@ export function Music() {
             <ExtraSearch
               value={q}
               onChange={setQ}
+              suggest={{
+                scope: 'music',
+                // the page lists recent searches itself while the box is empty
+                recent: q.trim() ? recent : undefined,
+                onSearch: searchNow,
+              }}
               placeholder={
                 aurralAvailable
                   ? t(
@@ -1978,6 +2067,7 @@ export function Music() {
             >
               {homeTab === 'discover' && (
                 <>
+                  {renderCatalogControls()}
                   {recent.length > 0 && (
                     <div
                       className="chips music-recent-row"
@@ -2011,175 +2101,177 @@ export function Music() {
                       </button>
                     </div>
                   )}
-                  {aurralTrending.error && !aurralTrending.data && (
-                    <ServiceNote
-                      error={aurralTrending.error}
-                      what="music"
-                      retry={aurralTrending.reload}
-                    />
-                  )}
+                  {!catalogOpen && (
+                    <>
+                      {aurralTrending.error && !aurralTrending.data && (
+                        <ServiceNote
+                          error={aurralTrending.error}
+                          what="music"
+                          retry={aurralTrending.reload}
+                        />
+                      )}
 
-                  {trendingAlbums.length > 0 && (
-                    <Section
-                      title={t('lumen.music.newReleases', 'New releases')}
-                    >
-                      <Rail>
-                        {trendingAlbums.map((album, index) => (
-                          <AurralAlbumCard
-                            key={
-                              album.mbid ??
-                              `${album.artistName}-${album.title}-${index}`
-                            }
-                            album={album}
-                          />
-                        ))}
-                      </Rail>
-                    </Section>
-                  )}
-
-                  {trendingTracks.length > 0 && (
-                    <Section
-                      title={t('lumen.music.trendingSongs', 'Trending songs')}
-                    >
-                      <MusicSongList
-                        tracks={trendingTracks}
-                        maxItems={10}
-                        numbered
-                        columns
-                        canRequest={canRequestSongs}
-                      />
-                    </Section>
-                  )}
-                  {!aurralTrending.data && !aurralTrending.error && (
-                    <div aria-busy="true">
-                      <RailSkeleton sq />
-                      <RailSkeleton sq />
-                    </div>
-                  )}
-
-                  <RecommendedArtists />
-
-                  <SimilarToYourArtists />
-
-                  <PlaylistsShelf />
-
-                  {(genreTags.length > 0 || selectedGenre) && (
-                    <Section
-                      title={t('lumen.music.yourGenres', 'Your genres')}
-                      action={
-                        selectedGenre ? (
-                          <button
-                            type="button"
-                            className="btn btn-quiet btn-sm"
-                            onClick={() => pickGenre('')}
-                          >
-                            {t('lumen.music.clearGenre', 'Clear genre')}
-                          </button>
-                        ) : undefined
-                      }
-                    >
-                      <div
-                        className="genre-tiles"
-                        role="group"
-                        aria-label={t('lumen.music.genres', 'Genres')}
-                      >
-                        {genreTags.slice(0, 16).map((tag) => (
-                          <button
-                            key={tag}
-                            type="button"
-                            className="genre-tile"
-                            style={genreTileStyle(tag)}
-                            aria-pressed={selectedGenre === tag}
-                            onClick={() =>
-                              pickGenre(selectedGenre === tag ? '' : tag)
-                            }
-                          >
-                            {genreLabel(tag)}
-                          </button>
-                        ))}
-                      </div>
-                      {selectedGenre && (
-                        <div className="genre-picked" ref={genreRailRef}>
-                          <h3>{genreLabel(selectedGenre)}</h3>
-                          {!aurralGenreArtists.data &&
-                            !aurralGenreArtists.error && <RailSkeleton sq />}
-                          {aurralGenreArtists.error && (
-                            <ServiceNote
-                              error={aurralGenreArtists.error}
-                              what={selectedGenre}
-                              retry={aurralGenreArtists.reload}
-                            />
-                          )}
-                          {aurralGenreArtists.data &&
-                            (genreArtists.length > 0 ? (
-                              <Rail>
-                                {genreArtists.map((artist, index) => (
-                                  <AurralArtistCard
-                                    key={
-                                      artist.mbid ?? `${artist.name}-${index}`
-                                    }
-                                    artist={artist}
-                                  />
-                                ))}
-                              </Rail>
-                            ) : (
-                              <div className="empty">
-                                {t(
-                                  'lumen.music.noGenreMatches',
-                                  'No artists found for this genre.'
-                                )}
-                              </div>
+                      {trendingAlbums.length > 0 && (
+                        <Section
+                          title={t('lumen.music.newReleases', 'New releases')}
+                        >
+                          <Rail>
+                            {trendingAlbums.map((album, index) => (
+                              <AurralAlbumCard
+                                key={
+                                  album.mbid ??
+                                  `${album.artistName}-${album.title}-${index}`
+                                }
+                                album={album}
+                              />
                             ))}
+                          </Rail>
+                        </Section>
+                      )}
+
+                      {trendingTracks.length > 0 && (
+                        <Section
+                          title={t(
+                            'lumen.music.trendingSongs',
+                            'Trending songs'
+                          )}
+                        >
+                          <MusicSongList
+                            tracks={trendingTracks}
+                            maxItems={10}
+                            numbered
+                            columns
+                            canRequest={canRequestSongs}
+                          />
+                        </Section>
+                      )}
+                      {!aurralTrending.data && !aurralTrending.error && (
+                        <div aria-busy="true">
+                          <RailSkeleton sq />
+                          <RailSkeleton sq />
                         </div>
                       )}
-                    </Section>
-                  )}
 
-                  <TrendingArtistsRail fallback={trendingArtists} />
+                      <RecommendedArtists />
 
-                  {aurralBase && (
-                    <a
-                      className="music-mixes"
-                      href={`${aurralBase}/flows`}
-                      target="lumen-music-player"
-                      rel="noreferrer"
-                      onClick={(event) => {
-                        if (event.metaKey || event.ctrlKey || event.shiftKey)
-                          return;
-                        event.preventDefault();
-                        openPlayer(`${aurralBase}/flows`);
-                      }}
-                    >
-                      <span>
-                        <b>
-                          {t(
-                            'lumen.music.madeForYou',
-                            'Made for you in Aurral'
+                      <SimilarToYourArtists />
+
+                      <PlaylistsShelf />
+
+                      {(genreTags.length > 0 || selectedGenre) && (
+                        <Section
+                          title={t('lumen.music.yourGenres', 'Your genres')}
+                          action={
+                            selectedGenre ? (
+                              <button
+                                type="button"
+                                className="btn btn-quiet btn-sm"
+                                onClick={() => pickGenre('')}
+                              >
+                                {t('lumen.music.clearGenre', 'Clear genre')}
+                              </button>
+                            ) : undefined
+                          }
+                        >
+                          <div
+                            className="genre-tiles"
+                            role="group"
+                            aria-label={t('lumen.music.genres', 'Genres')}
+                          >
+                            {genreTags.slice(0, 16).map((tag) => (
+                              <button
+                                key={tag}
+                                type="button"
+                                className="genre-tile"
+                                style={genreTileStyle(tag)}
+                                aria-pressed={selectedGenre === tag}
+                                onClick={() =>
+                                  pickGenre(selectedGenre === tag ? '' : tag)
+                                }
+                              >
+                                {genreLabel(tag)}
+                              </button>
+                            ))}
+                          </div>
+                          {selectedGenre && (
+                            <div className="genre-picked" ref={genreRailRef}>
+                              <h3>{genreLabel(selectedGenre)}</h3>
+                              {!aurralGenreArtists.data &&
+                                !aurralGenreArtists.error && (
+                                  <RailSkeleton sq />
+                                )}
+                              {aurralGenreArtists.error && (
+                                <ServiceNote
+                                  error={aurralGenreArtists.error}
+                                  what={selectedGenre}
+                                  retry={aurralGenreArtists.reload}
+                                />
+                              )}
+                              {aurralGenreArtists.data &&
+                                (genreArtists.length > 0 ? (
+                                  <Rail>
+                                    {genreArtists.map((artist, index) => (
+                                      <AurralArtistCard
+                                        key={
+                                          artist.mbid ??
+                                          `${artist.name}-${index}`
+                                        }
+                                        artist={artist}
+                                      />
+                                    ))}
+                                  </Rail>
+                                ) : (
+                                  <div className="empty">
+                                    {t(
+                                      'lumen.music.noGenreMatches',
+                                      'No artists found for this genre.'
+                                    )}
+                                  </div>
+                                ))}
+                            </div>
                           )}
-                        </b>
-                        <small>
-                          {t(
-                            'lumen.music.madeForYouHelp',
-                            'Your mixes, Discover Weekly and Release Radar live in Aurral and download their own songs.'
-                          )}
-                        </small>
-                      </span>
-                      <Icon name="chev" />
-                    </a>
-                  )}
+                        </Section>
+                      )}
 
-                  <details
-                    className="more-filters music-catalog"
-                    open={catalogOpen}
-                    onToggle={(event) =>
-                      setCatalogOpen(event.currentTarget.open)
-                    }
-                  >
-                    <summary>
-                      {t('lumen.music.browseCatalog', 'Browse catalog')}
-                    </summary>
-                    {renderCatalogBrowser()}
-                  </details>
+                      <TrendingArtistsRail fallback={trendingArtists} />
+
+                      {aurralBase && (
+                        <a
+                          className="music-mixes"
+                          href={`${aurralBase}/flows`}
+                          target="lumen-music-player"
+                          rel="noreferrer"
+                          onClick={(event) => {
+                            if (
+                              event.metaKey ||
+                              event.ctrlKey ||
+                              event.shiftKey
+                            )
+                              return;
+                            event.preventDefault();
+                            openPlayer(`${aurralBase}/flows`);
+                          }}
+                        >
+                          <span>
+                            <b>
+                              {t(
+                                'lumen.music.madeForYou',
+                                'Made for you in Aurral'
+                              )}
+                            </b>
+                            <small>
+                              {t(
+                                'lumen.music.madeForYouHelp',
+                                'Your mixes, Discover Weekly and Release Radar live in Aurral and download their own songs.'
+                              )}
+                            </small>
+                          </span>
+                          <Icon name="chev" />
+                        </a>
+                      )}
+                    </>
+                  )}
+                  {catalogOpen && renderCatalogResults()}
                 </>
               )}
 
@@ -2232,6 +2324,9 @@ function useAurralConfigured() {
   return !user || (servicesSettled && statusSettled) ? false : undefined;
 }
 
+// songs shown before All N songs on a long album
+const TRACK_PREVIEW = 10;
+
 export function AlbumDetail() {
   const { id } = useParams();
   const { user } = useAuth();
@@ -2248,6 +2343,7 @@ export function AlbumDetail() {
 const ALBUM_PENDING_POLL_MS = 15_000;
 
 function AlbumDetailPage() {
+  const phone = usePhone();
   const { t, locale } = useLumenLocale();
   const { id } = useParams();
   const { user } = useAuth();
@@ -2271,6 +2367,8 @@ function AlbumDetailPage() {
   );
   const { previews } = useMusicPlayer();
   // every song asked for and not answered yet stays busy, however many are tapped
+  // long albums show their first songs; All N songs opens the rest in place
+  const [allTracks, setAllTracks] = useState(false);
   const [requestingTracks, setRequestingTracks] = useState<ReadonlySet<string>>(
     () => new Set()
   );
@@ -2622,9 +2720,15 @@ function AlbumDetailPage() {
                 })
               : '',
             a.stats?.totalListenCount
-              ? t('lumen.music.playCount', '{count} plays', {
-                  count: big(a.stats.totalListenCount, locale),
-                })
+              ? pluralMessage(
+                  t,
+                  locale,
+                  'lumen.music.playCount',
+                  a.stats.totalListenCount,
+                  '{count} listen',
+                  '{count} listens',
+                  big(a.stats.totalListenCount, locale)
+                )
               : '',
             tags.join(', '),
           ]}
@@ -2666,6 +2770,7 @@ function AlbumDetailPage() {
             />
           )}
           <div className="dstatus">
+            <MusicRatings albumId={a.id} />
             <ManageMediaAction
               mediaType="music"
               title={a.title}
@@ -2748,6 +2853,7 @@ function AlbumDetailPage() {
                   title={a.title}
                   media={a.mediaInfo}
                 />
+                {phone && <AlbumLibraryHealth releaseGroupId={a.id} />}
               </div>
             </details>
             <WatchlistButton mediaType="music" detail={a} requestedId={id} />
@@ -2756,52 +2862,8 @@ function AlbumDetailPage() {
           {aurralConfigured === false && main && (
             <div className="dacts pc">{main}</div>
           )}
-          {artistContributors.length > 0 && (
-            <VideoDisclosure
-              media="music"
-              panel="artists"
-              label={t('lumen.music.viewArtists', 'View Artists')}
-              testId="music-artist-list"
-            >
-              <div className="toolbar">
-                {artistContributors.map((artist) => (
-                  <Link
-                    key={artist.id.toLowerCase()}
-                    className="chip"
-                    to={`/artist/${encodeURIComponent(artist.id)}`}
-                  >
-                    {artist.name} · {artist.role}
-                  </Link>
-                ))}
-              </div>
-            </VideoDisclosure>
-          )}
-          <VideoDisclosure
-            media="music"
-            panel="subjectTags"
-            label={t('lumen.detail.subjectTags', 'Subject Tags')}
-            testId="music-subject-tags"
-          >
-            {musicTags.length > 0 ? (
-              <div className="toolbar">
-                {musicTags.map(({ tag }) => (
-                  <Link
-                    className="chip"
-                    key={tag.toLocaleLowerCase()}
-                    to={`/music?genre=${encodeURIComponent(tag)}`}
-                  >
-                    {tag}
-                  </Link>
-                ))}
-              </div>
-            ) : (
-              <p className="note">
-                {t('lumen.detail.noSubjectTags', 'No subject tags.')}
-              </p>
-            )}
-          </VideoDisclosure>
-          <AlbumLibraryHealth releaseGroupId={a.id} />
-          <div className="dcols">
+          {!phone && <AlbumLibraryHealth releaseGroupId={a.id} />}
+          <div className="dcols album-cols">
             <div>
               <OpenIssueReports
                 id="music-open-issues"
@@ -2847,7 +2909,10 @@ function AlbumDetailPage() {
                     </p>
                   )}
                   <ol className="slist tlist">
-                    {a.tracks.map((track, index) => {
+                    {(allTracks || a.tracks.length <= TRACK_PREVIEW + 2
+                      ? a.tracks
+                      : a.tracks.slice(0, TRACK_PREVIEW)
+                    ).map((track, index) => {
                       const key =
                         track.recordingMbid ||
                         `${track.position}:${track.name}`;
@@ -2879,9 +2944,15 @@ function AlbumDetailPage() {
                             <b>{track.name}</b>
                             {!!track.totalListenCount && (
                               <small>
-                                {t('lumen.music.playCount', '{count} plays', {
-                                  count: big(track.totalListenCount, locale),
-                                })}
+                                {pluralMessage(
+                                  t,
+                                  locale,
+                                  'lumen.music.playCount',
+                                  track.totalListenCount,
+                                  '{count} listen',
+                                  '{count} listens',
+                                  big(track.totalListenCount, locale)
+                                )}
                               </small>
                             )}
                           </span>
@@ -2925,14 +2996,10 @@ function AlbumDetailPage() {
                                       )}
                                     />
                                   )}
-                                  {canRequestTrack && (
-                                    <button
-                                      type="button"
-                                      className="btn btn-quiet btn-sm"
-                                      disabled={busy || requested}
-                                      onClick={() => void requestTrack(track)}
-                                    >
-                                      {busy
+                                  {canRequestTrack &&
+                                    (() => {
+                                      // a small icon button; the state is its name
+                                      const label = busy
                                         ? t(
                                             'lumen.music.requestingTrack',
                                             'Requesting…'
@@ -2950,9 +3017,30 @@ function AlbumDetailPage() {
                                             : t(
                                                 'lumen.music.getSong',
                                                 'Get song'
-                                              )}
-                                    </button>
-                                  )}
+                                              );
+                                      return (
+                                        <button
+                                          type="button"
+                                          className="icon-btn song-get"
+                                          aria-label={label}
+                                          title={label}
+                                          disabled={busy || requested}
+                                          onClick={() =>
+                                            void requestTrack(track)
+                                          }
+                                        >
+                                          <Icon
+                                            name={
+                                              busy ||
+                                              requested ||
+                                              rowDownloading
+                                                ? 'clock'
+                                                : 'down'
+                                            }
+                                          />
+                                        </button>
+                                      );
+                                    })()}
                                 </>
                               )}
                             </span>
@@ -2961,74 +3049,145 @@ function AlbumDetailPage() {
                       );
                     })}
                   </ol>
+                  {a.tracks.length > TRACK_PREVIEW + 2 && (
+                    <button
+                      type="button"
+                      className="btn btn-quiet btn-sm tlist-more"
+                      aria-expanded={allTracks}
+                      onClick={() => setAllTracks(!allTracks)}
+                    >
+                      {allTracks
+                        ? t('lumen.detail.showLess', 'Show less')
+                        : t('lumen.music.allSongs', 'All {count} songs', {
+                            count: a.tracks.length,
+                          })}
+                    </button>
+                  )}
                 </>
               )}
             </div>
             <aside>
-              <MusicRatings albumId={a.id} />
+              {/* one box after the songs: the album facts, its artists and its tags */}
               <VideoDisclosure
                 media="music"
                 panel="details"
-                label={t('lumen.detail.albumDetails', 'Album Details')}
+                alsoPinnedBy={['artists', 'subjectTags']}
+                label={t('lumen.music.creditsDetails', 'Credits & Details')}
               >
-                <Facts
-                  rows={[
-                    [
-                      t(
-                        'components.MusicDetails.Layout.musicBrainz',
-                        'MusicBrainz'
-                      ),
-                      MUSICBRAINZ_UUID.test(a.id) ? (
-                        <a
-                          href={`https://musicbrainz.org/release-group/${a.id}`}
-                          target="_blank"
-                          rel="noreferrer"
+                <VideoDisclosure
+                  bare
+                  media="music"
+                  panel="details"
+                  label={t('lumen.detail.albumDetails', 'Album Details')}
+                >
+                  <Facts
+                    rows={[
+                      [
+                        t(
+                          'components.MusicDetails.Layout.musicBrainz',
+                          'MusicBrainz'
+                        ),
+                        MUSICBRAINZ_UUID.test(a.id) ? (
+                          <a
+                            href={`https://musicbrainz.org/release-group/${a.id}`}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            {a.id}
+                          </a>
+                        ) : (
+                          ''
+                        ),
+                      ],
+                      [
+                        t('lumen.music.fact.artist', 'Artist'),
+                        <Link
+                          key="a"
+                          to={
+                            a.artist.id
+                              ? `/artist/${a.artist.id}`
+                              : `/music?q=${encodeURIComponent(a.artist.name)}`
+                          }
                         >
-                          {a.id}
-                        </a>
-                      ) : (
-                        ''
-                      ),
-                    ],
-                    [
-                      t('lumen.music.fact.artist', 'Artist'),
-                      <Link
-                        key="a"
-                        to={
-                          a.artist.id
-                            ? `/artist/${a.artist.id}`
-                            : `/music?q=${encodeURIComponent(a.artist.name)}`
-                        }
-                      >
-                        {a.artist.name}
-                      </Link>,
-                    ],
-                    [t('lumen.music.fact.released', 'Released'), a.releaseDate],
-                    [t('lumen.music.fact.label', 'Label'), a.recordLabel],
-                    [
-                      t(
-                        'components.MusicDetails.Layout.artistType',
-                        'Artist Type'
-                      ),
-                      a.artist.type,
-                    ],
-                    [
-                      t('components.MusicDetails.Layout.origin', 'Origin'),
-                      a.artist.area ? (
-                        <a
-                          href={`https://musicbrainz.org/search?${new URLSearchParams({ query: a.artist.area, type: 'area', method: 'indexed' })}`}
-                          target="_blank"
-                          rel="noreferrer"
+                          {a.artist.name}
+                        </Link>,
+                      ],
+                      [
+                        t('lumen.music.fact.released', 'Released'),
+                        a.releaseDate,
+                      ],
+                      [t('lumen.music.fact.label', 'Label'), a.recordLabel],
+                      [
+                        t(
+                          'components.MusicDetails.Layout.artistType',
+                          'Artist Type'
+                        ),
+                        a.artist.type,
+                      ],
+                      [
+                        t('components.MusicDetails.Layout.origin', 'Origin'),
+                        a.artist.area ? (
+                          <a
+                            href={`https://musicbrainz.org/search?${new URLSearchParams({ query: a.artist.area, type: 'area', method: 'indexed' })}`}
+                            target="_blank"
+                            rel="noreferrer"
+                          >
+                            {a.artist.area}
+                          </a>
+                        ) : (
+                          ''
+                        ),
+                      ],
+                      [t('lumen.music.fact.type', 'Type'), a.type],
+                    ]}
+                  />
+                </VideoDisclosure>
+                {artistContributors.length > 0 && (
+                  <VideoDisclosure
+                    bare
+                    media="music"
+                    panel="artists"
+                    label={t('lumen.music.artists', 'Artists')}
+                    testId="music-artist-list"
+                  >
+                    <div className="toolbar">
+                      {artistContributors.map((artist) => (
+                        <Link
+                          key={artist.id.toLowerCase()}
+                          className="chip"
+                          to={`/artist/${encodeURIComponent(artist.id)}`}
                         >
-                          {a.artist.area}
-                        </a>
-                      ) : (
-                        ''
-                      ),
-                    ],
-                    [t('lumen.music.fact.type', 'Type'), a.type],
-                  ]}
-                />
+                          {artist.name} · {artist.role}
+                        </Link>
+                      ))}
+                    </div>
+                  </VideoDisclosure>
+                )}
+                <VideoDisclosure
+                  bare
+                  media="music"
+                  panel="subjectTags"
+                  label={t('lumen.detail.subjectTags', 'Subject Tags')}
+                  testId="music-subject-tags"
+                >
+                  {musicTags.length > 0 ? (
+                    <div className="toolbar">
+                      {musicTags.map(({ tag }) => (
+                        <Link
+                          className="chip"
+                          key={tag.toLocaleLowerCase()}
+                          to={`/music?genre=${encodeURIComponent(tag)}`}
+                        >
+                          {tag}
+                        </Link>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="note">
+                      {t('lumen.detail.noSubjectTags', 'No subject tags.')}
+                    </p>
+                  )}
+                </VideoDisclosure>
               </VideoDisclosure>
             </aside>
           </div>
@@ -3271,29 +3430,31 @@ export function Artist() {
                 )}
               </Link>
             )}
-            <Link
-              className="btn btn-tonal btn-sm"
-              to={`/collections/music/${encodeURIComponent(id)}?view=discography`}
-            >
-              {t('lumen.music.viewDiscography', 'View Discography')}
-            </Link>
-            <Link
-              className="btn btn-tonal btn-sm"
-              to={{
-                pathname: '/music',
-                search: new URLSearchParams({
-                  artist: a.artist.name,
-                  artistId: id,
-                }).toString(),
-              }}
-            >
-              {t('lumen.music.filterByArtist', 'Filter Music by Artist')}
-            </Link>
-            <IndexerSearchLink category="music" title={a.artist.name} />
-            <AssociationLink mediaType="artist" id={id} />
+            <MoreActions>
+              <Link
+                className="btn btn-tonal btn-sm"
+                to={`/collections/music/${encodeURIComponent(id)}?view=discography`}
+              >
+                {t('lumen.music.viewDiscography', 'View Discography')}
+              </Link>
+              <Link
+                className="btn btn-tonal btn-sm"
+                to={{
+                  pathname: '/music',
+                  search: new URLSearchParams({
+                    artist: a.artist.name,
+                    artistId: id,
+                  }).toString(),
+                }}
+              >
+                {t('lumen.music.filterByArtist', 'Filter Music by Artist')}
+              </Link>
+              <IndexerSearchLink category="music" title={a.artist.name} />
+              <AssociationLink mediaType="artist" id={id} />
+            </MoreActions>
           </div>
           {(a.wikipedia?.content || a.wikipedia?.extract) && (
-            <p className="ov">{a.wikipedia.content || a.wikipedia.extract}</p>
+            <ClampText>{a.wikipedia.content || a.wikipedia.extract}</ClampText>
           )}
           {topTracks.length > 0 && (
             <Section title={t('lumen.music.topSongs', 'Top songs')}>

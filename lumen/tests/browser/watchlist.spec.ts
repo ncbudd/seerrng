@@ -1,4 +1,5 @@
 import { expect, test, type Locator } from '@playwright/test';
+import { openPhoneSections } from './phoneSections';
 
 const testMount = process.env.LUMEN_TEST_MOUNT === '/lumen' ? '/lumen' : '';
 const testAppPath = (path: string) => `${testMount}${path}`;
@@ -10,6 +11,71 @@ async function expectRouteLink(link: Locator, path: string) {
   expect(href).not.toBeNull();
   expect(new URL(href!, 'http://lumen.local').pathname).toBe(testAppPath(path));
 }
+
+test('empty Watchlist distinguishes the first page from an empty later page', async ({
+  page,
+}, info) => {
+  const requestedLocale = process.env.LUMEN_ISSUE742_LOCALE;
+  const locale =
+    requestedLocale === 'fr' || requestedLocale === 'ar'
+      ? requestedLocale
+      : 'en';
+  await page.route('https://**/*', (route) => route.abort());
+  await page.route('**/api/v1/**', (route) => {
+    const url = new URL(route.request().url());
+    const path = url.pathname.replace(/^\/lumen(?=\/)/, '').slice(7);
+    if (path === '/auth/me')
+      return route.fulfill({
+        json: { id: 1, displayName: 'Administrator', permissions: 2 },
+      });
+    if (path === '/user/1/settings/main')
+      return route.fulfill({ json: { locale } });
+    if (path === '/user/2/watchlist')
+      return route.fulfill({
+        json: {
+          filtersSupported: true,
+          totalPages: url.searchParams.get('page') === '2' ? 2 : 1,
+          results: [],
+        },
+      });
+    return route.fulfill({ json: {} });
+  });
+
+  await page.goto(testAppPath('/watchlist/user/2'));
+  await expect(
+    page.getByText(
+      process.env.LUMEN_ISSUE742_BASELINE === 'true'
+        ? {
+            en: 'No titles on this page.',
+            fr: 'Aucun titre sur cette page.',
+            ar: 'لا توجد عناوين في هذه الصفحة.',
+          }[locale]
+        : {
+            en: 'Your Watchlist is empty.',
+            fr: 'Votre liste de suivi est vide.',
+            ar: 'قائمة المشاهدة فارغة.',
+          }[locale],
+      { exact: true }
+    )
+  ).toBeVisible();
+  if (locale === 'en' && ['desktop', 'iphone'].includes(info.project.name))
+    await page.screenshot({
+      path: info.outputPath('watchlist-empty.png'),
+      animations: 'disabled',
+    });
+
+  await page.goto(testAppPath('/watchlist/user/2?page=2'));
+  await expect(
+    page.getByText(
+      {
+        en: 'No titles on this page.',
+        fr: 'Aucun titre sur cette page.',
+        ar: 'لا توجد عناوين في هذه الصفحة.',
+      }[locale],
+      { exact: true }
+    )
+  ).toBeVisible();
+});
 
 test('Watchlist renders linked poster cards for every supported media category', async ({
   page,
@@ -342,6 +408,7 @@ for (const combined of [false, true]) {
       });
     });
     await page.goto(testAppPath('/me'));
+    await openPhoneSections(page);
     await page.getByRole('link', { name: 'Open Watchlist' }).click();
     await expect(
       page.getByRole('heading', { name: 'Watchlist' })
@@ -498,6 +565,7 @@ test('video Watchlist action confirms the current title and server response', as
 }) => {
   let saved = false;
   let writes = 0;
+  let failDeleteReadback = false;
   await page.route('https://**/*', (route) => route.abort());
   await page.route('**/api/v1/**', (route) => {
     const request = route.request();
@@ -516,7 +584,12 @@ test('video Watchlist action confirms the current title and server response', as
       expect(url.searchParams.get('mediaType')).toBe('movie');
       writes++;
       saved = false;
+      failDeleteReadback = true;
       return route.fulfill({ status: 204 });
+    }
+    if (path === '/movie/20' && failDeleteReadback) {
+      failDeleteReadback = false;
+      return route.fulfill({ status: 503, json: { message: 'Unavailable' } });
     }
     return route.fulfill({
       json:
@@ -544,13 +617,19 @@ test('video Watchlist action confirms the current title and server response', as
   ).toHaveCount(1);
   expect(writes).toBe(1);
   await page.reload();
-  await page
+  const remove = page
     .getByRole('button', { name: 'Remove Example Movie from your Watchlist' })
-    .first()
-    .click();
+    .first();
+  await remove.click();
+  await expect(
+    page.getByText('Couldn’t confirm the Watchlist change.')
+  ).toBeVisible();
+  await expect(remove).toBeVisible();
+  await remove.click();
+  // one Watchlist button: the page no longer leaves stale copies behind
   await expect(
     page.getByRole('button', { name: 'Add Example Movie to your Watchlist' })
-  ).toHaveCount(3);
+  ).toHaveCount(1);
   expect(writes).toBe(2);
 });
 

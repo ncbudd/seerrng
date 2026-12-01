@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom';
 import { MediaStatus, type BookResult, type Paged } from '../api';
 import { useAuth } from '../auth';
+import { bookFormatServiceEnabled } from '../bookFormats';
 import {
   BookCard,
   GridSkeleton,
@@ -12,13 +13,20 @@ import {
 } from '../components/cards';
 import { canUseRequestAccess } from '../components/detail';
 import { GenrePicker } from '../components/GenrePicker';
+import {
+  PhoneFilterBar,
+  usePhone,
+  type AppliedFilter,
+} from '../components/PhoneFilters';
 import { Avatar } from '../components/Shell';
+import { useExtras } from '../extras';
 import {
   bookMediaWithLibrary,
   useApi,
   useMissingCovers,
   useOwnedBooks,
   usePaged,
+  usePublicSettings,
 } from '../hooks';
 import { useLumenLocale } from '../i18n';
 import { Icon } from '../icons';
@@ -64,9 +72,8 @@ const SORT_HEADING_KEYS: Record<string, string> = {
   'editions.asc': 'fewestEditionsHeading',
   random: 'random',
 };
-// genres that work for both catalogues: SeerrNG sends the genre to Open Library as a
-// subject: clause (ebooks) and matches it, case-insensitively, against each ChaptarrNG
-// (Hardcover) book's genres (audiobooks), so each is a word or phrase both of them use
+// Browsing sends these genres as Open Library subject clauses. Explicit
+// audiobook title/author/narrator searches match the manager's genres instead.
 const GENRES = [
   'fantasy',
   'science fiction',
@@ -122,8 +129,9 @@ const ROW_MAX = 20;
 const PAGES_PER_LOOK = 5;
 const SCREENFUL = 18;
 
-// Books and Audiobooks share a page with an Ebooks / Audiobooks switch. Both come from
-// ChaptarrNG's (Hardcover) catalogue: SeerrNG's ebook feed is Open Library's random sample.
+// Books and Audiobooks share a page when both formats are configured. Discovery
+// browses Open Library works (with an audio-edition filter for audiobooks);
+// the separate owned row comes from the household's connected library.
 // With nothing in the address the page is a set of rows (like Comics/Manga); each row's
 // "See all" opens the full list with that sort, ?sort= (and ?show=, ?genre=) in the address.
 export default function Books({ format }: { format: 'ebook' | 'audiobook' }) {
@@ -131,6 +139,16 @@ export default function Books({ format }: { format: 'ebook' | 'audiobook' }) {
   const [p] = useSearchParams();
   const { user } = useAuth();
   const { prefs } = usePrefs();
+  const settings = usePublicSettings();
+  const extras = useExtras();
+  const ebookEnabled =
+    extras.ready &&
+    extras.categoryEnabled('ebook') &&
+    bookFormatServiceEnabled(settings, 'ebook');
+  const audiobookEnabled =
+    extras.ready &&
+    extras.categoryEnabled('audiobook') &&
+    bookFormatServiceEnabled(settings, 'audiobook');
   const audio = format === 'audiobook';
   const requestedFormat = p.get('format');
   if (
@@ -213,11 +231,22 @@ export default function Books({ format }: { format: 'ebook' | 'audiobook' }) {
           </div>
           <Avatar className="avatar ph-only-avatar" />
         </div>
-        <div className="toolbar">
+        <div className="toolbar books-links">
           {canUseRequestAccess(user?.permissions) && (
-            <Link className="btn btn-quiet btn-sm" to="/books/recommendations">
-              {t('lumen.books.recommendations', 'Book Recommendations')}
-            </Link>
+            <>
+              <Link className="btn btn-quiet btn-sm" to="/share">
+                {t('components.Layout.Sidebar.share', 'Share & Identify')}
+              </Link>
+              <Link className="btn btn-quiet btn-sm" to="/following">
+                {t('components.Layout.Sidebar.following', 'Following')}
+              </Link>
+              <Link
+                className="btn btn-quiet btn-sm"
+                to={`/books/recommendations?format=${format}`}
+              >
+                {t('lumen.books.recommendations', 'Book Recommendations')}
+              </Link>
+            </>
           )}
           <Link
             className="btn btn-quiet btn-sm"
@@ -226,26 +255,28 @@ export default function Books({ format }: { format: 'ebook' | 'audiobook' }) {
             {t('lumen.books.findSeries', 'Find a Book Series')}
           </Link>
         </div>
-        <div
-          className="seg wide"
-          role="group"
-          aria-label={t('lumen.books.format', 'Format')}
-        >
-          <Link
-            to={`/books${formatQuery('ebook')}`}
-            aria-current={!audio ? 'page' : undefined}
+        {ebookEnabled && audiobookEnabled && (
+          <div
+            className="seg wide"
+            role="group"
+            aria-label={t('lumen.books.format', 'Format')}
           >
-            <Icon name="book" size="sm" />
-            {t('lumen.books.ebooks', 'Ebooks')}
-          </Link>
-          <Link
-            to={`/audiobooks${formatQuery('audiobook')}`}
-            aria-current={audio ? 'page' : undefined}
-          >
-            <Icon name="headphones" size="sm" />
-            {t('lumen.books.audiobooks', 'Audiobooks')}
-          </Link>
-        </div>
+            <Link
+              to={`/books${formatQuery('ebook')}`}
+              aria-current={!audio ? 'page' : undefined}
+            >
+              <Icon name="book" size="sm" />
+              {t('lumen.books.ebooks', 'Ebooks')}
+            </Link>
+            <Link
+              to={`/audiobooks${formatQuery('audiobook')}`}
+              aria-current={audio ? 'page' : undefined}
+            >
+              <Icon name="headphones" size="sm" />
+              {t('lumen.books.audiobooks', 'Audiobooks')}
+            </Link>
+          </div>
+        )}
         <Link
           className="search search-ph"
           to={`/search?f=${audio ? 'audio' : 'ebook'}`}
@@ -298,9 +329,9 @@ function LibrarySeg({
 }
 
 // the Sort menu; the landing has no sort of its own, so it shows a prompt instead
-function SortMenu({ sort, pick }: { sort: string; pick: (v: string) => void }) {
+function useBookSortLabels(): Record<string, string> {
   const { t } = useLumenLocale();
-  const sortLabels: Record<string, string> = {
+  return {
     ranked: t('lumen.books.sort.popular', 'Popular'),
     trending: t('lumen.books.sort.trending', 'Trending'),
     newest: t('lumen.books.sort.newest', 'Newest'),
@@ -312,6 +343,11 @@ function SortMenu({ sort, pick }: { sort: string; pick: (v: string) => void }) {
     'editions.asc': t('lumen.books.sort.fewestEditions', 'Fewest Editions'),
     random: t('lumen.books.sort.random', 'Random'),
   };
+}
+
+function SortMenu({ sort, pick }: { sort: string; pick: (v: string) => void }) {
+  const { t } = useLumenLocale();
+  const sortLabels = useBookSortLabels();
   return (
     <label className="sel">
       {/* nothing picked yet (the landing): the menu itself says "Sort by…" */}
@@ -375,6 +411,7 @@ function BooksLanding({
   const [p, setP] = useSearchParams();
   const base = format === 'ebook' ? '/books' : '/audiobooks';
   const feed = `/discover/books?format=${format}`;
+  const phone = usePhone();
   // pushed entries, so Back from the list (In library, Not yet, a sort or a genre) returns
   // to the rows; a genre keeps the genre picker open on the list, for picking more
   const open = (key: string, v: string) => {
@@ -387,11 +424,21 @@ function BooksLanding({
     <>
       <section>
         {note}
-        <div className="toolbar">
-          <LibrarySeg show="all" pick={(v) => open('show', v)} />
-          <SortMenu sort="" pick={(v) => open('sort', v)} />
-          <BookGenres genres={[]} pick={(v) => open('genre', v.join(','))} />
-        </div>
+        {phone ? (
+          <PhoneFilterBar
+            primary={<LibrarySeg show="all" pick={(v) => open('show', v)} />}
+            chips={[]}
+          >
+            <SortMenu sort="" pick={(v) => open('sort', v)} />
+            <BookGenres genres={[]} pick={(v) => open('genre', v.join(','))} />
+          </PhoneFilterBar>
+        ) : (
+          <div className="toolbar">
+            <LibrarySeg show="all" pick={(v) => open('show', v)} />
+            <SortMenu sort="" pick={(v) => open('sort', v)} />
+            <BookGenres genres={[]} pick={(v) => open('genre', v.join(','))} />
+          </div>
+        )}
       </section>
       {/* the same first page the owned list reads, so it is asked for once */}
       <BookRow
@@ -646,6 +693,87 @@ function BooksGrid({
     setP(n, { replace: true });
   };
 
+  const phone = usePhone();
+  const bookSearch = show !== 'have' && (
+    <form
+      className="toolbar"
+      aria-label={t('lumen.books.discoverySearch', 'Book Discovery Search')}
+      key={format + ':' + filters}
+      onSubmit={(event) => {
+        event.preventDefault();
+        const form = new FormData(event.currentTarget);
+        const next = new URLSearchParams(p);
+        for (const { key } of searchFields) {
+          const value = String(form.get(key) ?? '').trim();
+          if (value) next.set(key, value);
+          else next.delete(key);
+        }
+        keepList(next);
+      }}
+    >
+      {searchFields.map(({ key, apiKey, label, pattern, maxLength, hint }) => (
+        <label className="sel" key={key}>
+          <span className="lbl">{label}</span>
+          <input
+            className="cfg-input"
+            type="search"
+            name={key}
+            defaultValue={filters.get(apiKey) ?? ''}
+            maxLength={maxLength ?? 256}
+            pattern={pattern}
+            title={hint}
+          />
+        </label>
+      ))}
+      <button className="btn btn-tonal btn-sm" type="submit">
+        {t('lumen.books.searchBooksButton', 'Search Books')}
+      </button>
+      {filters.size > 0 && (
+        <button
+          type="button"
+          className="chip"
+          onClick={() => {
+            const next = new URLSearchParams(p);
+            for (const { key } of searchFields) next.delete(key);
+            keepList(next);
+          }}
+        >
+          {t('lumen.books.clearBookSearch', 'Clear Book Search')}
+        </button>
+      )}
+    </form>
+  );
+  const bookChips: AppliedFilter[] = [];
+  if (phone) {
+    if (subject)
+      bookChips.push({
+        key: 'subject',
+        label: subject,
+        aria: t('lumen.books.clearSubject', 'Clear Subject'),
+        remove: () => setGenres([]),
+      });
+    for (const genre of genres)
+      bookChips.push({
+        key: `genre:${genre}`,
+        label: t(
+          `lumen.books.genre.${genre.replace(/\s+/g, '-')}`,
+          genreLabel(genre)
+        ),
+        remove: () => setGenres(genres.filter((value) => value !== genre)),
+      });
+    if (filters.size)
+      bookChips.push({
+        key: 'search',
+        label: t('lumen.books.discoverySearch', 'Book Discovery Search'),
+        aria: t('lumen.books.clearBookSearch', 'Clear Book Search'),
+        remove: () => {
+          const next = new URLSearchParams(p);
+          for (const { key } of searchFields) next.delete(key);
+          keepList(next);
+        },
+      });
+  }
+
   return (
     <section>
       <div className="sec-head">
@@ -682,86 +810,68 @@ function BooksGrid({
       </div>
       {note}
       {search.length >= 2 && search.length <= 200 && (
-        <Section
-          title={t('lumen.books.bookSeries', 'Book Series')}
-          link={[
-            t('lumen.books.viewAllSeriesResults', 'View All Series Results'),
-            '/book-series?' + seriesQuery,
-          ]}
-        >
-          <BookSeriesResults query={search} format={format} limit={6} />
-        </Section>
-      )}
-      {show !== 'have' && (
-        <form
-          className="toolbar"
-          aria-label={t('lumen.books.discoverySearch', 'Book Discovery Search')}
-          key={format + ':' + filters}
-          onSubmit={(event) => {
-            event.preventDefault();
-            const form = new FormData(event.currentTarget);
-            const next = new URLSearchParams(p);
-            for (const { key } of searchFields) {
-              const value = String(form.get(key) ?? '').trim();
-              if (value) next.set(key, value);
-              else next.delete(key);
-            }
-            keepList(next);
+        <BookSeriesResults
+          query={search}
+          format={format}
+          limit={6}
+          section={{
+            title: t('lumen.books.bookSeries', 'Book Series'),
+            link: [
+              t('lumen.books.viewAllSeriesResults', 'View All Series Results'),
+              '/book-series?' + seriesQuery,
+            ],
           }}
-        >
-          {searchFields.map(
-            ({ key, apiKey, label, pattern, maxLength, hint }) => (
-              <label className="sel" key={key}>
-                <span className="lbl">{label}</span>
-                <input
-                  className="cfg-input"
-                  type="search"
-                  name={key}
-                  defaultValue={filters.get(apiKey) ?? ''}
-                  maxLength={maxLength ?? 256}
-                  pattern={pattern}
-                  title={hint}
-                />
-              </label>
-            )
-          )}
-          <button className="btn btn-tonal btn-sm" type="submit">
-            {t('lumen.books.searchBooksButton', 'Search Books')}
-          </button>
-          {filters.size > 0 && (
-            <button
-              type="button"
-              className="chip"
-              onClick={() => {
-                const next = new URLSearchParams(p);
-                for (const { key } of searchFields) next.delete(key);
-                keepList(next);
-              }}
-            >
-              {t('lumen.books.clearBookSearch', 'Clear Book Search')}
-            </button>
-          )}
-        </form>
+        />
       )}
-      <div className="toolbar">
-        {subject && (
-          <button className="chip" type="button" onClick={() => setGenres([])}>
-            {t('lumen.books.clearSubject', 'Clear Subject')}
-          </button>
-        )}
-        <LibrarySeg show={show} pick={upd} />
-        {show !== 'have' && <SortMenu sort={sort} pick={setSort} />}
-        {show !== 'have' && (
-          <BookGenres
-            genres={genres}
-            pick={setGenres}
-            defaultOpen={
-              !!(location.state as { genrePicker?: boolean } | null)
-                ?.genrePicker
-            }
-          />
-        )}
-      </div>
+      {phone ? (
+        <PhoneFilterBar
+          primary={<LibrarySeg show={show} pick={upd} />}
+          chips={bookChips}
+          panel={bookSearch}
+          defaultOpen={
+            !!(location.state as { genrePicker?: boolean } | null)?.genrePicker
+          }
+        >
+          {show !== 'have' && <SortMenu sort={sort} pick={setSort} />}
+          {show !== 'have' && (
+            <BookGenres
+              genres={genres}
+              pick={setGenres}
+              defaultOpen={
+                !!(location.state as { genrePicker?: boolean } | null)
+                  ?.genrePicker
+              }
+            />
+          )}
+        </PhoneFilterBar>
+      ) : (
+        <>
+          {bookSearch}
+          <div className="toolbar">
+            {subject && (
+              <button
+                className="chip"
+                type="button"
+                onClick={() => setGenres([])}
+              >
+                {t('lumen.books.clearSubject', 'Clear Subject')}
+              </button>
+            )}
+            <LibrarySeg show={show} pick={upd} />
+            {show !== 'have' && <SortMenu sort={sort} pick={setSort} />}
+            {show !== 'have' && (
+              <BookGenres
+                genres={genres}
+                pick={setGenres}
+                defaultOpen={
+                  !!(location.state as { genrePicker?: boolean } | null)
+                    ?.genrePicker
+                }
+              />
+            )}
+          </div>
+        </>
+      )}
       {list.error && !items.length && (
         <div className="empty">
           <b>{t('lumen.books.loadError', 'Couldn’t load books')}</b>

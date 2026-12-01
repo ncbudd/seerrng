@@ -1,4 +1,12 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import {
+  closeDiscoveryFilters,
+  openAlbumMore,
+  openDiscoveryFilters,
+  openMoreActions,
+  openSections,
+} from './discoveryFilters';
+import { openPhoneSections } from './phoneSections';
 
 const testMount = process.env.LUMEN_TEST_MOUNT === '/lumen' ? '/lumen' : '';
 const testAppPath = (path: string) =>
@@ -130,6 +138,9 @@ async function fixtures(page: Page) {
       body = {
         applicationTitle: 'SeerrNG',
         enabledMediaCategories: {},
+        booksEnabled: true,
+        ebookServiceEnabled: true,
+        audiobookServiceEnabled: true,
         movie4kEnabled: false,
       };
     else if (/^\/user\/\d+\/quota$/.test(path)) body = {};
@@ -237,6 +248,9 @@ async function fixtures(page: Page) {
     else if (path.startsWith('/music/track-requests'))
       body = { items: [], results: [], requests: [], keys: [] };
     else if (path === '/resolve/capabilities') body = { enabled: true };
+    // a series page asks which catalog collections it is in as it opens
+    else if (path.startsWith('/collection-catalog/tv/for-series/'))
+      body = { collections: [] };
     else {
       unknown.push(`${request.method()} ${path}`);
       status = 404;
@@ -262,9 +276,11 @@ async function fixtures(page: Page) {
 }
 
 async function openMoreFilters(page: Page) {
+  await openDiscoveryFilters(page);
   const details = page.locator('details.more-filters');
   if (!(await details.evaluate((el) => (el as HTMLDetailsElement).open)))
     await details.locator('summary').click();
+  await expect(details).toHaveJSProperty('open', true);
 }
 
 async function openMovie(page: Page) {
@@ -370,6 +386,12 @@ test('movie and TV details show valid available ratings and safe links', async (
 }) => {
   const qa = await fixtures(page);
   await page.goto(testAppPath('/movie/101'));
+  // phones fold ratings after the top two
+  await expect(page.getByTestId('video-ratings')).toBeVisible();
+  const allRatings = page.getByRole('button', {
+    name: /^Show all \d+ ratings$/,
+  });
+  if (await allRatings.count()) await allRatings.click();
   await expect(
     page.getByTitle('Rotten Tomatoes critics: 0%', { exact: true })
   ).toBeVisible();
@@ -394,18 +416,19 @@ test('movie and TV details show valid available ratings and safe links', async (
     page: document.documentElement.scrollWidth,
   }));
   expect(movieDimensions.page).toBeLessThanOrEqual(movieDimensions.viewport);
+  // phones show the top two ratings; +N shows the rest in place, inside the page
   if (movieDimensions.viewport < 700) {
-    const ratingsDimensions = await page
-      .getByTestId('video-ratings')
-      .evaluate((element) => ({
-        viewport: element.clientWidth,
-        content: element.scrollWidth,
-      }));
-    expect(ratingsDimensions.content).toBeGreaterThan(
-      ratingsDimensions.viewport
-    );
+    await expect(
+      page.getByRole('button', { name: 'Show all 6 ratings' })
+    ).toHaveCount(0);
   }
   await page.goto(testAppPath('/tv/202'));
+  // phones fold ratings after the top two
+  await expect(page.getByTestId('video-ratings')).toBeVisible();
+  const allTvRatings = page.getByRole('button', {
+    name: /^Show all \d+ ratings$/,
+  });
+  if (await allTvRatings.count()) await allTvRatings.click();
   await expect(
     page.getByTitle('Rotten Tomatoes critics: 81%', { exact: true })
   ).toHaveAttribute('href', 'https://www.rottentomatoes.com/tv/test');
@@ -791,10 +814,12 @@ test('account changes clear private API responses and preferences without reload
       .first()
   ).toBeVisible();
   await profile(page);
+  await openPhoneSections(page);
   const themeControls = page.getByRole('group', {
     name: 'Theme',
     exact: true,
   });
+  await openPhoneSections(page);
   const darkTheme = themeControls.getByRole('button', {
     name: 'Dark',
     exact: true,
@@ -832,6 +857,7 @@ test('account changes clear private API responses and preferences without reload
   fixture.hold();
   await page.getByRole('button', { name: 'Sign In', exact: true }).click();
   // Login keeps the current route (/me); the new account must start with its own preferences.
+  await openPhoneSections(page);
   await expect(
     page
       .getByRole('group', { name: 'Theme', exact: true })
@@ -954,6 +980,36 @@ test('recent searches discard shared history and stay with their account', async
   page,
 }, info) => {
   const fixture = await fixtures(page);
+  await page.route('**/api/v1/search/stream**', (route) =>
+    route.fulfill({
+      contentType: 'application/x-ndjson',
+      body: [
+        JSON.stringify({
+          type: 'intent',
+          query: '',
+          intent: {
+            kind: 'title',
+            entity: '',
+            sections: ['movie', 'tv', 'person'],
+            matched: [],
+          },
+        }),
+        JSON.stringify({
+          type: 'results',
+          group: 'video',
+          page: 1,
+          totalPages: 1,
+          totalResults: 0,
+          results: [],
+        }),
+      ].join('\n'),
+    })
+  );
+  await page.route('**/api/v1/book-series/search?*', (route) =>
+    route.fulfill({
+      json: { results: [], status: 'disabled', truncated: false },
+    })
+  );
   await page.addInitScript(() => {
     if (!localStorage.getItem('history-fixture-seeded')) {
       localStorage.setItem('history-fixture-seeded', 'true');
@@ -1539,8 +1595,8 @@ test('music cards preserve format-specific status badges', async ({ page }) => {
       ]),
     })
   );
-  await page.goto(testAppPath('/music'));
-  await page.locator('details.music-catalog > summary').click();
+  // Discover's catalogue list
+  await page.goto(testAppPath('/music?catalog=1'));
   const album = page.locator('.poster').filter({
     has: page.getByRole('link', { name: 'Dual Format Album', exact: true }),
   });
@@ -1652,7 +1708,9 @@ test('movie details keep shared HD and viewer 4K availability separate', async (
   own4k = true;
   await page.clock.fastForward(181_000);
   await page.reload();
-  await expect(status.getByText('4K on Plex', { exact: true })).toBeVisible();
+  // "hide" shows other users' HD copy as plain availability, so HD and the viewer's own 4K
+  // read as one chip (before: an "On Plex" chip and a "4K on Plex" chip)
+  await expect(status).toContainText('On Plex · HD + 4K');
   await expect(page.getByText('4K · Available to Other Users')).toHaveCount(0);
   await expect(page.locator('a[href*="shared-hd"]')).toHaveCount(0);
   await expect(
@@ -1821,7 +1879,7 @@ test('movie and series language and country facts follow the saved locale', asyn
 
 test('series details hide or mark shared seasons without reopening requests', async ({
   page,
-}) => {
+}, info) => {
   await fixtures(page);
   await page.clock.install();
   let mode = 'distinguish';
@@ -1853,7 +1911,12 @@ test('series details hide or mark shared seasons without reopening requests', as
             standard: false,
             seasons: [
               { seasonNumber: 1, standard: true, fourK: false },
-              { seasonNumber: 2, standard: false, fourK: true },
+              {
+                seasonNumber: 2,
+                standard: false,
+                fourK: false,
+                episodes: [{ episodeNumber: 1, standard: true, fourK: false }],
+              },
             ],
           },
         },
@@ -1870,6 +1933,13 @@ test('series details hide or mark shared seasons without reopening requests', as
             availabilitySources: [
               { sourceType: 'plex', hd: true, fourK: true },
               { sourceType: 'sonarr', hd: true, fourK: false },
+            ],
+          },
+          {
+            episodeNumber: 2,
+            name: 'Unrequested Episode',
+            availabilitySources: [
+              { sourceType: 'plex', hd: true, fourK: false },
             ],
           },
         ],
@@ -1891,8 +1961,14 @@ test('series details hide or mark shared seasons without reopening requests', as
   await panel.click();
   await page.getByLabel('Availability Season').selectOption('2');
   await expect(
-    page.getByText('Plex 4K · Shared HD', { exact: true })
+    page.getByText('Plex HD · Sonarr HD · Shared 4K', { exact: true })
   ).toBeVisible();
+  await expect(page.getByText('Shared HD', { exact: true })).toBeVisible();
+  if (['desktop', 'iphone'].includes(info.project.name))
+    await page.screenshot({
+      path: info.outputPath('episode-availability-distinguish.png'),
+      fullPage: true,
+    });
   mode = 'hide';
   await page.clock.fastForward(181_000);
   await page.reload();
@@ -1902,8 +1978,22 @@ test('series details hide or mark shared seasons without reopening requests', as
   await expect(missing).toBeEnabled();
   await panel.click();
   await page.getByLabel('Availability Season').selectOption('2');
-  await expect(page.getByText('Plex 4K', { exact: true })).toBeVisible();
-  await expect(page.getByText(/Shared HD|Plex HD|Sonarr HD/)).toHaveCount(0);
+  await expect(
+    page.getByText('Plex HD · Sonarr HD', { exact: true })
+  ).toBeVisible();
+  const episodeFacts = page.locator('dl.facts2').filter({
+    hasText: 'E1 Fixture Episode',
+  });
+  await expect(episodeFacts).toContainText('Plex HD · Sonarr HD');
+  await expect(episodeFacts).not.toContainText('Shared HD');
+  await expect(
+    page.getByText('No visible file reported', { exact: true })
+  ).toBeVisible();
+  if (['desktop', 'iphone'].includes(info.project.name))
+    await page.screenshot({
+      path: info.outputPath('episode-availability-hide.png'),
+      fullPage: true,
+    });
 });
 
 test('featured video cards distinguish and hide shared availability', async ({
@@ -2055,6 +2145,8 @@ test('card title preferences save only changed categories and apply to posters',
   await expect(title).toBeVisible();
 
   await page.goto(testAppPath('/me/account'));
+
+  await openSections(page);
   const movieSetting = page.getByRole('combobox', {
     name: 'Movies',
     exact: true,
@@ -2079,6 +2171,7 @@ test('card title preferences save only changed categories and apply to posters',
 
   // Title View is a switch under Appearance on the You page
   await page.goto(testAppPath('/me'));
+  await openPhoneSections(page);
   const toggle = page.getByRole('switch', { name: /Title View/ });
   await expect(toggle).toHaveAttribute('aria-checked', 'false');
   reject = true;
@@ -2227,9 +2320,9 @@ test('video credits remember scoped pins and leave failed saves retryable', asyn
   }
   const actor = page.locator('.person').filter({ hasText: 'Fixture Actor' });
   await expect(actor).toBeHidden();
-  await page.getByText('Starring', { exact: true }).click();
+  await page.getByText('Cast & Crew', { exact: true }).click();
   await expect(actor).toBeVisible();
-  const pin = page.getByRole('button', { name: 'Keep Starring Open' });
+  const pin = page.getByRole('button', { name: 'Keep Cast & Crew Open' });
   await pin.click();
   await expect(
     page.getByText('Could not save the credit preference. Try again.')
@@ -2248,8 +2341,9 @@ test('video credits remember scoped pins and leave failed saves retryable', asyn
   await expect(movieDetails).not.toHaveAttribute('open', '');
   await movieDetails.locator('summary').click();
   await expect(movieDetails).toContainText('Runtime');
+  await expect(movieDetails.locator('summary')).toHaveText('Details');
   const movieDetailsPin = movieDetails.getByRole('button', {
-    name: 'Keep Movie Details Open',
+    name: 'Keep Details Open',
   });
   await movieDetailsPin.click();
   await expect(movieDetailsPin).toHaveAttribute('aria-pressed', 'true');
@@ -2293,7 +2387,10 @@ test('video credits remember scoped pins and leave failed saves retryable', asyn
     'open',
     ''
   );
-  await page.getByText('Crew', { exact: true }).click();
+  // Starring and Crew share the Cast & Crew box, kept open from the saved cast choice
+  await expect(
+    page.getByRole('heading', { name: 'Crew', exact: true })
+  ).toBeVisible();
   await expect(
     page.locator('.person').filter({ hasText: 'Fixture Director' })
   ).toBeVisible();
@@ -2366,23 +2463,15 @@ test('video credits remember scoped pins and leave failed saves retryable', asyn
       fullPage: true,
     });
   }
-  await expect(page.getByText('Starring', { exact: true })).toBeVisible();
+  await expect(page.getByText('Cast & Crew', { exact: true })).toBeVisible();
   await expect(actor).toBeHidden();
-  const overview = page.locator('details.adv').filter({ hasText: 'Overview' });
-  await expect(overview).toBeVisible();
-  await expect(overview).not.toHaveAttribute('open', '');
-  await overview.locator('summary').click();
-  const overviewPin = overview.getByRole('button', {
-    name: 'Keep Overview Open',
-  });
-  await overviewPin.click();
-  await expect(overviewPin).toHaveAttribute('aria-pressed', 'true');
-  await page.reload();
-  const restoredOverview = page
-    .locator('details.adv')
-    .filter({ hasText: 'Overview' });
-  await expect(restoredOverview).toHaveAttribute('open', '');
-  await expect(restoredOverview).toContainText('A persistent series overview.');
+  // the description sits under the title, not in a folded Overview box
+  await expect(page.locator('.dintro')).toContainText(
+    'A persistent series overview.'
+  );
+  await expect(
+    page.locator('details.adv').filter({ hasText: /^Overview/ })
+  ).toHaveCount(0);
   const seriesDetails = page
     .locator('details.adv')
     .filter({ hasText: 'Series Details' });
@@ -2397,7 +2486,7 @@ test('video credits remember scoped pins and leave failed saves retryable', asyn
     });
   }
   const seriesDetailsPin = seriesDetails.getByRole('button', {
-    name: 'Keep Series Details Open',
+    name: 'Keep Details Open',
   });
   await seriesDetailsPin.click();
   await expect(seriesDetailsPin).toHaveAttribute('aria-pressed', 'true');
@@ -2407,9 +2496,9 @@ test('video credits remember scoped pins and leave failed saves retryable', asyn
     .filter({ hasText: 'Series Details' });
   await expect(restoredSeriesDetails).toHaveAttribute('open', '');
   await expect(restoredSeriesDetails).toContainText('Episode length');
+  // Media Server is a part of the Details box now
   const mediaServerPanel = page.getByTestId('tv-media-server');
-  await expect(mediaServerPanel).toHaveJSProperty('open', false);
-  await mediaServerPanel.locator('summary').first().click();
+  await expect(mediaServerPanel).toBeVisible();
   await expect(
     mediaServerPanel.getByRole('button', {
       name: 'Add Fixture Series to Jellyfin Favorites',
@@ -2430,19 +2519,24 @@ test('video credits remember scoped pins and leave failed saves retryable', asyn
       fullPage: true,
     });
   }
-  const mediaServerPin = mediaServerPanel.getByRole('button', {
-    name: 'Keep Media Server Open',
-  });
-  await mediaServerPin.click();
-  await expect(mediaServerPin).toHaveAttribute('aria-pressed', 'true');
+  // closing it for good also clears the old Media Server and Subject Tags choices
+  await page.getByRole('button', { name: 'Keep Details Open' }).click();
   await page.reload();
-  await expect(page.getByTestId('tv-media-server')).toHaveAttribute('open', '');
-  await page.getByRole('button', { name: 'Keep Media Server Open' }).click();
+  await expect(
+    page.locator('details.adv').filter({ hasText: 'Series Details' })
+  ).not.toHaveAttribute('open', '');
+  // a Media Server box kept open before the merge still opens Details
+  settings.detailDisclosurePins.tv.mediaServer = true;
   await page.reload();
-  await expect(page.getByTestId('tv-media-server')).not.toHaveAttribute(
-    'open',
-    ''
-  );
+  await expect(
+    page.locator('details.adv').filter({ hasText: 'Series Details' })
+  ).toHaveAttribute('open', '');
+  await expect(page.getByTestId('tv-media-server')).toBeVisible();
+  await page.getByRole('button', { name: 'Keep Details Open' }).click();
+  await page.reload();
+  await expect(
+    page.locator('details.adv').filter({ hasText: 'Series Details' })
+  ).not.toHaveAttribute('open', '');
 
   await page.goto(testAppPath('/book/OL123W'));
   const bookDetails = page
@@ -2453,7 +2547,7 @@ test('video credits remember scoped pins and leave failed saves retryable', asyn
   await bookDetails.locator('summary').click();
   await expect(bookDetails).toContainText('Science Fiction');
   const bookDetailsPin = bookDetails.getByRole('button', {
-    name: 'Keep Book Details Open',
+    name: 'Keep Details Open',
   });
   await bookDetailsPin.click();
   await expect(bookDetailsPin).toHaveAttribute('aria-pressed', 'true');
@@ -2467,17 +2561,23 @@ test('video credits remember scoped pins and leave failed saves retryable', asyn
   for (const path of ['/movie/101#crew', '/tv/202#crew', '/tv/202#cast']) {
     await page.goto(testAppPath(path));
     const credit = path.endsWith('#cast') ? 'Starring' : 'Crew';
-    const summary = page.locator('summary').getByText(credit, { exact: true });
+    const heading = page.getByRole('heading', { name: credit, exact: true });
     const person = page.getByRole('link', {
       name:
         credit === 'Crew' ? 'Fixture Director Director' : 'Fixture Actor Lead',
     });
-    await expect(summary).toBeInViewport();
+    await expect(heading).toBeInViewport();
     await expect(person).toBeVisible();
     await expect(
-      page.getByRole('button', { name: `Keep ${credit} Open` })
-    ).toHaveAttribute('aria-pressed', 'false');
-    await summary.click();
+      page.getByRole('button', { name: 'Keep Cast & Crew Open' })
+    ).toHaveAttribute(
+      'aria-pressed',
+      path.startsWith('/movie') ? 'true' : 'false'
+    );
+    await page
+      .locator('summary')
+      .getByText('Cast & Crew', { exact: true })
+      .click();
     await expect(person).toBeHidden();
   }
   expect(writes).toEqual([
@@ -2486,10 +2586,9 @@ test('video credits remember scoped pins and leave failed saves retryable', asyn
     { details: true },
     { collection: true },
     { collection: false },
-    { overview: true },
     { details: true },
-    { mediaServer: true },
-    { mediaServer: false },
+    { details: false, subjectTags: false, mediaServer: false },
+    { details: false, subjectTags: false, mediaServer: false },
     { details: true },
   ]);
 });
@@ -2554,9 +2653,13 @@ test('book collections and subjects remember scoped pins', async ({ page }) => {
     });
   }
   expect(seriesReads).toBe(0);
+  // Subjects is a part of the Details box
   const subjects = page.getByTestId('book-subject-tags');
-  await expect(subjects).toHaveJSProperty('open', false);
-  await subjects.locator('summary').click();
+  const bookDetails = page
+    .locator('details.adv')
+    .filter({ hasText: 'Book Details' });
+  await expect(subjects).toBeHidden();
+  await bookDetails.locator('summary').click();
   await expect(
     subjects.getByRole('link', { name: 'Science Fiction', exact: true })
   ).toHaveAttribute('href', testAppPath('/books?subject=Science%20Fiction'));
@@ -2566,22 +2669,18 @@ test('book collections and subjects remember scoped pins', async ({ page }) => {
       fullPage: true,
     });
   }
-  const subjectsPin = subjects.getByRole('button', {
-    name: 'Keep Subjects Open',
+  // a Subjects box kept open before the merge opens Details
+  settings.detailDisclosurePins.book.subjectTags = true;
+  await page.reload();
+  await expect(bookDetails).toHaveAttribute('open', '');
+  await expect(subjects).toBeVisible();
+  const detailsPin = bookDetails.getByRole('button', {
+    name: 'Keep Details Open',
   });
-  await subjectsPin.click();
-  await expect(subjectsPin).toHaveAttribute('aria-pressed', 'true');
+  await expect(detailsPin).toHaveAttribute('aria-pressed', 'true');
+  await detailsPin.click();
   await page.reload();
-  await expect(page.getByTestId('book-subject-tags')).toHaveAttribute(
-    'open',
-    ''
-  );
-  await subjectsPin.click();
-  await page.reload();
-  await expect(page.getByTestId('book-subject-tags')).not.toHaveAttribute(
-    'open',
-    ''
-  );
+  await expect(bookDetails).not.toHaveAttribute('open', '');
 
   const collection = page.getByTestId('book-series-collections');
   await expect(collection).toHaveJSProperty('open', false);
@@ -2617,8 +2716,7 @@ test('book collections and subjects remember scoped pins', async ({ page }) => {
     ''
   );
   expect(writes).toEqual([
-    { subjectTags: true },
-    { subjectTags: false },
+    { details: false, subjectTags: false },
     { collection: true },
     { collection: false },
   ]);
@@ -2719,6 +2817,9 @@ test('music album Details and Artists remember scoped pins', async ({
   await page.route('**/api/v1/user/1/settings/main', (route) =>
     route.fulfill({ json: { enabledMediaCategories: { music: true } } })
   );
+  await page.route('**/api/v1/service/lidarr**', (route) =>
+    route.fulfill({ json: [] })
+  );
   await page.route(`**/api/v1/music/${album}`, (route) =>
     route.fulfill({
       json: {
@@ -2739,7 +2840,21 @@ test('music album Details and Artists remember scoped pins', async ({
           ],
         },
         'artist-credit': [{ name: 'Fixture Artist', artist: { id: artist } }],
-        tracks: [],
+        tracks: [
+          {
+            position: 1,
+            name: 'Fixture Track',
+            length: 180000,
+            recordingMbid: 'fixture-recording-1',
+            artists: [
+              { mbid: artist, name: 'Fixture Artist' },
+              {
+                mbid: 'fixture-featured-artist',
+                name: 'Featured Artist',
+              },
+            ],
+          },
+        ],
       },
     })
   );
@@ -2764,7 +2879,11 @@ test('music album Details and Artists remember scoped pins', async ({
   await expect(details).not.toHaveAttribute('open', '');
   await details.locator('summary').click();
   await expect(details).toContainText('Fixture Records');
-  const pin = details.getByRole('button', { name: 'Keep Album Details Open' });
+  // one Credits & Details box holds the facts, the artists and the tags
+  await expect(details.locator('summary')).toHaveText('Credits & Details');
+  const pin = details.getByRole('button', {
+    name: 'Keep Credits & Details Open',
+  });
   await pin.click();
   await expect(pin).toHaveAttribute('aria-pressed', 'true');
   await page.reload();
@@ -2775,45 +2894,22 @@ test('music album Details and Artists remember scoped pins', async ({
   await expect(restored).toContainText('Fixture Records');
 
   const artists = page.getByTestId('music-artist-list');
-  await expect(artists).toHaveJSProperty('open', false);
-  await artists.locator('summary').click();
+  await expect(artists).toBeVisible();
   await expect(
     artists.getByRole('link', { name: 'Fixture Artist · Album Artist' })
   ).toHaveAttribute('href', testAppPath(`/artist/${artist}`));
-  const artistsPin = artists.getByRole('button', {
-    name: 'Keep View Artists Open',
-  });
-  await artistsPin.click();
-  await expect(artistsPin).toHaveAttribute('aria-pressed', 'true');
-  await expect(artistsPin).toBeEnabled();
-  await page.reload();
-  await expect(page.getByTestId('music-artist-list')).toHaveAttribute(
-    'open',
-    ''
-  );
-  await expect(artistsPin).toBeEnabled();
-  await artistsPin.click();
-  await expect(page.getByTestId('music-artist-list')).not.toHaveAttribute(
-    'open',
-    ''
-  );
-  await page.getByTestId('music-artist-list').locator('summary').click();
-  await expect(artistsPin).toHaveAttribute('aria-pressed', 'false');
-  await page.reload();
-  await expect(page.getByTestId('music-artist-list')).not.toHaveAttribute(
-    'open',
-    ''
-  );
-  const tags = page.getByTestId('music-subject-tags');
-  await expect(tags).toHaveJSProperty('open', false);
-  const capture = process.env.LUMEN_MUSIC_SUBJECT_TAGS_CAPTURE;
-  if (capture) {
+  await expect(
+    artists.getByRole('link', { name: 'Featured Artist · Track Artist' })
+  ).toHaveAttribute('href', testAppPath('/artist/fixture-featured-artist'));
+  const artistCapture = process.env.LUMEN_MUSIC_ARTISTS_PARITY_CAPTURE;
+  if (artistCapture) {
     await page.screenshot({
-      path: `${capture}-closed-${test.info().project.name}.png`,
+      path: `${artistCapture}-open-${test.info().project.name}.png`,
       fullPage: true,
     });
   }
-  await tags.locator('summary').click();
+  const tags = page.getByTestId('music-subject-tags');
+  const capture = process.env.LUMEN_MUSIC_SUBJECT_TAGS_CAPTURE;
   await expect(
     tags.getByRole('link', { name: 'Progressive rock', exact: true })
   ).toHaveAttribute('href', testAppPath('/music?genre=Progressive%20rock'));
@@ -2836,32 +2932,23 @@ test('music album Details and Artists remember scoped pins', async ({
       fullPage: true,
     });
   }
-  const tagsPin = tags.getByRole('button', {
-    name: 'Keep Subject Tags Open',
-  });
-  await tagsPin.click();
-  await expect(tagsPin).toHaveAttribute('aria-pressed', 'true');
+  // closing it for good also clears the old Artists and Subject Tags choices
+  await pin.click();
+  await expect(restored).not.toHaveAttribute('open', '');
   await page.reload();
-  await expect(page.getByTestId('music-subject-tags')).toHaveAttribute(
-    'open',
-    ''
-  );
-  await tagsPin.click();
-  await expect(page.getByTestId('music-subject-tags')).not.toHaveAttribute(
-    'open',
-    ''
-  );
+  await expect(restored).not.toHaveAttribute('open', '');
+  // an Artists box kept open before the merge still opens it
+  settings.detailDisclosurePins.music.artists = true;
   await page.reload();
-  await expect(page.getByTestId('music-subject-tags')).not.toHaveAttribute(
-    'open',
-    ''
-  );
+  await expect(restored).toHaveAttribute('open', '');
+  await expect(pin).toHaveAttribute('aria-pressed', 'true');
+  await pin.click();
+  await page.reload();
+  await expect(restored).not.toHaveAttribute('open', '');
   expect(writes).toEqual([
     { details: true },
-    { artists: true },
-    { artists: false },
-    { subjectTags: true },
-    { subjectTags: false },
+    { details: false, artists: false, subjectTags: false },
+    { details: false, artists: false, subjectTags: false },
   ]);
 });
 
@@ -2900,6 +2987,9 @@ test('person filmography keeps complete cast and crew groups and sorts before fi
     .filter({
       hasNot: page.getByRole('heading', { name: 'Credits', exact: true }),
     });
+  // a long filmography shows its first titles; Show all opens the rest in place
+  await expect(castSection.locator('.poster')).toHaveCount(12);
+  await castSection.getByRole('button', { name: 'Show all (27)' }).click();
   await expect(castSection.locator('.poster')).toHaveCount(27);
   await expect(castSection.locator('a.hit').first()).toHaveAccessibleName(
     'Film 26'
@@ -3043,6 +3133,7 @@ test('instance request settings save only changed policy flags and retain failed
     });
   });
   await page.goto(testAppPath('/me/lumen'));
+  await openSections(page);
   await page.getByRole('link', { name: 'Request Defaults' }).click();
   await expectAppUrl(page, /\/admin\/requests$/);
   const flag = page.getByRole('checkbox', {
@@ -3395,7 +3486,7 @@ test('series watch rule keeps the rejected selection and links playback accounts
   });
   await expect(alert).toBeVisible();
   await expect(
-    alert.getByRole('link', { name: 'Link Playback Account' })
+    alert.getByRole('link', { name: 'Link Account' })
   ).toHaveAttribute('href', testAppPath('/me/account/linked-accounts'));
   await expect(second).toHaveAttribute('aria-checked', 'true');
   expect(body).toMatchObject({ mediaType: 'tv', mediaId: 202, seasons: [2] });
@@ -4038,6 +4129,7 @@ test('movie genre exclusion survives reload and clears with All genres', async (
     route.fulfill({ json: [{ id: 18, name: 'Drama' }] })
   );
   await page.goto(testAppPath('/movies?genre=18'));
+  await openDiscoveryFilters(page);
   await page.getByRole('button', { name: 'Genres: Drama' }).click();
   const exclude = page.getByRole('button', { name: 'Exclude Selected Genres' });
   const query = page.waitForRequest((request) => {
@@ -4051,6 +4143,7 @@ test('movie genre exclusion survives reload and clears with All genres', async (
   await exclude.click();
   await query;
   await page.reload();
+  await openDiscoveryFilters(page);
   await page.getByRole('button', { name: 'Genres: Exclude Drama' }).click();
   await expect(exclude).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: 'All genres', exact: true }).click();
@@ -4081,6 +4174,7 @@ test('series discovery applies and clears decimal rating bounds', async ({
   await apply.click();
   await filtered;
   await page.reload();
+  await openMoreFilters(page);
   await expect(page.getByLabel('Minimum Rating')).toHaveValue('6.2');
   await page.getByLabel('Minimum Rating').fill('');
   await page.getByLabel('Maximum Rating').fill('');
@@ -4129,7 +4223,10 @@ test('series streaming exclusion sends the selected providers and region', async
   await page.getByRole('button', { name: 'Apply Streaming Filter' }).click();
   await query;
   await page.reload();
-  await page.getByRole('button', { name: 'Streaming Services (2)' }).click();
+  await openMoreFilters(page);
+  await page
+    .getByRole('button', { name: 'Streaming Services (2)', exact: true })
+    .click();
   await expect(page.getByLabel('Streaming Region')).toHaveValue('CA');
   await expect(page.getByLabel('Provider Match')).toHaveValue('exclude');
   await page.getByRole('button', { name: 'Clear Streaming Filter' }).click();
@@ -4202,6 +4299,7 @@ test('series status can be excluded and cleared without removing genre filters',
 }) => {
   await fixtures(page);
   await page.goto(testAppPath('/series?genre=18'));
+  await openDiscoveryFilters(page);
   const status = page.getByLabel('Series Status', { exact: true });
   await expect(status).toBeVisible();
   const exclude = page.getByRole('button', { name: 'Exclude Status' });
@@ -4219,6 +4317,7 @@ test('series status can be excluded and cleared without removing genre filters',
   await exclude.click();
   await query;
   await page.reload();
+  await openDiscoveryFilters(page);
   await expect(exclude).toHaveAttribute('aria-pressed', 'true');
   await status.selectOption('');
   await expectAppUrl(page, /\/series\?genre=18$/);
@@ -4246,6 +4345,7 @@ test('series release dates use first-air bounds and clear independently', async 
   await apply.click();
   await query;
   await page.reload();
+  await openMoreFilters(page);
   await expect(page.getByLabel('Released On or After')).toHaveValue(
     '2024-01-01'
   );
@@ -4275,6 +4375,7 @@ test('movie runtime filters use minute bounds and clear independently', async ({
   await page.getByRole('button', { name: 'Apply Filters' }).click();
   await query;
   await page.reload();
+  await openMoreFilters(page);
   await expect(page.getByLabel('Maximum Runtime (Minutes)')).toHaveValue('120');
   await page.getByLabel('Minimum Runtime (Minutes)').fill('');
   await page.getByLabel('Maximum Runtime (Minutes)').fill('');
@@ -4310,6 +4411,7 @@ test('explicit series vote counts override the Top rated default and reset clean
   await page.getByRole('button', { name: 'Apply Filters' }).click();
   await query;
   await page.reload();
+  await openMoreFilters(page);
   await expect(page.getByLabel('Minimum Votes')).toHaveValue('10');
   await page.getByLabel('Minimum Votes').fill('');
   await page.getByLabel('Maximum Votes').fill('');
@@ -4330,6 +4432,8 @@ test('original language distinguishes all languages from the saved default', asy
   await language.selectOption({ label: 'Japanese' });
   await expectAppUrl(page, /language=ja/);
   await page.reload();
+  // phones: the reload closes the filter sheet
+  await openMoreFilters(page);
   await expect(language).toHaveValue('ja');
   const all = page.waitForRequest((request) => {
     const url = new URL(request.url());
@@ -4364,6 +4468,8 @@ test('movie origin country sends the server filter and clears independently', as
   await country.selectOption({ label: 'Canada' });
   await query;
   await page.reload();
+  // phones: the reload closes the filter sheet
+  await openMoreFilters(page);
   await expect(country).toHaveValue('CA');
   await country.selectOption('');
   await expectAppUrl(page, /\/movies\?genre=18$/);
@@ -4393,11 +4499,11 @@ test('production country links open the matching movie and series filters', asyn
     })
   );
   await page.goto(testAppPath('/movie/101'));
-  await page.getByText('Movie Details', { exact: true }).click();
+  await page.locator('summary').getByText('Details', { exact: true }).click();
   await page.getByRole('link', { name: 'Canada', exact: true }).click();
   await expectAppUrl(page, /\/movies\?country=CA$/);
   await page.goto(testAppPath('/tv/202'));
-  await page.getByText('Series Details', { exact: true }).click();
+  await page.locator('summary').getByText('Details', { exact: true }).click();
   await page.getByRole('link', { name: 'Japan', exact: true }).click();
   await expectAppUrl(page, /\/series\?country=JP$/);
 });
@@ -4425,7 +4531,7 @@ test('series network details open the matching discovery query', async ({
     route.fulfill({ json: { id: 42, name: 'Fixture Network' } })
   );
   await page.goto(testAppPath('/tv/202'));
-  await page.locator('summary').filter({ hasText: 'Series Details' }).click();
+  await page.locator('summary').getByText('Details', { exact: true }).click();
   await expect(
     page.getByText('Unmapped Network', { exact: false })
   ).toBeVisible();
@@ -4452,6 +4558,7 @@ test('series discovery selects a network from the native catalog', async ({
 }) => {
   await fixtures(page);
   await page.goto(testAppPath('/series?genre=18'));
+  await openDiscoveryFilters(page);
   const network = page.getByLabel('Network', { exact: true });
   const query = page.waitForRequest((request) => {
     const url = new URL(request.url());
@@ -4464,6 +4571,7 @@ test('series discovery selects a network from the native catalog', async ({
   await network.selectOption({ label: 'Netflix' });
   await query;
   await page.reload();
+  await openDiscoveryFilters(page);
   await expect(network).toHaveValue('213');
   await network.selectOption('');
   await expectAppUrl(page, /\/series\?genre=18$/);
@@ -4485,7 +4593,7 @@ test('movie studio details open the matching discovery query', async ({
     route.fulfill({ json: { id: 42, name: 'Fixture Studio' } })
   );
   await page.goto(testAppPath('/movie/101'));
-  await page.locator('summary').filter({ hasText: 'Movie Details' }).click();
+  await page.locator('summary').getByText('Details', { exact: true }).click();
   const query = page.waitForRequest((request) => {
     const url = new URL(request.url());
     return (
@@ -4536,6 +4644,7 @@ test('native studio and network bookmarks show company artwork in Browse', async
     'src',
     '/imageproxy/tmdb/t/p/w780/fixture-studio.png'
   );
+  await openDiscoveryFilters(page);
   await expect(
     page.getByRole('button', { name: 'Clear Studio Fixture Studio' })
   ).toBeVisible();
@@ -4557,6 +4666,7 @@ test('native studio and network bookmarks show company artwork in Browse', async
     'src',
     '/imageproxy/tmdb/t/p/w780/wwemzKWzjKYJFfCeiB57q3r4Bcm.png'
   );
+  await openDiscoveryFilters(page);
   await expect(
     page.getByRole('button', { name: 'Clear Network Netflix' })
   ).toBeVisible();
@@ -4598,7 +4708,14 @@ test('movie studio search can select and exclude a studio', async ({
     .getByRole('button', { name: 'Exclude Studio', exact: true })
     .click();
   await query;
-  if (page.viewportSize()!.width <= 1039) {
+  if (page.viewportSize()!.width < 700) {
+    // phones: Clear sits in the filter sheet's footer
+    await expect(
+      page
+        .locator('.browse-filter-sheet')
+        .getByRole('button', { name: 'Clear Discovery Filters' })
+    ).toBeInViewport();
+  } else if (page.viewportSize()!.width <= 1039) {
     await page.evaluate(() => window.scrollTo(0, 0));
     const clearFilters = page.getByRole('button', {
       name: 'Clear Discovery Filters',
@@ -4611,9 +4728,11 @@ test('movie studio search can select and exclude a studio', async ({
     expect(clearBounds!.y + clearBounds!.height).toBeLessThan(tabsBounds!.y);
   }
   await page.reload();
+  await openDiscoveryFilters(page);
   await expect(
     page.getByRole('button', { name: 'Exclude Studio', exact: true })
   ).toHaveAttribute('aria-pressed', 'true');
+  await closeDiscoveryFilters(page);
   await page
     .getByRole('button', { name: 'Clear Studio Fixture Studio' })
     .click();
@@ -4629,6 +4748,7 @@ test('clearing discovery resets applied filters and unapplied range edits', asyn
       '/series?genre=18&excludeGenre=true&network=213&status=3&excludeStatus=true&sort=vote_average.desc&watchProviders=8&watchRegion=CA&watchProviderMode=exclude&firstAirDateGte=2024-01-01&keep=1'
     )
   );
+  await openDiscoveryFilters(page);
   const rating = page.getByLabel('Minimum Rating');
   await rating.fill('7.1');
   const clear = page.getByRole('button', { name: 'Clear Discovery Filters' });
@@ -4712,12 +4832,15 @@ test('movie availability can distinguish HD and 4K', async ({ page }) => {
   const quality = page.getByLabel('Availability Quality');
   await expect(hd).toBeVisible();
   await expect(fourK).toHaveCount(0);
+  await openDiscoveryFilters(page);
   await quality.selectOption('4k');
   await expect(fourK).toBeVisible();
   await expect(hd).toHaveCount(0);
   await page.reload();
+  await openDiscoveryFilters(page);
   await expect(quality).toHaveValue('4k');
   await expect(fourK).toBeVisible();
+  await closeDiscoveryFilters(page);
   await page.getByRole('button', { name: /^Not on / }).click();
   await expect(hd).toBeVisible();
   await expect(fourK).toHaveCount(0);
@@ -4772,6 +4895,7 @@ test('available series use the library query and retain quality with catalog fil
   });
   await expect(library).toBeVisible();
   await expect.poll(() => queries).toContainEqual(['4k', null]);
+  await openDiscoveryFilters(page);
   const status = page.getByLabel('Series Status', { exact: true });
   await status.selectOption('0');
   await expect(
@@ -5845,6 +5969,25 @@ test('Classic comic discovery bookmarks restore catalogue filters and results', 
   await page.route('**/api/v1/user/1/settings/main', (route) =>
     route.fulfill({ json: { enabledMediaCategories: { comic: true } } })
   );
+  await page.route('**/api/v1/discover/comics/landing', (route) =>
+    route.fulfill({
+      json: { comicVineConfigured: true, genres: [], publishers: [] },
+    })
+  );
+  await page.route('**/api/v1/discover/comics/browse?*', (route) =>
+    route.fulfill({
+      json: paged([
+        {
+          id: 'al-42',
+          mediaType: 'comic',
+          kind: 'manga',
+          title: 'Fixture Manga',
+          editions: [],
+          editionsResolved: false,
+        },
+      ]),
+    })
+  );
   const reads: URLSearchParams[] = [];
   await page.route('**/api/v1/discover/comics?*', (route) => {
     const params = new URL(route.request().url()).searchParams;
@@ -5886,6 +6029,7 @@ test('Classic comic discovery bookmarks restore catalogue filters and results', 
     'href',
     testAppPath('/comic/1234')
   );
+  await openMoreFilters(page);
   await expect(
     filterForm.getByRole('searchbox', { name: 'Publisher' })
   ).toHaveValue('Image');
@@ -5897,7 +6041,7 @@ test('Classic comic discovery bookmarks restore catalogue filters and results', 
     maxIssues: '12',
   });
   await filterForm
-    .getByRole('spinbutton', { name: 'Maximum Issues' })
+    .getByRole('spinbutton', { name: /Max(?:imum)? issues/i })
     .fill('20');
   await filterForm.getByRole('button', { name: 'Search Comics' }).click();
   await expect.poll(() => reads.at(-1)?.get('maxIssues')).toBe('20');
@@ -5905,6 +6049,9 @@ test('Classic comic discovery bookmarks restore catalogue filters and results', 
     .getByRole('button', { name: 'Back to Comics and Manga' })
     .click();
   await expectAppUrl(page, /\/comics$/);
+  await expect(
+    page.getByRole('heading', { name: 'Popular manga', exact: true })
+  ).toBeVisible();
   await openMoreFilters(page);
   await expect(
     filterForm.getByRole('searchbox', { name: 'Publisher' })
@@ -5913,13 +6060,15 @@ test('Classic comic discovery bookmarks restore catalogue filters and results', 
     page.getByRole('heading', { name: 'Comics Catalogue', exact: true })
   ).toHaveCount(0);
   await filterForm
-    .getByRole('searchbox', { name: 'Title', exact: true })
+    .getByRole('searchbox', { name: 'Keyword Search', exact: true })
     .fill('Fixture Manga');
   await filterForm.getByRole('button', { name: 'Search Comics' }).click();
+  await expect
+    .poll(() => reads.some((params) => params.get('group') === 'works'))
+    .toBe(true);
   await expect(
     page.getByRole('link', { name: 'Fixture Manga' })
   ).toHaveAttribute('href', testAppPath('/comic/al-42'));
-  expect(reads.at(-1)?.get('group')).toBe('works');
 });
 
 test('Classic music discovery bookmarks retain catalogue filters', async ({
@@ -6020,6 +6169,7 @@ test('Classic music discovery bookmarks retain catalogue filters', async ({
   await expect(page.getByRole('heading', { name: copy.title })).toBeVisible();
   await expect(page.getByText(copy.subtitle)).toBeVisible();
   await expect(page.getByPlaceholder(copy.search)).toHaveValue(query);
+  await openDiscoveryFilters(page);
   await expect(
     page.getByRole('combobox', { name: copy.sort, exact: true })
   ).toHaveValue(filters.sortBy);
@@ -6035,6 +6185,7 @@ test('Classic music discovery bookmarks retain catalogue filters', async ({
       )
     )
     .toBe(true);
+  await closeDiscoveryFilters(page);
   await page.getByRole('button', { name: /EP \+ 1$/ }).click();
   const releaseTypes = page.getByRole('dialog', { name: copy.releaseTypes });
   await expect(
@@ -6057,6 +6208,7 @@ test('Classic music discovery bookmarks retain catalogue filters', async ({
     .getByRole('button', { name: copy.done, exact: true })
     .click();
   const form = page.getByRole('form', { name: copy.filters });
+  await openDiscoveryFilters(page);
   await expect(form.getByRole('searchbox', { name: copy.artist })).toHaveValue(
     filters.artist
   );
@@ -6164,7 +6316,7 @@ test('Music album and artist details localize their controls and metadata', asyn
       request: 'Request FLAC',
       discography: 'View Discography',
       tracks: 'Tracks',
-      plays: '1.2K plays',
+      plays: '1.2K listens',
       trackCount: '1 song',
       artist: 'Artist',
       released: 'Released',
@@ -6463,9 +6615,11 @@ test('Music album and artist details localize their controls and metadata', asyn
   await expect(page.getByText(copy.tracks, { exact: true })).toBeVisible();
   await expect(page.getByText(copy.plays, { exact: true })).toBeVisible();
   await expect(page.getByText(copy.trackCount, { exact: true })).toBeVisible();
-  await expect(page.getByTestId('music-ratings')).toContainText(
-    copy.musicBrainzRating
-  );
+  await expect(
+    page.getByTestId('music-ratings').getByRole('link', {
+      name: copy.musicBrainzRating,
+    })
+  ).toBeVisible();
   await expect(page.getByTestId('music-ratings')).toContainText(
     copy.discogsFailure
   );
@@ -6512,7 +6666,16 @@ test('Music album and artist details localize their controls and metadata', asyn
   await expect
     .poll(() => requestedMusicVariants)
     .toEqual(['22222222-2222-4222-8222-222222222222']);
-  await page.getByText(copy.albumDetails, { exact: true }).click();
+  // Album Details is a part of the Credits & Details box
+  await page
+    .locator('details.adv')
+    .filter({ hasText: copy.albumDetails })
+    .locator('summary')
+    .first()
+    .click();
+  await expect(
+    page.getByRole('heading', { name: copy.albumDetails, exact: true })
+  ).toBeVisible();
   for (const label of [copy.artist, copy.released, copy.label, copy.type])
     await expect(page.getByText(label, { exact: true })).toBeVisible();
   expect(
@@ -6526,6 +6689,7 @@ test('Music album and artist details localize their controls and metadata', asyn
     });
   }
 
+  if ((page.viewportSize()?.width ?? 1440) < 700) await openAlbumMore(page);
   await page.getByRole('button', { name: copy.libraryHealth }).click();
   await expect(page.getByText(copy.healthIssue)).toBeVisible();
   await expect(page.getByText(copy.healthReason)).toBeVisible();
@@ -6560,6 +6724,8 @@ test('Music album and artist details localize their controls and metadata', asyn
   await expect(
     page.getByRole('heading', { name: 'Fixture Artist' })
   ).toBeVisible();
+  // phones keep these in the More sheet
+  await openMoreActions(page);
   await expect(
     page.getByRole('link', { name: copy.discography })
   ).toBeVisible();
@@ -7251,6 +7417,7 @@ test('music and Open Library book details open Associations with exact identity'
     testAppPath(`/associations/album/${album}`)
   );
   await page.goto(testAppPath(`/artist/${artist}`));
+  await openMoreActions(page);
   await expect(
     page.getByRole('heading', { name: 'Fixture Artist' })
   ).toBeVisible();
@@ -7259,6 +7426,7 @@ test('music and Open Library book details open Associations with exact identity'
     testAppPath(`/associations/artist/${artist}`)
   );
   await page.goto(testAppPath('/book/OL123W?format=audiobook'));
+  await openMoreActions(page);
   await association.click();
   await expect(
     page.getByRole('heading', { name: 'Associations for Fixture Book' })
@@ -7335,6 +7503,7 @@ test('native companion discovery filters retain genre matching and clear without
       voteCountGte: '50',
       search: 'The Film',
     });
+  await openDiscoveryFilters(page);
   const title = page.getByRole('searchbox', { name: 'Title', exact: true });
   await expect(title).toHaveValue('The Film');
   await title.fill('all');
@@ -7417,6 +7586,7 @@ test('a saved 4K discovery filter waits for availability settings and retries fa
   await expect(page.getByText('Nothing here', { exact: true })).toHaveCount(0);
   settingsAvailable = true;
   await page.getByRole('button', { name: 'Retry', exact: true }).click();
+  await openDiscoveryFilters(page);
   await expect(page.getByLabel('Availability Quality')).toHaveValue('4k');
   await expect(page.getByRole('link', { name: movie.title })).toBeVisible();
   expect(queries).toEqual(['4k']);
@@ -7926,6 +8096,7 @@ test('TV access review confirms a decision and respects manager permissions', as
     }
   );
   await page.goto(testAppPath('/me/account/tv-requests'));
+  await openSections(page);
   await expect(
     page.getByText('Another user manager must review your request.')
   ).toBeVisible();
@@ -9076,6 +9247,7 @@ test('System Logs filters server entries and excludes non-admins', async ({
     });
   });
   await page.goto(testAppPath('/me'));
+  await openPhoneSections(page);
   await page.getByRole('link', { name: 'Open System Logs' }).click();
   await expect(page.getByText('Initial result')).toBeVisible();
   await page.getByRole('button', { name: 'Next Page' }).click();
@@ -9155,6 +9327,7 @@ test('Media Categories saves only changed instance switches and excludes non-adm
     return route.fulfill({ json: { enabledMediaCategories: categories } });
   });
   await page.goto(testAppPath('/me'));
+  await openPhoneSections(page);
   await page.getByRole('link', { name: 'Open Media Categories' }).click();
   await page.getByRole('checkbox', { name: 'Movies', exact: true }).uncheck();
   await page.getByRole('button', { name: 'Save Categories' }).click();
@@ -9376,6 +9549,7 @@ test('General Settings retains application edits after failure and saves only ch
     return route.fulfill({ json: saved });
   });
   await page.goto(testAppPath('/me'));
+  await openPhoneSections(page);
   await page.getByRole('link', { name: 'Open General Settings' }).click();
   const title = page.getByLabel('Application Title');
   const save = page.getByRole('button', { name: 'Save Application Settings' });
@@ -9957,10 +10131,12 @@ test('Classic service category bookmarks filter the Lumen administration menu', 
   await expect(
     page.getByRole('link', { name: 'Open Lidarr Services' })
   ).toBeVisible();
+  await openPhoneSections(page);
   await expect(
     page.getByRole('link', { name: 'Open Radarr Services' })
   ).toHaveCount(0);
   await page.getByRole('link', { name: 'All Settings and Tools' }).click();
+  await openPhoneSections(page);
   await expect(
     page.getByRole('link', { name: 'Open Radarr Services' })
   ).toBeVisible();
@@ -10029,6 +10205,7 @@ test('Administration search brings the Steam key field into view', async ({
     })
   );
   await page.goto(testAppPath('/admin'));
+  await openPhoneSections(page);
   await page
     .getByRole('searchbox', { name: 'Search Settings' })
     .fill('steam key');
@@ -10197,6 +10374,7 @@ test('Administration search opens the download client polling interval', async (
     route.fulfill({ json: { pollIntervalSeconds: 7, clients: [] } })
   );
   await page.goto(testAppPath('/admin'));
+  await openPhoneSections(page);
   await page
     .getByRole('searchbox', { name: 'Search Settings' })
     .fill('poll frequency');
@@ -10404,6 +10582,7 @@ test('Scheduled Jobs runs immediately and saves an edited schedule', async ({
     return route.fulfill({ json: job });
   });
   await page.goto(testAppPath('/me'));
+  await openPhoneSections(page);
   await page.getByRole('link', { name: 'Open Scheduled Jobs' }).click();
   await expect(
     page.getByRole('button', { name: 'Cancellation Unavailable' })
@@ -10576,6 +10755,7 @@ test('About SeerrNG shows installed version and respects disabled update checks'
     })
   );
   await page.goto(testAppPath('/me'));
+  await openPhoneSections(page);
   await page.getByRole('link', { name: 'Open About SeerrNG' }).click();
   await expect(page.getByText('v3.72.38', { exact: true })).toBeVisible();
   await expect(
@@ -10623,6 +10803,7 @@ test('Users lets delegated managers search without exposing the directory to mem
     });
   });
   await page.goto(testAppPath('/me'));
+  await openPhoneSections(page);
   await page.getByRole('link', { name: 'Open Users', exact: true }).click();
   await expect(page.getByText('Owner Initial')).toBeVisible();
   await page.getByLabel('Search Users').fill('Owner & admin');
@@ -10756,7 +10937,9 @@ test('Users sets an Episode Queue default for the selected account', async ({
   ).toBeDisabled();
 });
 
-test('Users saves and resets a selected media quota', async ({ page }) => {
+test('Users saves and resets a selected media quota', async ({
+  page,
+}, testInfo) => {
   await fixtures(page);
   await page.route(/\/api\/v1\/user\?/, (route) =>
     route.fulfill({
@@ -10767,6 +10950,7 @@ test('Users saves and resets a selected media quota', async ({ page }) => {
     })
   );
   const writes: unknown[] = [];
+  let persistQuota = false;
   let quotas: Record<string, number | null> = {
     globalMusicQuotaLimit: 4,
     globalMusicQuotaDays: 7,
@@ -10777,7 +10961,7 @@ test('Users saves and resets a selected media quota', async ({ page }) => {
     if (route.request().method() === 'POST') {
       const body = route.request().postDataJSON();
       writes.push(body);
-      quotas = { ...quotas, ...body };
+      if (persistQuota) quotas = { ...quotas, ...body };
     }
     return route.fulfill({ json: quotas });
   });
@@ -10798,13 +10982,39 @@ test('Users saves and resets a selected media quota', async ({ page }) => {
   await page.getByLabel('Request Limit').fill('2');
   await page.getByLabel('Quota Days').fill('14');
   await page.getByRole('button', { name: 'Save Quota' }).click();
+  await expect(
+    page
+      .getByRole('alert')
+      .filter({ hasText: 'Could not confirm the saved request quota.' })
+  ).toBeVisible();
+  await expect(page.getByLabel('Request Limit')).toHaveValue('2');
+  await expect(page.getByLabel('Quota Days')).toHaveValue('14');
+  if (
+    process.env.LUMEN_QUOTA_CAPTURE_DIR &&
+    ['desktop', 'iphone'].includes(testInfo.project.name)
+  ) {
+    const { mkdir } = await import('node:fs/promises');
+    const { join } = await import('node:path');
+    await mkdir(process.env.LUMEN_QUOTA_CAPTURE_DIR, { recursive: true });
+    await page.screenshot({
+      path: join(
+        process.env.LUMEN_QUOTA_CAPTURE_DIR,
+        `candidate-${testInfo.project.name}-readback-error.png`
+      ),
+    });
+  }
+  persistQuota = true;
+  await page.getByRole('button', { name: 'Save Quota' }).click();
   await expect(page.getByText('Request quota saved.')).toBeVisible();
   await expect(page.getByLabel('Request Limit')).toHaveValue('2');
   await page.getByLabel('Request Limit').fill('');
   await page.getByLabel('Quota Days').fill('');
   await page.getByRole('button', { name: 'Save Quota' }).click();
   await expect(page.getByText('Request quota saved.')).toBeVisible();
+  await expect(page.getByLabel('Request Limit')).toHaveValue('');
+  await expect(page.getByLabel('Quota Days')).toHaveValue('');
   expect(writes).toEqual([
+    { musicQuotaLimit: 2, musicQuotaDays: 14 },
     { musicQuotaLimit: 2, musicQuotaDays: 14 },
     { musicQuotaLimit: null, musicQuotaDays: null },
   ]);
@@ -10812,7 +11022,7 @@ test('Users saves and resets a selected media quota', async ({ page }) => {
 
 test('Users changes media categories and indexer visibility independently', async ({
   page,
-}) => {
+}, testInfo) => {
   await fixtures(page);
   await page.route(/\/api\/v1\/user\?/, (route) =>
     route.fulfill({
@@ -10825,13 +11035,16 @@ test('Users changes media categories and indexer visibility independently', asyn
   const writes: unknown[] = [];
   let indexer: boolean | null = null;
   let override: Record<string, boolean> | null = null;
+  let persistCategories = false;
+  let persistIndexer = false;
   await page.route('**/api/v1/user/19/settings/main', (route) => {
     if (route.request().method() === 'POST') {
       const body = route.request().postDataJSON();
       writes.push(body);
-      if ('enabledMediaCategories' in body)
+      if ('enabledMediaCategories' in body && persistCategories)
         override = body.enabledMediaCategories;
-      if ('showIndexerDetails' in body) indexer = body.showIndexerDetails;
+      if ('showIndexerDetails' in body && persistIndexer)
+        indexer = body.showIndexerDetails;
     }
     return route.fulfill({
       json: {
@@ -10852,15 +11065,67 @@ test('Users changes media categories and indexer visibility independently', asyn
   const movies = page.getByRole('checkbox', { name: 'Movies', exact: true });
   await movies.uncheck();
   await page.getByRole('button', { name: 'Save Categories' }).click();
+  await expect(
+    page
+      .getByRole('alert')
+      .filter({ hasText: 'Could not confirm the saved settings.' })
+  ).toBeVisible();
+  await expect(movies).not.toBeChecked();
+  if (
+    process.env.LUMEN_QUOTA_CAPTURE_DIR &&
+    ['desktop', 'iphone'].includes(testInfo.project.name)
+  ) {
+    const { mkdir } = await import('node:fs/promises');
+    const { join } = await import('node:path');
+    await mkdir(process.env.LUMEN_QUOTA_CAPTURE_DIR, { recursive: true });
+    await page.screenshot({
+      path: join(
+        process.env.LUMEN_QUOTA_CAPTURE_DIR,
+        `candidate-${testInfo.project.name}-category-readback-error.png`
+      ),
+    });
+  }
+  persistCategories = true;
+  await page.getByRole('button', { name: 'Save Categories' }).click();
   await expect(page.getByText('Using account overrides.')).toBeVisible();
   await expect(movies).not.toBeChecked();
   await page.getByRole('button', { name: 'Restore Server Defaults' }).click();
   await expect(page.getByText('Using server defaults.')).toBeVisible();
   await expect(movies).toBeChecked();
   const indexerDetails = page.getByLabel('Indexer Details');
+  const indexerField = page.locator('label.sel[data-layout="stacked-mobile"]');
+  await expect(indexerField.getByText('Indexer Details')).toBeVisible();
+  expect(
+    await indexerField.evaluate((element) => getComputedStyle(element).display)
+  ).toBe(
+    ['iphone', 'android'].includes(testInfo.project.name) ? 'grid' : 'flex'
+  );
   await expect(indexerDetails).toHaveValue('default');
   await movies.uncheck();
   await indexerDetails.selectOption('hide');
+  await expect(
+    page
+      .getByRole('alert')
+      .filter({ hasText: 'Could not confirm the saved settings.' })
+  ).toBeVisible();
+  await expect(indexerDetails).toHaveValue('hide');
+  if (
+    process.env.LUMEN_QUOTA_CAPTURE_DIR &&
+    ['desktop', 'iphone'].includes(testInfo.project.name)
+  ) {
+    const { mkdir } = await import('node:fs/promises');
+    const { join } = await import('node:path');
+    await indexerDetails.scrollIntoViewIfNeeded();
+    await mkdir(process.env.LUMEN_QUOTA_CAPTURE_DIR, { recursive: true });
+    await page.screenshot({
+      path: join(
+        process.env.LUMEN_QUOTA_CAPTURE_DIR,
+        `candidate-${testInfo.project.name}-indexer-readback-error.png`
+      ),
+    });
+  }
+  persistIndexer = true;
+  await page.getByRole('button', { name: 'Retry', exact: true }).click();
   await expect(page.getByText('Indexer visibility saved.')).toBeVisible();
   await expect(indexerDetails).toHaveValue('hide');
   await expect(movies).not.toBeChecked();
@@ -10868,7 +11133,9 @@ test('Users changes media categories and indexer visibility independently', asyn
   await expect(indexerDetails).toHaveValue('default');
   expect(writes).toEqual([
     { enabledMediaCategories: { movie: false } },
+    { enabledMediaCategories: { movie: false } },
     { enabledMediaCategories: null },
+    { showIndexerDetails: false },
     { showIndexerDetails: false },
     { showIndexerDetails: null },
   ]);
@@ -11371,9 +11638,7 @@ test('Users edits a username without writing other profile settings', async ({
   await expect(page.getByLabel('Username')).toHaveValue('Renamed Viewer');
 });
 
-test('Users keep profile edits when a successful save response does not match', async ({
-  page,
-}) => {
+test('Users keep profile edits when saved readback fails', async ({ page }) => {
   await fixtures(page);
   await page.route(/\/api\/v1\/user\?/, (route) =>
     route.fulfill({
@@ -11385,14 +11650,23 @@ test('Users keep profile edits when a successful save response does not match', 
   );
   let saves = 0;
   let persistedUsername = 'Existing Viewer';
+  let failReadbackOnce = false;
   await page.route('**/api/v1/user/19/settings/main', (route) => {
     if (route.request().method() !== 'POST') {
+      if (failReadbackOnce) {
+        failReadbackOnce = false;
+        return route.fulfill({
+          status: 503,
+          json: { message: 'Temporary failure' },
+        });
+      }
       return route.fulfill({ json: { username: persistedUsername } });
     }
     expect(route.request().postDataJSON()).toEqual({
       username: 'Renamed Viewer',
     });
     saves++;
+    if (saves === 1) failReadbackOnce = true;
     if (saves > 1) persistedUsername = 'Renamed Viewer';
     return route.fulfill({
       json: { username: 'Renamed Viewer' },
@@ -11407,7 +11681,7 @@ test('Users keep profile edits when a successful save response does not match', 
   const save = page.getByRole('button', { name: 'Save Profile' });
   await save.click();
   await expect(page.getByRole('alert')).toContainText(
-    'Could not save the profile.'
+    'The server accepted the change, but Lumen could not confirm the saved state.'
   );
   await expect(username).toHaveValue('Renamed Viewer');
   await expect(page.getByText('Profile saved.')).toHaveCount(0);
@@ -11837,6 +12111,7 @@ test('General Settings shortcuts scroll to their controls after settings load', 
     ['/admin/general', 'apiKey', 'API Key', 'apikey', 'Application API Key'],
   ] as const) {
     await page.goto(testAppPath('/admin'));
+    await openPhoneSections(page);
     await page.getByRole('searchbox', { name: 'Search Settings' }).fill(query);
     await page.getByRole('link', { name: `Open ${result}` }).click();
     await expect(page).toHaveURL(`${testAppPath(pagePath)}#${anchor}`);
@@ -12156,6 +12431,7 @@ test('Discover and Movies apply visibility defaults while the library view still
     .selectOption('original_title.asc');
   await sortedLibrarySearch;
   await expect(page.getByRole('link', { name: 'Owned fixture' })).toBeVisible();
+  await closeDiscoveryFilters(page);
   await page.getByRole('button', { name: 'All', exact: true }).click();
   await expect(
     page.getByRole('link', { name: 'Requested fixture' })
@@ -12188,6 +12464,7 @@ test('Discover and Movies apply visibility defaults while the library view still
       './series?show=have&firstAirDateGte=2025-12-31&firstAirDateLte=2025-01-01'
     )
   );
+  await openMoreFilters(page);
   await expect(
     page.getByRole('alert').filter({ hasText: 'lower bound' })
   ).toBeVisible();
@@ -12456,11 +12733,7 @@ test('movie and series details use separate account regions for providers and ra
     ['/tv/202', '15', 'TV-MA', 'series'],
   ]) {
     await page.goto(testAppPath(path));
-    await page
-      .getByText(capture === 'movie' ? 'Movie Details' : 'Series Details', {
-        exact: true,
-      })
-      .click();
+    await page.locator('summary').getByText('Details', { exact: true }).click();
     await expect(
       page.getByText('Streaming Providers', { exact: true })
     ).toBeVisible();
@@ -12503,6 +12776,7 @@ test('discovery sort displays Classic bookmark orders and sends changes to the c
     await page.goto(
       testAppPath(`${route}?nativeFilters=1&sortBy=${initial}&language=fr`)
     );
+    await openDiscoveryFilters(page);
     const sort = page.getByRole('combobox', { name: 'Sort', exact: true });
     await expect(sort).toHaveValue(initial);
     const request = page.waitForRequest((item) => {
@@ -12516,6 +12790,7 @@ test('discovery sort displays Classic bookmark orders and sends changes to the c
     await sort.selectOption(next);
     await request;
     await page.reload();
+    await openDiscoveryFilters(page);
     await expect(sort).toHaveValue(next);
   }
 });
@@ -12529,6 +12804,7 @@ test('discovery content ratings preserve Classic filters and apply exact ratings
       '/movies?nativeFilters=1&certificationGte=PG&certificationLte=R&certificationCountry=US&genre=18'
     )
   );
+  await openDiscoveryFilters(page);
   const select = page.getByRole('combobox', { name: 'Content Rating' });
   await expect(select).toHaveValue('range');
   const exact = page.waitForRequest((request) => {
@@ -12544,6 +12820,7 @@ test('discovery content ratings preserve Classic filters and apply exact ratings
   await select.selectOption('PG-13');
   await exact;
   await page.reload();
+  await openDiscoveryFilters(page);
   await expect(select).toHaveValue('PG-13');
   await select.selectOption('');
   await expectAppUrl(page, /\/movies\?genre=18$/);
@@ -12756,8 +13033,8 @@ test('All search keeps successful results and retries a failed book catalog', as
   await page.goto(testAppPath('./search?q=Test'));
   const film = page.getByRole('link', { name: 'Available Film' });
   const warning = page
-    .getByRole('alert')
-    .filter({ hasText: 'some search results' });
+    .getByRole('status')
+    .filter({ hasText: 'Some sources didn’t answer (Books).' });
   await expect(film).toBeVisible();
   await expect(warning).toBeVisible();
   bookCatalogUnavailable = false;
@@ -12772,11 +13049,14 @@ test('All search keeps successful results and retries a failed book catalog', as
   await page.goto(testAppPath('./search?q=Other'));
   await expect(film).toBeVisible();
   expect(videoCalls).toBe(2);
-  await expect(warning).toContainText('A search provider did not respond.');
+  const videoWarning = page.getByRole('status').filter({
+    hasText: 'Some sources didn’t answer (Movies, series and music).',
+  });
+  await expect(videoWarning).toBeVisible();
   videoPartial = false;
-  await warning.getByRole('button', { name: 'Retry' }).click();
+  await videoWarning.getByRole('button', { name: 'Retry' }).click();
   await expect.poll(() => videoCalls).toBe(3);
-  await expect(warning).toHaveCount(0);
+  await expect(videoWarning).toHaveCount(0);
   await expect(film).toBeVisible();
 });
 
@@ -13670,12 +13950,11 @@ test('audiobook discovery bookmarks apply search, author and narrator and show s
     )
   );
   await expectAppUrl(page, /\/audiobooks\?sortBy=oldest/);
+  // no series matched: Search adds no empty Book Series section
   await expect(
     page.getByRole('link', { name: 'View All Series Results' })
-  ).toHaveAttribute(
-    'href',
-    testAppPath('/book-series?query=Fixture+Series&format=audiobook')
-  );
+  ).toHaveCount(0);
+  await openDiscoveryFilters(page);
   const form = page.getByRole('form', { name: 'Book Discovery Search' });
   await expect(form.getByLabel('Narrator')).toHaveValue('Reader');
   await form.getByLabel('Narrator').fill('Another Reader');
@@ -13692,7 +13971,9 @@ test('audiobook discovery bookmarks apply search, author and narrator and show s
   await form.getByRole('button', { name: 'Search Books' }).click();
   await edited;
   await page.reload();
+  await openDiscoveryFilters(page);
   await expect(form.getByLabel('Narrator')).toHaveValue('Another Reader');
+  await closeDiscoveryFilters(page);
   await page.getByRole('button', { name: 'Clear Book Search' }).click();
   await expectAppUrlNot(
     page,
@@ -13729,6 +14010,7 @@ test('Streaming Subscriptions retains edits after stale persisted readback and r
     route.fulfill({ json: [] })
   );
   await page.goto(testAppPath('/me/account'));
+  await openSections(page);
   const section = page.locator('section').filter({
     has: page.getByRole('heading', { name: 'Streaming Subscriptions' }),
   });
@@ -13784,6 +14066,8 @@ test('Streaming Subscriptions bulk actions preserve hidden and uncatalogued prov
   );
 
   await page.goto(testAppPath('/me/account'));
+
+  await openSections(page);
   const section = page.locator('section').filter({
     has: page.getByRole('heading', { name: 'Streaming Subscriptions' }),
   });

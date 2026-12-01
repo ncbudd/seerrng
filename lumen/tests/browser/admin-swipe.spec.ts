@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { openPhoneSections } from './phoneSections';
 
 const testAppPath = (path: string) =>
   `${process.env.LUMEN_TEST_MOUNT === '/lumen' ? '/lumen' : ''}${path}`;
@@ -44,8 +45,11 @@ for (const permissions of [0, 4, 32, 2]) {
         await expect(page).toHaveURL(/\/swipe$/);
       }
     } else {
-      const tabs = page.getByRole('navigation', { name: 'Tabs', exact: true });
+      // Scrolling can intentionally mark the tab bar aria-hidden while it
+      // slides away; keep a DOM locator for its geometry and initial click.
+      const tabs = page.locator('nav.tabbar[aria-label="Tabs"]');
       await tabs.locator(`a[href="${testAppPath('/me')}"]`).click();
+      await openPhoneSections(page);
       const link = page.getByRole('link', { name: 'Open Swipe', exact: true });
       await expect(link).toHaveCount(canUseSwipe ? 1 : 0);
       if (canUseSwipe) {
@@ -79,7 +83,7 @@ test('Swipe settings test the provider and save enablement without resending its
     aiEffort: 'low',
     aiApiKeyConfigured: true,
   };
-  let staleReadback: typeof saved | undefined;
+  let failReadback = false;
   let saveCount = 0;
   const writes: Record<string, unknown>[] = [];
   await page.route('https://**/*', (route) => route.abort());
@@ -99,23 +103,26 @@ test('Swipe settings test the provider and save enablement without resending its
     }
     if (url !== path) return route.fulfill({ json: {} });
     if (request.method() === 'GET') {
-      if (staleReadback) {
-        const stale = staleReadback;
-        staleReadback = undefined;
-        return route.fulfill({ json: stale });
+      if (failReadback) {
+        failReadback = false;
+        return route.fulfill({
+          status: 503,
+          json: { message: 'Temporary failure' },
+        });
       }
       return route.fulfill({ json: saved });
     }
     if (request.method() === 'PUT') {
       const body = request.postDataJSON();
       writes.push(body);
-      if (saveCount === 0) staleReadback = saved;
+      if (saveCount === 0) failReadback = true;
       saved = { ...saved, ...body };
       saveCount++;
     }
     return route.fulfill({ json: saved });
   });
   await page.goto(testAppPath('/me'));
+  await openPhoneSections(page);
   await page.getByRole('link', { name: 'Open Swipe Settings' }).click();
   await page.getByLabel('Enable Swipe').check();
   await page.getByRole('combobox', { name: 'Effort' }).selectOption('high');
@@ -133,7 +140,7 @@ test('Swipe settings test the provider and save enablement without resending its
     page.getByText('Swipe settings saved.', { exact: true })
   ).toHaveCount(0);
   await expect(page.getByRole('alert')).toContainText(
-    'Swipe settings could not be saved.'
+    'The server accepted the change, but Lumen could not confirm the saved state.'
   );
   await expect(page.getByLabel('Enable Swipe')).toBeChecked();
   await page.getByRole('alert').scrollIntoViewIfNeeded();
@@ -155,6 +162,7 @@ test('Swipe settings test the provider and save enablement without resending its
   await page.getByRole('link', { name: 'Administration', exact: true }).click();
   await expect(page).toHaveURL(/\/admin$/);
   await page.goto(testAppPath('/me'));
+  await openPhoneSections(page);
   await expect(
     page.getByRole('link', { name: 'Open Swipe', exact: true })
   ).toBeVisible();

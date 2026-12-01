@@ -10,6 +10,7 @@ import {
 } from '../api';
 import { cached, isFresh, remember } from '../apiCache';
 import { useAuth, useMediaServerName } from '../auth';
+import { bookFormatServiceEnabled } from '../bookFormats';
 import { BookHomeShelves } from '../components/BookHomeShelves';
 import {
   BookCard,
@@ -20,9 +21,7 @@ import {
   shortDate,
   TitleCard,
 } from '../components/cards';
-import { CardTitleToggle } from '../components/CardTitleToggle';
 import { ConfiguredDiscoverShelves } from '../components/ConfiguredDiscoverShelves';
-import { canUseShare } from '../components/detail';
 import { ServiceNote } from '../components/extra';
 import GenreTiles from '../components/GenreTiles';
 import { Avatar } from '../components/Shell';
@@ -112,14 +111,13 @@ const RowError = ({ retry }: { retry: () => void }) => {
   );
 };
 
+// the media types this server has, each linking to its own page (Coming Soon, Provider
+// Discovery and Share & Identify live in the sidebar / More menu)
 const CHIPS: [IconName, string, string, string][] = [
   ['film', 'components.Persius.movies', 'Movies', '/movies'],
   ['tv', 'components.Persius.series', 'Series', '/series'],
   ['book', 'components.Persius.books', 'Books', '/books'],
   ['headphones', 'components.Persius.audiobooks', 'Audiobooks', '/audiobooks'],
-  ['cal', 'components.Persius.comingSoon', 'Coming soon', '/soon'],
-  ['list', 'i18n.providerDiscovery', 'Provider Discovery', '/providers'],
-  ['list', 'components.Layout.Sidebar.share', 'Share', '/share'],
 ];
 
 export default function Discover() {
@@ -128,11 +126,16 @@ export default function Discover() {
   const serverName = useMediaServerName();
   const { prefs, adminConfigState } = usePrefs();
   const extras = useExtras();
+  const settings = usePublicSettings();
   const categorySettingsReady = extras.ready;
   const movieEnabled = extras.categoryEnabled('movie');
   const tvEnabled = extras.categoryEnabled('tv');
-  const ebookEnabled = extras.categoryEnabled('ebook');
-  const audiobookEnabled = extras.categoryEnabled('audiobook');
+  const ebookEnabled =
+    extras.categoryEnabled('ebook') &&
+    bookFormatServiceEnabled(settings, 'ebook');
+  const audiobookEnabled =
+    extras.categoryEnabled('audiobook') &&
+    bookFormatServiceEnabled(settings, 'audiobook');
   // Admin defaults arrive asynchronously. Do not mount optional shelves or
   // spend catalog requests on default-on rows before those defaults are known.
   const preferencesReady = adminConfigState !== 'loading';
@@ -203,7 +206,6 @@ export default function Discover() {
     { movie: movieEnabled, tv: tvEnabled }
   );
 
-  const settings = usePublicSettings();
   const visibility = discoveryVisibility(settings, user?.permissions);
   const visible = (title: TitleResult) => showDiscoveryTitle(title, visibility);
   const movieCards = movies.data?.results.filter(visible);
@@ -263,10 +265,8 @@ export default function Discover() {
                 (books_ || (h !== '/books' && h !== '/audiobooks')) &&
                 (h !== '/movies' || movieEnabled) &&
                 (h !== '/series' || tvEnabled) &&
-                (h !== '/soon' || movieEnabled || tvEnabled) &&
                 (h !== '/books' || ebookEnabled) &&
-                (h !== '/audiobooks' || audiobookEnabled) &&
-                (h !== '/share' || canUseShare(user?.permissions))
+                (h !== '/audiobooks' || audiobookEnabled)
             ).map(([i, message, fallback, h]) => (
               <Link key={h} className="chip" to={h}>
                 <Icon name={i} />
@@ -343,21 +343,6 @@ export default function Discover() {
           <Section
             title={t('lumen.discover.newOn', undefined, { server: serverName })}
             link={[t('components.Persius.seeAll'), '/movies?show=plex']}
-            action={
-              fresh?.length ? (
-                <CardTitleToggle
-                  kinds={[
-                    ...new Set(
-                      fresh.map((item) =>
-                        item.mediaType === 'tv'
-                          ? ('tv' as const)
-                          : ('movie' as const)
-                      )
-                    ),
-                  ]}
-                />
-              ) : undefined
-            }
           >
             {fresh ? (
               <Rail restoreId="recent">
@@ -388,7 +373,6 @@ export default function Discover() {
         !empty(movieCards) && (
           <Section
             title={t('components.Persius.popularMovies')}
-            action={<CardTitleToggle kinds={['movie']} />}
             link={[t('components.Persius.seeAll'), '/movies']}
           >
             {movieCards ? (
@@ -417,7 +401,6 @@ export default function Discover() {
         !empty(seriesCards) && (
           <Section
             title={t('components.Persius.popularSeries')}
-            action={<CardTitleToggle kinds={['tv']} />}
             link={[t('components.Persius.seeAll'), '/series']}
           >
             {seriesCards ? (
@@ -447,7 +430,6 @@ export default function Discover() {
         !empty(audio.data ? withCovers(audio.data) : undefined) && (
           <Section
             title={t('components.Persius.popularAudio')}
-            action={<CardTitleToggle kinds={['book']} />}
             link={[t('components.Persius.seeAll'), '/audiobooks']}
           >
             {audio.data ? (
@@ -472,7 +454,6 @@ export default function Discover() {
         !empty(books.data ? ebookCards : undefined) && (
           <Section
             title={t('lumen.discover.popularBooks')}
-            action={<CardTitleToggle kinds={['book']} />}
             link={[t('components.Persius.seeAll'), '/books']}
           >
             {books.data ? (
@@ -499,7 +480,6 @@ export default function Discover() {
         !empty(upcomingCards) && (
           <Section
             title={t('components.Persius.comingSoon')}
-            action={<CardTitleToggle kinds={['movie']} />}
             link={[t('components.Persius.seeAll'), '/soon']}
           >
             {upcomingCards ? (
@@ -529,7 +509,6 @@ export default function Discover() {
         !empty(upcomingSeriesCards) && (
           <Section
             title={t('components.Discover.upcomingtv', 'Upcoming Series')}
-            action={<CardTitleToggle kinds={['tv']} />}
             link={[t('components.Persius.seeAll'), '/soon?media=tv']}
           >
             {upcomingSeriesCards ? (

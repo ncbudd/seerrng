@@ -1,4 +1,6 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
+import { openDiscoveryFilters, openSections } from './discoveryFilters';
+import { openPhoneSections } from './phoneSections';
 
 // Family-install feedback: plain sign-in form, 4K-only library glyphs, server and
 // folder choice on poster quick requests, custom logo/tab icon, and the admin page
@@ -102,6 +104,8 @@ async function fixtures(
     else if (path === '/request')
       json = { pageInfo: { pages: 1, results: 0 }, results: [] };
     else if (path === '/request/count') json = { total: 0 };
+    else if (/^\/user\/\d+\/settings\/main$/.test(path))
+      json = { enabledMediaCategories: {} };
     else if (/^\/user\/\d+\/quota$/.test(path)) json = {};
     else if (!path.startsWith('/auth/')) {
       status = 404;
@@ -116,6 +120,7 @@ async function quickRequest(page: Page, title: string) {
   const poster = page.locator('.poster', { hasText: title }).first();
   await poster.scrollIntoViewIfNeeded();
   await poster.hover();
+  await settleVisuals(page);
   await poster
     .getByRole('button', { name: /^Request/ })
     .filter({ visible: true })
@@ -283,6 +288,8 @@ test('Search hides disabled scopes and does not query their catalogs', async ({
         mediaServerType: 2,
         mediaServerLogin: true,
         localLogin: true,
+        ebookServiceEnabled: false,
+        audiobookServiceEnabled: true,
         enabledMediaCategories: {
           movie: true,
           tv: true,
@@ -295,6 +302,7 @@ test('Search hides disabled scopes and does not query their catalogs', async ({
           game: true,
           adult: true,
         },
+        lumenPreferences: { showBooks: true },
       },
     })
   );
@@ -313,6 +321,7 @@ test('Search hides disabled scopes and does not query their catalogs', async ({
           game: true,
           adult: true,
         },
+        lumenPreferences: { showBooks: true },
       },
     })
   );
@@ -756,6 +765,7 @@ for (const theme of ['light', 'dark'] as const) {
   }, info) => {
     await fixtures(page, { config: { defaults: { theme } } });
     await page.goto(testAppPath('/me/lumen'));
+    await openSections(page);
     await expect(
       page.getByRole('heading', { name: 'Lumen settings for everyone' })
     ).toBeVisible();
@@ -983,6 +993,99 @@ test('disabled personal categories do not mount optional catalog pages or fetch 
   expect(catalogReads).toEqual([]);
 });
 
+for (const locale of ['en', 'fr', 'ar'] as const) {
+  test(`server-disabled optional categories localize in ${locale}`, async ({
+    page,
+  }, info) => {
+    const isBaseline = process.env.LUMEN_EXTRA_GATE_BASELINE === 'true';
+    const categories = [
+      { path: '/music', en: 'Music', fr: 'Musique', ar: 'الموسيقى' },
+      {
+        path: '/comics',
+        en: 'Comics/Manga',
+        fr: 'BD/Manga',
+        ar: 'قصص مصورة/مانغا',
+      },
+      { path: '/magazines', en: 'Magazines', fr: 'Magazines', ar: 'المجلات' },
+      { path: '/games', en: 'Games', fr: 'Jeux', ar: 'ألعاب' },
+      { path: '/sports', en: 'Sports', fr: 'Sports', ar: 'الرياضة' },
+      { path: '/adult', en: 'Adult', fr: 'Adulte', ar: 'للبالغين' },
+    ] as const;
+    const expected = (english: string, french: string, arabic: string) =>
+      isBaseline
+        ? english
+        : locale === 'en'
+          ? english
+          : locale === 'fr'
+            ? french
+            : arabic;
+    await fixtures(page);
+    await page.route('**/api/v1/user/1/settings/main', (route) =>
+      route.fulfill({ json: { locale } })
+    );
+    for (const category of categories) {
+      await page.goto(testAppPath(category.path));
+      const name = expected(category.en, category.fr, category.ar);
+      await expect(
+        page.getByRole('heading', { name, exact: true })
+      ).toBeVisible();
+      const notice = page.locator('.empty');
+      await expect(
+        page.getByText(
+          isBaseline
+            ? `${category.en} is turned off on this server`
+            : locale === 'en'
+              ? `${category.en} is turned off on this server.`
+              : locale === 'fr'
+                ? `La catégorie ${category.fr} est désactivée sur ce serveur.`
+                : `تم إيقاف فئة ${category.ar} على هذا الخادم.`,
+          { exact: true }
+        )
+      ).toBeVisible();
+      await expect(notice).toContainText(
+        expected(
+          isBaseline
+            ? 'An admin can turn it on in SeerrNG under Settings › General › Media categories.'
+            : 'An admin can enable it in SeerrNG under Settings › General › Media categories.',
+          'Un administrateur peut l’activer dans SeerrNG sous Paramètres › Général › Catégories de médias.',
+          'يمكن للمسؤول تفعيلها في SeerrNG ضمن الإعدادات › عام › فئات الوسائط.'
+        )
+      );
+      await expect(
+        page.getByRole('link', {
+          name: expected(
+            'Back to Discover',
+            'Retour à Découvrir',
+            'العودة إلى الاستكشاف'
+          ),
+          exact: true,
+        })
+      ).toBeVisible();
+      await expect(
+        page.getByRole('link', {
+          name: expected(
+            'open full SeerrNG',
+            'ouvrir SeerrNG en entier',
+            'فتح واجهة SeerrNG كاملة'
+          ),
+          exact: true,
+        })
+      ).toBeVisible();
+      if (
+        category.path === '/music' &&
+        ['desktop', 'iphone'].includes(info.project.name)
+      ) {
+        await page.screenshot({
+          path: info.outputPath(
+            `disabled-music-${isBaseline ? 'baseline' : 'candidate'}.png`
+          ),
+          fullPage: true,
+        });
+      }
+    }
+  });
+}
+
 test('failed personal category settings block category data until retried', async ({
   page,
 }) => {
@@ -1073,6 +1176,7 @@ test('late category probes remain scoped to the account that started them', asyn
       await route.fulfill({ json: { results: [], comicVineConfigured: true } });
   });
   await page.goto(testAppPath('/me'));
+  await openPhoneSections(page);
   await expect.poll(() => started).toBe(true);
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   await page
@@ -1240,12 +1344,14 @@ test('admin settings page builds lumen-config.json', async ({ page }) => {
     config: { seerrPublicUrl: 'https://seerr.example.com', custom: 1 },
   });
   await page.goto(testAppPath('/admin'));
+  await openPhoneSections(page);
   await page
     .getByRole('link', { name: 'Open Lumen Settings', exact: true })
     .click();
   await expect(
     page.getByRole('heading', { name: 'Lumen settings for everyone' })
   ).toBeVisible();
+  await openSections(page);
   await page
     .locator('label', { has: page.getByText('Sign-in page', { exact: true }) })
     .locator('select')
@@ -1282,8 +1388,10 @@ test('admin settings page builds lumen-config.json', async ({ page }) => {
 test('admin settings page is admins only', async ({ page }) => {
   await fixtures(page, { permissions: 32 });
   await page.goto(testAppPath('/me'));
+  await openPhoneSections(page);
   await expect(page.getByText('Lumen settings for everyone')).toHaveCount(0);
   await page.goto(testAppPath('/me/lumen'));
+  await openSections(page);
   await expect(page.getByText('Admins only')).toBeVisible();
 });
 
@@ -1295,6 +1403,7 @@ test('admin settings page opened directly starts from the current config', async
     config: { loginStyle: 'form', locked: ['theme'] },
   });
   await page.goto(testAppPath('/me/lumen'));
+  await openSections(page);
   await expect
     .poll(async () =>
       JSON.parse(
@@ -1486,6 +1595,7 @@ test('category checks are not repeated on every page load', async ({
   await expect.poll(() => probes.length).toBe(1);
   await page.goto(testAppPath('/movies'));
   await page.goto(testAppPath('/me'));
+  await openPhoneSections(page);
   await page.waitForTimeout(800);
   expect(probes.length).toBe(1);
 });
@@ -1613,6 +1723,7 @@ test('categories without a connected service stay out of the menus', async ({
     ).toHaveCount(0);
   expect(extraCalls).toEqual([]);
   await page.goto(testAppPath('/me'));
+  await openPhoneSections(page);
   await expect(page.getByText('Show books and audiobooks')).toHaveCount(0);
   await expect(page.locator('.quota').getByText('Books')).toHaveCount(0);
 });
@@ -1762,6 +1873,7 @@ test('a stale failed page cannot block a newly selected filter', async ({
   });
   await page.goto(testAppPath('/movies'));
   await oldRequest;
+  await openDiscoveryFilters(page);
   await page
     .getByRole('combobox', { name: 'Sort', exact: true })
     .selectOption('vote_average.desc');
@@ -1965,6 +2077,7 @@ test('signing out drops the saved answers', async ({ page }) => {
     await page.evaluate(() => !!localStorage.getItem('lumen-cache:1'))
   ).toBe(true);
   await page.goto(testAppPath('/me'));
+  await openPhoneSections(page);
   await page.getByRole('button', { name: /Sign out/ }).click();
   await expect
     .poll(() => page.evaluate(() => localStorage.getItem('lumen-cache:1')))
@@ -2296,6 +2409,7 @@ test('a failed sign-out says so instead of failing silently', async ({
     route.fulfill({ status: 503, json: { message: 'Unavailable' } })
   );
   await page.goto(testAppPath('/me'));
+  await openPhoneSections(page);
   const signOut = page.getByRole('button', { name: 'Sign out', exact: true });
   await signOut.click();
   await expect(page.getByText('Couldn’t sign out. Try again.')).toBeVisible();
@@ -2311,6 +2425,7 @@ test('signing out when the session already ended still signs out', async ({
     route.fulfill({ status: 401, json: { message: 'Not signed in' } })
   );
   await page.goto(testAppPath('/me'));
+  await openPhoneSections(page);
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
   await expect(
     page.getByRole('button', { name: 'Sign out', exact: true })
@@ -2532,6 +2647,7 @@ test('admin settings page saves for everyone when the server can', async ({
     return route.fulfill({ json: { canSave: true, folder: 'ok' } });
   });
   await page.goto(testAppPath('/me/lumen'));
+  await openSections(page);
   const row = page.locator('.cfg-row', {
     hasText: 'Show books and audiobooks',
   });
@@ -2562,6 +2678,7 @@ test('admin settings page explains a folder it can’t write', async ({
     })
   );
   await page.goto(testAppPath('/me/lumen'));
+  await openSections(page);
   await expect(
     page.getByRole('button', { name: 'Download lumen-config.json' })
   ).toBeVisible();
@@ -2890,6 +3007,7 @@ test('admins upload a logo, and only the logo is saved straight away', async ({
     return route.fulfill({ json: { url: '/branding/logo-123.png' } });
   });
   await page.goto(testAppPath('/me/lumen'));
+  await openSections(page);
   // an unsaved change elsewhere must not be saved by the upload
   const row = page.locator('.cfg-row', {
     hasText: 'Show books and audiobooks',
@@ -2927,6 +3045,7 @@ test('no upload buttons when the server can’t keep files', async ({ page }) =>
     route.fulfill({ json: { canSave: false, folder: 'missing' } })
   );
   await page.goto(testAppPath('/me/lumen'));
+  await openSections(page);
   await expect(page.getByLabel('Logo address')).toBeVisible();
   await expect(page.getByLabel('Upload logo')).toHaveCount(0);
   await expect(page.getByLabel('Upload tab icon')).toHaveCount(0);
@@ -2992,6 +3111,7 @@ test('admin page picks the logo shape with a live preview', async ({
     config: { branding: { name: 'Requests', logo: '/branding/logo.png' } },
   });
   await page.goto(testAppPath('/me/lumen'));
+  await openSections(page);
   const preview = page.getByLabel('Logo preview').locator('img');
   await expect(preview).toHaveClass(/mark-rounded/);
   const shapes = page.getByRole('group', { name: 'Logo shape' });
@@ -3026,6 +3146,14 @@ test('Everyone shows more on request and filters by status', async ({
 }) => {
   await fixtures(page, { permissions: 2 });
   await requestRoutes(page);
+  await page.route(/\/api\/v1\/request\/status\/users(?:\?|$)/, (route) =>
+    route.fulfill({
+      json: {
+        results: [{ id: 5, displayName: 'Sam' }],
+        pageInfo: { page: 1, pages: 1, results: 1 },
+      },
+    })
+  );
   const asked: string[] = [];
   const many = Array.from({ length: 45 }, (_, i) => ({
     ...waitingRequest,
@@ -3061,11 +3189,29 @@ test('Everyone shows more on request and filters by status', async ({
   await expect(filters.getByRole('button', { name: /Waiting/ })).toContainText(
     '1'
   );
+  await expect(
+    page.getByRole('button', { name: 'Retry Loading Users' })
+  ).toHaveCount(0);
+  await openDiscoveryFilters(page);
+  await expect(page.getByLabel('Requester')).toContainText('Sam');
+  if ((page.viewportSize()?.width ?? 1440) < 700) {
+    await page.locator('.sheet-scrim').click({ position: { x: 1, y: 1 } });
+  }
+  const capture = process.env.LUMEN_REQUEST_FILTER_CAPTURE;
+  if (capture) {
+    await page.screenshot({
+      path: `${capture}-${test.info().project.name}.png`,
+      fullPage: true,
+    });
+  }
   await filters.getByRole('button', { name: /Failed/ }).click();
   await expect(page).toHaveURL(/show=failed/);
   await expect(page.getByText('Nothing here')).toBeVisible();
   // pages of at most 15 keep SeerrNG's per-response availability check complete
   expect(asked).toContain('failed:0:15');
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth)
+  ).toBeLessThanOrEqual(test.info().project.use.viewport?.width ?? 1440);
 });
 
 test('a temporary configured game probe failure keeps that platform and Retry reachable', async ({
@@ -3668,6 +3814,7 @@ test('storage recovery keeps the draft and enables visible Save and Upload contr
     })
   );
   await page.goto(testAppPath('/me/lumen'));
+  await openSections(page);
   const save = page.getByRole('button', {
     name: 'Save for everyone',
     exact: true,

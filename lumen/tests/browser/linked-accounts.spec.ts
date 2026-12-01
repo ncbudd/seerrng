@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { openSections } from './discoveryFilters';
 import { testAppPath as mountedTestAppPath } from './testAppPath';
 
 const mount = process.env.LUMEN_TEST_MOUNT === '/lumen' ? '/lumen' : '';
@@ -44,6 +45,8 @@ test('failed unlink stays in the confirmation sheet for retry', async ({
   });
 
   await page.goto(mountedTestAppPath('./me/account/linked-accounts'));
+
+  await openSections(page);
   await page.getByRole('button', { name: 'Unlink Fixture Identity' }).click();
   const confirmation = page.getByRole('alertdialog');
   await confirmation.getByRole('button', { name: 'Unlink Account' }).click();
@@ -103,6 +106,8 @@ test('Plex links the signed-in user without calling Plex sign-in', async ({
   });
 
   await page.goto(mountedTestAppPath('./me/account/linked-accounts'));
+
+  await openSections(page);
   await page.bringToFront();
   const popupOpened = page.waitForEvent('popup');
   await page.getByRole('button', { name: 'Authorize Plex' }).click();
@@ -155,6 +160,7 @@ test('Quick Connect links the signed-in account without calling login', async ({
     return route.fulfill({ json: {} });
   });
   await page.goto(mountedTestAppPath('./me/account/linked-accounts'));
+  await openSections(page);
   await page.getByRole('button', { name: 'Start Quick Connect' }).click();
   await expect(page.getByText('123456')).toBeVisible();
   await expect(page.getByText('Account linked.')).toBeVisible();
@@ -236,6 +242,7 @@ test('OIDC linking validates the round trip and consumes the callback once', asy
     return route.fulfill({ json: {} });
   });
   await page.goto(mountedTestAppPath('./me/account/linked-accounts'));
+  await openSections(page);
   await page
     .getByRole('button', { name: 'Link Fixture Identity', exact: true })
     .click();
@@ -288,6 +295,8 @@ test('tracking accounts read back write preferences and confirm disconnect', asy
   });
 
   await page.goto(mountedTestAppPath('./me/account/linked-accounts'));
+
+  await openSections(page);
   const writes = page.getByRole('checkbox', { name: 'Allow writes to Trakt' });
   await writes.check({ trial: true });
   await writes.click();
@@ -359,6 +368,7 @@ test('AniList connects through a code submitted in the request body', async ({
     return route.fulfill({ json: {} });
   });
   await page.goto(mountedTestAppPath('./me/account/linked-accounts'));
+  await openSections(page);
   const connect = page.getByRole('button', {
     name: 'Connect AniList',
     exact: true,
@@ -443,6 +453,7 @@ test('Simkl stops polling on cancel and links after provider approval', async ({
     return route.fulfill({ json: {} });
   });
   await page.goto(mountedTestAppPath('./me/account/linked-accounts'));
+  await openSections(page);
   const connect = page.getByRole('button', {
     name: 'Connect Simkl',
     exact: true,
@@ -456,11 +467,30 @@ test('Simkl stops polling on cancel and links after provider approval', async ({
   await expect(
     page.getByRole('link', { name: 'Authorize on Simkl' })
   ).toHaveAttribute('href', 'https://simkl.com/pin/');
+  const pendingPollResponse = page.waitForResponse((response) => {
+    const url = new URL(response.url());
+    return (
+      url.pathname.endsWith(
+        '/integrations/discovery/accounts/simkl/complete'
+      ) && response.status() === 202
+    );
+  });
   await page.clock.fastForward(5000);
   await expect.poll(() => polls).toBe(1);
+  await (await pendingPollResponse).finished();
+  // The route counter increments before the browser handles its response.
+  // Wait for the fetch continuation to install the next timer before advancing
+  // the fake clock under load.
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) =>
+        queueMicrotask(() => queueMicrotask(resolve))
+      )
+  );
   await page.clock.fastForward(7000);
   expect(polls).toBe(1);
-  await page.clock.fastForward(1500);
+  await page.clock.fastForward(2500);
+  await expect.poll(() => polls).toBe(2);
   await expect(page.getByText('Simkl Viewer')).toBeVisible();
 });
 

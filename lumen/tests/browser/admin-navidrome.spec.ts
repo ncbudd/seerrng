@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { openPhoneSections } from './phoneSections';
 import { testAppPath } from './testAppPath';
 
 test('Navidrome can connect, reuse a saved password, and disconnect', async ({
@@ -43,6 +44,7 @@ test('Navidrome can connect, reuse a saved password, and disconnect', async ({
     return route.fulfill({ json: next });
   });
   await page.goto(testAppPath('/me'));
+  await openPhoneSections(page);
   await page.getByRole('link', { name: 'Open Navidrome Settings' }).click();
   await page.getByLabel('Server URL').fill('https://music.internal');
   await page.getByLabel('Username').fill('listener');
@@ -54,14 +56,14 @@ test('Navidrome can connect, reuse a saved password, and disconnect', async ({
     page.getByText('Navidrome settings saved.', { exact: true })
   ).toHaveCount(0);
   await expect(
-    page.getByText('Could not complete the Navidrome action.')
+    page.getByText(
+      'The server accepted the change, but Lumen could not confirm the saved state. Keep this form open and retry.'
+    )
   ).toBeVisible();
   await expect(page.getByLabel('Server URL')).toHaveValue(
     'https://music.internal'
   );
-  await page
-    .getByText('Could not complete the Navidrome action.')
-    .scrollIntoViewIfNeeded();
+  await page.getByRole('alert').scrollIntoViewIfNeeded();
   await page.screenshot({ path: info.outputPath('save-readback-failure.png') });
   await page.getByRole('button', { name: 'Save Changes' }).click();
   await expect(page.getByText('Navidrome settings saved.')).toBeVisible();

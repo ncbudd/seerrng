@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { openPhoneSections } from './phoneSections';
 import { testAppPath } from './testAppPath';
 
 // Jellyfin/Emby households: sign-in, Quick Connect and the media-server wording.
@@ -70,8 +71,22 @@ async function fixtures(
         jellyfinExternalHost: 'https://jf.example.com',
         enabledMediaCategories: {},
       };
+    } else if (path === '/user/1/settings/main') {
+      body = { enabledMediaCategories: {} };
     } else if (path === '/lumen/configuration') {
       body = opts.config || {};
+    } else if (path === '/resolve/capabilities') {
+      body = { enabled: false, image: false };
+    } else if (path === '/live-tv/status') {
+      body = { configured: false, guideReady: false, canRequest: false };
+    } else if (path === '/blocklist/count') {
+      body = { count: 0 };
+    } else if (path === '/issue/count') {
+      body = { open: 0 };
+    } else if (path === '/follow/events/count') {
+      body = { unseen: 0 };
+    } else if (path === '/status') {
+      body = { version: 'test', commitTag: 'local', updateAvailable: false };
     } else if (/^\/discover\/(trending|movies|tv)(\/upcoming)?$/.test(path))
       body = paged(path === '/discover/tv' ? [] : [movie]);
     else if (path === '/movie/101')
@@ -140,6 +155,7 @@ test('Jellyfin password sign-in and Jellyfin wording', async ({ page }) => {
   ).toBeVisible();
 
   await page.goto(testAppPath('/me'));
+  await openPhoneSections(page);
   await expect(page.getByText('Media server: Jellyfin')).toBeVisible();
   await expect(page.getByText('New on Jellyfin')).toBeVisible();
   expect(errors).toEqual([]);

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { openPhoneSections } from './phoneSections';
 import { testAppPath } from './testAppPath';
 
 test('email tests keep saved credentials and Web Push saves independently', async ({
@@ -67,7 +68,10 @@ test('email tests keep saved credentials and Web Push saves independently', asyn
     if (request.method() === 'GET') {
       if (path.endsWith('/email') && staleEmailReadback) {
         staleEmailReadback = false;
-        return route.fulfill({ json: email });
+        return route.fulfill({
+          status: 503,
+          json: { message: 'Unavailable' },
+        });
       }
       return route.fulfill({
         json: persistedChannels.get(path.slice(prefix.length)) ?? {
@@ -97,6 +101,7 @@ test('email tests keep saved credentials and Web Push saves independently', asyn
     return route.fulfill({ json: body });
   });
   await page.goto(testAppPath('/me'));
+  await openPhoneSections(page);
   await page.getByRole('link', { name: 'Open Instance Notifications' }).click();
   await page.getByRole('link', { name: 'Open Email' }).click();
   await expect(page.getByLabel('SMTP Host', { exact: true })).toHaveValue('');
@@ -129,7 +134,7 @@ test('email tests keep saved credentials and Web Push saves independently', asyn
   ).toBeChecked();
   await save.click();
   await expect(page.getByRole('alert')).toHaveText(
-    'Email notification settings failed to save.'
+    'Could not confirm the saved notification settings. Try again.'
   );
   await expect(
     page.getByLabel('Use public Seerr logo instead of instance logo')

@@ -1,4 +1,14 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Fragment,
+  lazy,
+  Suspense,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+} from 'react';
 import {
   Link,
   Navigate,
@@ -7,14 +17,15 @@ import {
   useSearchParams,
 } from 'react-router-dom';
 import {
-  ApiError,
   api,
+  ApiError,
   type BookResult,
   type Paged,
   type TitleResult,
   type VideoSearchResult,
 } from '../api';
 import { cacheGeneration } from '../apiCache';
+import { bookFormatServiceEnabled } from '../bookFormats';
 import {
   BookCard,
   CollectionCard,
@@ -24,9 +35,13 @@ import {
 import { ComicCard } from '../components/comics';
 import {
   CategorySettingsNote,
+  ExtraCard,
   MagazineCard,
   ServiceNote,
 } from '../components/extra';
+import { usePhone } from '../components/PhoneFilters';
+import { useSuggestionCombobox } from '../components/SearchSuggestions';
+import { TopResultCard } from '../components/TopResultCard';
 import { friendlyError } from '../errors';
 import {
   artistOf,
@@ -44,6 +59,7 @@ import {
   readRecentSearches,
   saveRecentSearches,
 } from '../recentSearches';
+import { resultArt } from '../resultArt';
 import {
   activeMusicSearchFilters,
   musicSearchFilters,
@@ -52,12 +68,66 @@ import {
   searchResultPage,
   videoFilterKeys,
 } from '../searchParams';
+import type { SearchIntentInfo, TopResult } from '../searchStream';
+import { podcastShowHref } from '../searchSuggest';
 import { sessionGeneration } from '../sessionState';
 import { usePrefs } from '../settings';
+import { isAbort, runStreamedSearch } from '../streamedSearch';
 import { BookSeriesResults } from './BookSeriesSearch';
-import { AlbumCard } from './Music';
 import { PersonCard } from './People';
 import { LeagueCard } from './Sports';
+
+// albums are rare here: the Music chunk loads only when one is shown
+const LazyAlbumCard = lazy(() =>
+  import('./Music').then((m) => ({ default: m.AlbumCard }))
+);
+const AlbumCard = (props: ComponentProps<typeof LazyAlbumCard>) => (
+  <Suspense
+    fallback={<div className="card card-skeleton" aria-hidden="true" />}
+  >
+    <LazyAlbumCard {...props} />
+  </Suspense>
+);
+
+// a podcast show in the All results: opens the show, or its preview when the library
+// doesn't have it (the Podcasts page's search card, without loading that page's chunk)
+function PodcastShowCard({ show }: { show: PodcastResult }) {
+  const { t } = useLumenLocale();
+  return (
+    <ExtraCard
+      href={podcastShowHref(show) ?? '/podcasts'}
+      img={show.coverUrl ?? undefined}
+      title={show.title}
+      shape="sq"
+      titleKind="album"
+      icon="mic"
+      stat={
+        show.inLibrary
+          ? {
+              k: 'ok',
+              word: t('lumen.podcasts.inLibrary', 'In your podcasts'),
+              ico: 'check',
+            }
+          : null
+      }
+      meta={[
+        show.author,
+        show.episodeCount
+          ? t('lumen.podcasts.episodeCount', '{count} episodes', {
+              count: show.episodeCount,
+            })
+          : '',
+      ]
+        .filter(Boolean)
+        .join(' · ')}
+      note={
+        show.following
+          ? t('lumen.podcasts.followingShort', 'Following')
+          : undefined
+      }
+    />
+  );
+}
 
 const SCOPES = {
   all: 'All',
@@ -71,10 +141,56 @@ const SCOPES = {
   magazine: 'Magazines',
   sports: 'Sports',
 } as const;
-type AuthorResult = { mediaType: 'author'; id: string; name: string };
-type ArtistResult = { mediaType: 'artist'; id: string; name: string };
+type AuthorResult = {
+  mediaType: 'author';
+  id: string;
+  name: string;
+  posterPath?: string | null;
+};
+type ArtistResult = {
+  mediaType: 'artist';
+  id: string;
+  name: string;
+  artistThumb?: string | null;
+};
+
+// a small round picture in an artist or author chip; none (or one that fails) leaves the
+// plain chip
+function ChipFace({ src }: { src: string }) {
+  const [failed, setFailed] = useState('');
+  if (!src || failed === src) return null;
+  return (
+    <img
+      className="chip-face"
+      src={src}
+      alt=""
+      loading="lazy"
+      onError={() => setFailed(src)}
+    />
+  );
+}
+// a show from the podcast directory (the streamed search's podcasts group)
+type PodcastResult = {
+  mediaType: 'podcast';
+  id: string;
+  title: string;
+  // null when the directory has none (read as "no author")
+  author?: string;
+  coverUrl?: string | null;
+  feedUrl?: string | null;
+  episodeCount?: number | null;
+  inLibrary?: boolean;
+  libraryItemId?: string | null;
+  following?: boolean;
+};
 type SearchResult =
-  VideoSearchResult | AuthorResult | ArtistResult | Album | Magazine | League;
+  | VideoSearchResult
+  | AuthorResult
+  | ArtistResult
+  | Album
+  | Magazine
+  | League
+  | PodcastResult;
 type SearchPage = Paged<SearchResult> & { partial?: boolean };
 type SearchReply = {
   path: string;
@@ -259,6 +375,7 @@ function SearchResults({
   p: URLSearchParams;
   setP: ReturnType<typeof useSearchParams>[1];
 }) {
+  const phone = usePhone();
   const { t } = useLumenLocale();
   const scopeName = (scope: Scope) =>
     t(`lumen.search.scope.${scopeMessageKeys[scope]}`, SCOPES[scope]);
@@ -275,6 +392,14 @@ function SearchResults({
   const [totalPages, setTotalPages] = useState(1);
   const [searching, setSearching] = useState(false);
   const [searchError, setSearchError] = useState<string | null>(null);
+  const [failedSources, setFailedSources] = useState<string[]>([]);
+  // what the streamed "All" search understood: the top result card, section order, spelling
+  const [topResult, setTopResult] = useState<TopResult<SearchResult> | null>(
+    null
+  );
+  const [intentInfo, setIntentInfo] = useState<SearchIntentInfo | null>(null);
+  const [correctedQuery, setCorrectedQuery] = useState<string | null>(null);
+  const [didYouMean, setDidYouMean] = useState<string | null>(null);
   const lastReply = useRef<SearchReply | null>(null);
   const retryReply = useRef<SearchReply | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -282,18 +407,24 @@ function SearchResults({
   // a new key per history entry, even when Enter pushes the same URL typing already showed
   const entryKey = useLocation().key;
   const extras = useExtras();
+  const publicSettings = usePublicSettings();
   const categorySettingsReady = extras.ready;
   const movieEnabled = extras.categoryEnabled('movie');
   const tvEnabled = extras.categoryEnabled('tv');
-  const ebookEnabled = extras.categoryEnabled('ebook');
-  const audiobookEnabled = extras.categoryEnabled('audiobook');
+  const ebookEnabled =
+    extras.categoryEnabled('ebook') &&
+    bookFormatServiceEnabled(publicSettings, 'ebook');
+  const audiobookEnabled =
+    extras.categoryEnabled('audiobook') &&
+    bookFormatServiceEnabled(publicSettings, 'audiobook');
   // comics join the search once the category is on and its catalogue answers
   const comicsOn = extras.list.some((e) => e.key === 'comic');
   const musicOn = extras.list.some((e) => e.key === 'music');
   const magazinesOn = extras.list.some((e) => e.key === 'magazine');
+  // an Audiobookshelf podcast library is set up (probed by useExtras)
+  const podcastsOn = extras.list.some((e) => e.key === 'podcast');
   const sportsOn = extras.list.some((e) => e.key === 'sports');
   const term0 = (p.get('q') || '').trim();
-  const publicSettings = usePublicSettings();
   const bookEnabled = ebookEnabled || audiobookEnabled;
   const seriesFormat =
     f === 'ebook' ? 'ebook' : f === 'audio' ? 'audiobook' : undefined;
@@ -419,9 +550,15 @@ function SearchResults({
       setComics(null);
       setSearching(false);
       setSearchError(null);
+      setTopResult(null);
+      setIntentInfo(null);
+      setCorrectedQuery(null);
+      setDidYouMean(null);
       return;
     }
     let live = true;
+    // typing on cancels the search for the older words
+    const controller = new AbortController();
     const session = sessionGeneration();
     const generation = cacheGeneration();
     const reusable = retryReply.current;
@@ -452,46 +589,14 @@ function SearchResults({
           : [format];
       let error: string | null = null;
       let catalogueUnavailable = false;
+      // which kinds of results a provider failed to give (for the quiet note under the results):
+      // 'titles' | 'books' | 'comics', or a source the streamed search named ("Music")
+      const failed = new Set<string>();
       const failure = (e: unknown) => {
         error = friendlyError(e, t('lumen.search.failed', 'Search failed'));
         return null;
       };
-      const comicsAsk = wantComics
-        ? cachedApi<Paged<ComicWork>>(
-            `/discover/comics?query=${encodeURIComponent(term)}&group=works&page=${resultPage}`
-          ).catch(failure)
-        : null;
-      const [tr, ...brs] = await Promise.all([
-        wantsTitles
-          ? reusable?.path === titlePath &&
-            reusable.session === session &&
-            reusable.generation === generation
-            ? reusable.page
-            : api<SearchPage>(titlePath).catch(failure)
-          : null,
-        ...formats.map((fmt) =>
-          wantBooks
-            ? cachedApi<Paged<BookResult>>(
-                `/discover/books?format=${fmt}&query=${encodeURIComponent(term)}&page=${resultPage}`
-              ).catch((e: unknown) => {
-                catalogueUnavailable ||=
-                  e instanceof ApiError && e.status >= 500;
-                return failure(e);
-              })
-            : null
-        ),
-      ]);
-      const br = brs.find(Boolean) ?? null;
-      const cr = await comicsAsk;
-      if (!live) return;
-      lastReply.current =
-        tr && !tr.partial
-          ? { path: titlePath, session, generation, page: tr }
-          : null;
-      const resultsOnPage = <T,>(response: Paged<T> | null) =>
-        response && resultPage <= response.totalPages ? response.results : [];
-      const foundComics = resultsOnPage(cr);
-      const foundTitles = resultsOnPage(tr).filter(({ mediaType }) => {
+      const keepTitle = ({ mediaType }: SearchResult) => {
         if (mediaType === 'movie' && !movieEnabled) return false;
         if (mediaType === 'tv' && !tvEnabled) return false;
         if (mediaType === 'collection' && !movieEnabled) return false;
@@ -509,9 +614,97 @@ function SearchResults({
           mediaType === 'collection' ||
           (prefs.showBooks && mediaType === 'author') ||
           (musicOn && (mediaType === 'album' || mediaType === 'artist')) ||
-          (magazinesOn && mediaType === 'magazine')
+          (magazinesOn && mediaType === 'magazine') ||
+          (podcastsOn && f === 'all' && mediaType === 'podcast')
         );
-      });
+      };
+      // "All" streams: movies and series show while music, authors and magazines still load.
+      // Books and comics come from their own endpoints below, so the stream skips them.
+      const streamable = f === 'all' && titlePath.startsWith('/search?');
+      const groups = [
+        ...(movieEnabled || tvEnabled ? ['video'] : []),
+        ...(musicOn ? ['music'] : []),
+        ...(prefs.showBooks && bookEnabled ? ['authors'] : []),
+        ...(magazinesOn ? ['magazines'] : []),
+        ...(podcastsOn ? ['podcasts'] : []),
+      ];
+      const stream: {
+        snapshot: Awaited<
+          ReturnType<typeof runStreamedSearch<SearchResult>>
+        > | null;
+      } = { snapshot: null };
+      const streamTitles = () =>
+        runStreamedSearch<SearchResult>(titlePath, {
+          groups: groups.length ? groups : undefined,
+          signal: controller.signal,
+          onUpdate: (snapshot) => {
+            if (!live) return;
+            setIntentInfo(snapshot.intent ?? null);
+            setDidYouMean(snapshot.didYouMean ?? null);
+            setCorrectedQuery(snapshot.correctedQuery ?? null);
+            if (snapshot.results.length || snapshot.done) {
+              setTopResult(snapshot.topResult ?? null);
+              setTitles(snapshot.results.filter(keepTitle));
+              // the first answer is on screen: slower groups fill in without a spinner
+              setSearching(false);
+            }
+          },
+        }).then((snapshot): SearchPage => {
+          stream.snapshot = snapshot;
+          return {
+            page: resultPage,
+            totalPages: snapshot.totalPages,
+            results: snapshot.results,
+            partial: snapshot.partial,
+          };
+        });
+      const comicsAsk = wantComics
+        ? cachedApi<Paged<ComicWork>>(
+            `/discover/comics?query=${encodeURIComponent(term)}&group=works&page=${resultPage}`
+          ).catch((e: unknown) => {
+            failed.add('comics');
+            return failure(e);
+          })
+        : null;
+      const [tr, ...brs] = await Promise.all([
+        wantsTitles
+          ? reusable?.path === titlePath &&
+            reusable.session === session &&
+            reusable.generation === generation
+            ? reusable.page
+            : (streamable
+                ? streamTitles()
+                : api<SearchPage>(titlePath, { signal: controller.signal })
+              ).catch((e: unknown) => {
+                if (!live || isAbort(e)) return null;
+                failed.add('titles');
+                return failure(e);
+              })
+          : null,
+        ...formats.map((fmt) =>
+          wantBooks
+            ? cachedApi<Paged<BookResult>>(
+                `/discover/books?format=${fmt}&query=${encodeURIComponent(term)}&page=${resultPage}`
+              ).catch((e: unknown) => {
+                catalogueUnavailable ||=
+                  e instanceof ApiError && e.status >= 500;
+                failed.add('books');
+                return failure(e);
+              })
+            : null
+        ),
+      ]);
+      const br = brs.find(Boolean) ?? null;
+      const cr = await comicsAsk;
+      if (!live) return;
+      lastReply.current =
+        tr && !tr.partial
+          ? { path: titlePath, session, generation, page: tr }
+          : null;
+      const resultsOnPage = <T,>(response: Paged<T> | null) =>
+        response && resultPage <= response.totalPages ? response.results : [];
+      const foundComics = resultsOnPage(cr);
+      const foundTitles = resultsOnPage(tr).filter(keepTitle);
       let foundBooks = brs.flatMap((r, i) =>
         resultsOnPage(r)
           .filter((b) => b.mediaType === 'book')
@@ -550,6 +743,18 @@ function SearchResults({
       setTitles(foundTitles);
       setBooks(foundBooks);
       setComics(foundComics);
+      const snapshot = stream.snapshot;
+      if (snapshot?.partial && snapshot.failedSources.length)
+        for (const source of snapshot.failedSources) failed.add(source);
+      else if (tr?.partial) failed.add('titles');
+      if (!snapshot && !(streamable && reusable?.path === titlePath)) {
+        // a scoped search has no top result or intent of its own
+        setTopResult(null);
+        setIntentInfo(null);
+        setCorrectedQuery(null);
+        setDidYouMean(null);
+      }
+      setFailedSources([...failed]);
       setSearchError(
         error ??
           (tr?.partial
@@ -564,6 +769,7 @@ function SearchResults({
     return () => {
       live = false;
       clearTimeout(timer);
+      controller.abort();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
@@ -578,6 +784,7 @@ function SearchResults({
     comicsOn,
     musicOn,
     magazinesOn,
+    podcastsOn,
     categorySettingsReady,
     movieEnabled,
     tvEnabled,
@@ -645,7 +852,22 @@ function SearchResults({
     requestedOrder === 'asc' || requestedOrder === 'desc'
       ? requestedOrder
       : (activeSort?.defaultOrder ?? 'desc');
-  const orderedTitles = sortSearchResults(titles, sortField, sortOrder);
+  // the top result card (All, first page, best-match order); what it shows is not repeated below
+  const topShown =
+    f === 'all' && resultPage === 1 && !sortField && topResult
+      ? topResult
+      : null;
+  const inTop = new Set(
+    topShown
+      ? [
+          ...topShown.works,
+          ...(topShown.kind === 'person' ? [topShown.item] : []),
+        ].map((item) => `${item.mediaType}:${item.id}`)
+      : []
+  );
+  const orderedTitles = sortSearchResults(titles, sortField, sortOrder).filter(
+    (item) => !inTop.has(`${item.mediaType}:${item.id}`)
+  );
   const people =
     f === 'all'
       ? orderedTitles.filter((t): t is TitleResult => t.mediaType === 'person')
@@ -672,6 +894,9 @@ function SearchResults({
   const leagues = orderedTitles.filter(
     (item): item is League => item.mediaType === 'sports'
   );
+  const podcasts = orderedTitles.filter(
+    (item): item is PodcastResult => item.mediaType === 'podcast'
+  );
   const bookCards = sortSearchResults(books, sortField, sortOrder);
   const comicCards = sortSearchResults(comics, sortField, sortOrder);
   const nothing =
@@ -687,8 +912,49 @@ function SearchResults({
     !artists.length &&
     !magazines.length &&
     !leagues.length &&
+    !podcasts.length &&
     !bookCards.length &&
-    !comicCards.length;
+    !comicCards.length &&
+    !topShown;
+  // sections in the order the query asked for ("metallica live": albums first), else the usual
+  const defaultSectionOrder = [
+    'movie',
+    'collection',
+    'tv',
+    'person',
+    'album',
+    'artist',
+    'author',
+    'book',
+    'sports',
+    'magazine',
+    'comic',
+    'podcast',
+  ];
+  const sectionRank = (type: string) => {
+    const asked = intentInfo?.sections?.indexOf(type) ?? -1;
+    return asked >= 0 && f === 'all'
+      ? asked
+      : 100 + defaultSectionOrder.indexOf(type);
+  };
+  // suggestions under the phone search box (desktop uses the one in the top bar)
+  const phoneSuggestions = useSuggestionCombobox({
+    term: q,
+    // scoped to the filter: Music suggests artists, albums and songs from the music search
+    enabled: f !== 'sports' && f !== 'magazine',
+    scope: f,
+    // the page already lists recent searches while the box is empty
+    recent: q.trim() ? recent : [],
+    // the phone box is focused when the page opens: stay closed until something is typed
+    openOnFocus: false,
+    onSearch: (value) => {
+      setQ(value);
+      const next = new URLSearchParams(p);
+      next.delete('page');
+      next.set('q', value);
+      setP(next);
+    },
+  });
 
   return (
     <>
@@ -707,34 +973,39 @@ function SearchResults({
           </div>
         </div>
         {/* phones only: on desktop the top search bar is the search box (the mockup hides this one) */}
-        <label className="search" id="sq-label" htmlFor="sq">
-          <Icon name="search" />
-          <input
-            id="sq"
-            type="search"
-            // This user-invoked search route focuses its visible phone search field; desktop uses the shared header.
-            // eslint-disable-next-line jsx-a11y/no-autofocus
-            autoFocus={!window.matchMedia('(min-width: 1040px)').matches}
-            placeholder={ph}
-            value={q}
-            autoComplete="off"
-            autoCapitalize="none"
-            autoCorrect="off"
-            spellCheck={false}
-            enterKeyHint="search"
-            onChange={(e) => {
-              typed.current.add(e.target.value);
-              setQ(e.target.value);
-              setParam('q', e.target.value);
-            }}
-            onKeyDown={(e) => {
-              if (e.key !== 'Enter') return;
-              remember(e.currentTarget.value);
-              // phones: put the keyboard away so the results can be seen
-              e.currentTarget.blur();
-            }}
-          />
-        </label>
+        <div className="search-suggest-anchor" id="sq-anchor">
+          <label className="search" id="sq-label" htmlFor="sq">
+            <Icon name="search" />
+            <input
+              id="sq"
+              type="search"
+              // This user-invoked search route focuses its visible phone search field; desktop uses the shared header.
+              // eslint-disable-next-line jsx-a11y/no-autofocus
+              autoFocus={!window.matchMedia('(min-width: 1040px)').matches}
+              placeholder={ph}
+              value={q}
+              autoComplete="off"
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              enterKeyHint="search"
+              {...phoneSuggestions.inputProps}
+              onChange={(e) => {
+                typed.current.add(e.target.value);
+                setQ(e.target.value);
+                setParam('q', e.target.value);
+              }}
+              onKeyDown={(e) => {
+                if (phoneSuggestions.handleKeyDown(e)) return;
+                if (e.key !== 'Enter') return;
+                remember(e.currentTarget.value);
+                // phones: put the keyboard away so the results can be seen
+                e.currentTarget.blur();
+              }}
+            />
+          </label>
+          {phoneSuggestions.list}
+        </div>
         <div
           className="chips"
           role="group"
@@ -760,8 +1031,39 @@ function SearchResults({
               {t('lumen.search.software', 'Software')}
             </Link>
           )}
+          {phone && hasSearch && (
+            <label className="sel sort-chip">
+              <select
+                aria-label={t('lumen.search.sortResults', 'Sort Results')}
+                value={sortField ? `${sortField}:${sortOrder}` : ''}
+                onChange={(event) => {
+                  const next = new URLSearchParams(p);
+                  next.delete('sort');
+                  next.delete('order');
+                  const [field, order] = event.target.value.split(':');
+                  if (field) next.set('sort', field);
+                  if (order) next.set('order', order);
+                  setP(next, { replace: true });
+                }}
+              >
+                <option value="">
+                  {t('lumen.search.bestMatch', 'Best Match')}
+                </option>
+                {sortOptions.map(({ field, asc, desc }) => (
+                  <optgroup key={field} label={sortFieldMessage(field)}>
+                    <option value={`${field}:asc`}>
+                      {sortMessage(field, 'asc', asc)}
+                    </option>
+                    <option value={`${field}:desc`}>
+                      {sortMessage(field, 'desc', desc)}
+                    </option>
+                  </optgroup>
+                ))}
+              </select>
+            </label>
+          )}
         </div>
-        {hasSearch && (
+        {hasSearch && !phone && (
           <div className="toolbar">
             <label className="sel">
               <span className="lbl">
@@ -816,12 +1118,6 @@ function SearchResults({
             </button>
           </div>
         )}
-        {hasSearch &&
-          (f === 'all' ||
-            f === 'movie' ||
-            f === 'tv' ||
-            f === 'ebook' ||
-            f === 'audio') && <div className="toolbar" />}
       </header>
       {!hasSearch && !!recent.length && (
         <Section
@@ -897,7 +1193,7 @@ function SearchResults({
           {t('lumen.search.searching', 'Searching…')}
         </p>
       )}
-      {!searching && (
+      {!searching && nothing && (
         <ServiceNote
           error={searchError}
           what={nothing ? 'search results' : 'some search results'}
@@ -947,152 +1243,302 @@ function SearchResults({
           )}
         </div>
       )}
-      {showSeries && seriesTerm === term0 && (
-        <Section
-          title={t('lumen.search.bookSeries', 'Book Series')}
-          link={[
-            t('lumen.search.viewAllSeries', 'View All Series Results'),
-            '/book-series?' +
-              new URLSearchParams({
-                query: term0,
-                ...(seriesFormat ? { format: seriesFormat } : {}),
-              }),
-          ]}
-        >
-          <BookSeriesResults query={term0} format={seriesFormat} limit={6} />
-        </Section>
+      {f === 'all' && hasSearch && correctedQuery && (
+        <p className="note search-spelling" role="status">
+          {t('lumen.search.showingResultsFor', 'Showing results for {term}', {
+            term: correctedQuery,
+          })}
+        </p>
       )}
+      {f === 'all' &&
+        hasSearch &&
+        !correctedQuery &&
+        didYouMean &&
+        didYouMean !== term0.toLocaleLowerCase() && (
+          <p className="note search-spelling">
+            {t('lumen.search.didYouMean', 'Did you mean')}{' '}
+            <button
+              type="button"
+              className="link"
+              onClick={() => {
+                setQ(didYouMean);
+                setParam('q', didYouMean);
+              }}
+            >
+              {didYouMean}
+            </button>
+            ?
+          </p>
+        )}
       <div
         className={`results ${searching ? 'stale' : ''}`}
         onClickCapture={(e) => {
           if ((e.target as HTMLElement).closest('a,button')) remember(term0);
         }}
       >
-        {!!movies.length && (
-          <Section title={t('lumen.search.section.movies', 'Movies')}>
-            <div className="grid">
-              {movies.map((m) => (
-                <TitleCard key={m.id} it={m} />
-              ))}
-            </div>
-          </Section>
-        )}
-        {!!collections.length && (
-          <Section title={t('lumen.search.section.collections', 'Collections')}>
-            <div className="grid">
-              {collections.map((collection) => (
-                <CollectionCard key={collection.id} collection={collection} />
-              ))}
-            </div>
-          </Section>
-        )}
-        {!!shows.length && (
-          <Section title={t('lumen.search.section.series', 'Series')}>
-            <div className="grid">
-              {shows.map((m) => (
-                <TitleCard key={m.id} it={m} />
-              ))}
-            </div>
-          </Section>
-        )}
-        {!!people.length && (
-          <Section title={t('lumen.search.section.people', 'People')}>
-            <div className="grid">
-              {people.map((person) => (
-                <PersonCard key={person.id} person={person} />
-              ))}
-            </div>
-          </Section>
-        )}
-        {!!albums.length && (
-          <Section title={t('lumen.search.section.albums', 'Albums')}>
-            <div className="sqg grid">
-              {albums.map((album) => (
-                <AlbumCard key={album.id} a={album} />
-              ))}
-            </div>
-          </Section>
-        )}
-        {!!artists.length && (
-          <Section title={t('lumen.search.section.artists', 'Artists')}>
-            <div className="chips wrap">
-              {artists.map(({ id, name }) => (
-                <Link
-                  key={id}
-                  className="chip"
-                  to={'/artist/' + encodeURIComponent(id)}
+        {topShown && <TopResultCard top={topShown} />}
+        {(
+          [
+            [
+              'movie',
+              !!movies.length && (
+                <Section title={t('lumen.search.section.movies', 'Movies')}>
+                  <div className="grid">
+                    {movies.map((m) => (
+                      <TitleCard key={m.id} it={m} />
+                    ))}
+                  </div>
+                </Section>
+              ),
+            ],
+            [
+              'collection',
+              !!collections.length && (
+                <Section
+                  title={t('lumen.search.section.collections', 'Collections')}
                 >
-                  {name}
-                </Link>
-              ))}
-            </div>
-          </Section>
-        )}
-        {!!authors.length && (
-          <Section title={t('lumen.search.section.authors', 'Authors')}>
-            <div className="chips wrap">
-              {authors.map(({ id, name }) => (
-                <Link
-                  key={id}
-                  className="chip"
-                  to={'/author/' + encodeURIComponent(id)}
+                  <div className="grid">
+                    {collections.map((collection) => (
+                      <CollectionCard
+                        key={collection.id}
+                        collection={collection}
+                      />
+                    ))}
+                  </div>
+                </Section>
+              ),
+            ],
+            [
+              'tv',
+              !!shows.length && (
+                <Section title={t('lumen.search.section.series', 'Series')}>
+                  <div className="grid">
+                    {shows.map((m) => (
+                      <TitleCard key={m.id} it={m} />
+                    ))}
+                  </div>
+                </Section>
+              ),
+            ],
+            [
+              'person',
+              !!people.length && (
+                <Section title={t('lumen.search.section.people', 'People')}>
+                  <div className="grid">
+                    {people.map((person) => (
+                      <PersonCard key={person.id} person={person} />
+                    ))}
+                  </div>
+                </Section>
+              ),
+            ],
+            [
+              'album',
+              !!albums.length && (
+                <Section title={t('lumen.search.section.albums', 'Albums')}>
+                  <div className="sqg grid">
+                    {albums.map((album) => (
+                      <AlbumCard key={album.id} a={album} />
+                    ))}
+                  </div>
+                </Section>
+              ),
+            ],
+            [
+              'artist',
+              !!artists.length && (
+                <Section title={t('lumen.search.section.artists', 'Artists')}>
+                  <div className="chips wrap">
+                    {artists.map((artist) => (
+                      <Link
+                        key={artist.id}
+                        className="chip chip-with-face"
+                        to={'/artist/' + encodeURIComponent(artist.id)}
+                      >
+                        <ChipFace src={resultArt(artist)} />
+                        {artist.name}
+                      </Link>
+                    ))}
+                  </div>
+                </Section>
+              ),
+            ],
+            [
+              'author',
+              !!authors.length && (
+                <Section title={t('lumen.search.section.authors', 'Authors')}>
+                  <div className="chips wrap">
+                    {authors.map((author) => (
+                      <Link
+                        key={author.id}
+                        className="chip chip-with-face"
+                        to={'/author/' + encodeURIComponent(author.id)}
+                      >
+                        <ChipFace src={resultArt(author)} />
+                        {author.name}
+                      </Link>
+                    ))}
+                  </div>
+                </Section>
+              ),
+            ],
+            [
+              'book',
+              !!bookCards.length && (
+                <Section
+                  title={
+                    f === 'audio' || !ebookEnabled
+                      ? t('lumen.search.section.audiobooks', 'Audiobooks')
+                      : f === 'ebook' || !audiobookEnabled
+                        ? t('lumen.search.section.books', 'Books')
+                        : t(
+                            'lumen.search.section.booksAndAudiobooks',
+                            'Books & audiobooks'
+                          )
+                  }
                 >
-                  {name}
-                </Link>
-              ))}
-            </div>
-          </Section>
-        )}
-        {!!bookCards.length && (
-          <Section
-            title={
-              f === 'audio'
-                ? t('lumen.search.section.audiobooks', 'Audiobooks')
-                : f === 'ebook'
-                  ? t('lumen.search.section.books', 'Books')
-                  : t(
-                      'lumen.search.section.booksAndAudiobooks',
-                      'Books & audiobooks'
-                    )
-            }
-          >
-            <div className={`grid ${f === 'audio' ? 'sqg' : ''}`}>
-              {bookCards.map((b) => (
-                <BookCard key={`${b.id}:${b.bookFormat ?? ''}`} b={b} />
-              ))}
-            </div>
-          </Section>
-        )}
-        {!!leagues.length && (
-          <Section title={t('lumen.search.section.leagues', 'Leagues')}>
-            <div className="sqg grid">
-              {leagues.map((league) => (
-                <LeagueCard key={league.id} league={league} />
-              ))}
-            </div>
-          </Section>
-        )}
-        {!!magazines.length && (
-          <Section title={t('lumen.search.section.magazines', 'Magazines')}>
-            <div className="grid">
-              {magazines.map((magazine) => (
-                <MagazineCard key={magazine.id} magazine={magazine} />
-              ))}
-            </div>
-          </Section>
-        )}
-        {!!comicCards.length && (
-          <Section
-            title={t('lumen.search.section.comicsManga', 'Comics & manga')}
-          >
-            <div className="comic-grid grid">
-              {comicCards.map((w) => (
-                <ComicCard key={w.id} w={w} />
-              ))}
-            </div>
-          </Section>
-        )}
+                  <div className={`grid ${f === 'audio' ? 'sqg' : ''}`}>
+                    {bookCards.map((b) => (
+                      <BookCard key={`${b.id}:${b.bookFormat ?? ''}`} b={b} />
+                    ))}
+                  </div>
+                </Section>
+              ),
+            ],
+            [
+              'sports',
+              !!leagues.length && (
+                <Section title={t('lumen.search.section.leagues', 'Leagues')}>
+                  <div className="sqg grid">
+                    {leagues.map((league) => (
+                      <LeagueCard key={league.id} league={league} />
+                    ))}
+                  </div>
+                </Section>
+              ),
+            ],
+            [
+              'magazine',
+              !!magazines.length && (
+                <Section
+                  title={t('lumen.search.section.magazines', 'Magazines')}
+                >
+                  <div className="grid">
+                    {magazines.map((magazine) => (
+                      <MagazineCard key={magazine.id} magazine={magazine} />
+                    ))}
+                  </div>
+                </Section>
+              ),
+            ],
+            [
+              'comic',
+              !!comicCards.length && (
+                <Section
+                  title={t(
+                    'lumen.search.section.comicsManga',
+                    'Comics & manga'
+                  )}
+                >
+                  <div className="comic-grid grid">
+                    {comicCards.map((w) => (
+                      <ComicCard key={w.id} w={w} />
+                    ))}
+                  </div>
+                </Section>
+              ),
+            ],
+            [
+              'podcast',
+              !!podcasts.length && (
+                <Section title={t('lumen.search.section.podcasts', 'Podcasts')}>
+                  <div className="sqg grid">
+                    {podcasts.map((show, index) => (
+                      <PodcastShowCard
+                        key={`${show.id}-${index}`}
+                        show={show}
+                      />
+                    ))}
+                  </div>
+                </Section>
+              ),
+            ],
+          ] as [string, ReactNode][]
+        )
+          .sort(([left], [right]) => sectionRank(left) - sectionRank(right))
+          .map(([type, node]) => (
+            <Fragment key={type}>{node}</Fragment>
+          ))}
       </div>
+      {/* some providers failed but others answered: one quiet line, not an error card */}
+      {!searching && !nothing && searchError && (
+        <p className="note search-service-note" role="status">
+          {t(
+            'lumen.search.someSourcesFailed',
+            'Some sources didn’t answer ({sources}).',
+            {
+              sources:
+                failedSources
+                  .map((source) =>
+                    source === 'books' || source === 'Books'
+                      ? t('lumen.search.source.books', 'Books')
+                      : source === 'comics' || source === 'Comics'
+                        ? t('lumen.search.source.comics', 'Comics')
+                        : source === 'Movies & TV'
+                          ? t('lumen.search.source.video', 'Movies & TV')
+                          : source === 'Music'
+                            ? t('lumen.search.source.music', 'Music')
+                            : source === 'Authors'
+                              ? t('lumen.search.source.authors', 'Authors')
+                              : source === 'Magazines'
+                                ? t(
+                                    'lumen.search.source.magazines',
+                                    'Magazines'
+                                  )
+                                : source === 'Podcasts'
+                                  ? t(
+                                      'lumen.search.source.podcasts',
+                                      'Podcasts'
+                                    )
+                                  : t(
+                                      'lumen.search.source.titles',
+                                      'Movies, series and music'
+                                    )
+                  )
+                  .join(', ') ||
+                t('lumen.search.source.some', 'some providers'),
+            }
+          )}{' '}
+          <button
+            type="button"
+            className="link"
+            onClick={() => {
+              retryReply.current = lastReply.current;
+              setAttempt((n) => n + 1);
+            }}
+          >
+            {t('lumen.search.retry', 'Retry')}
+          </button>
+        </p>
+      )}
+      {showSeries && seriesTerm === term0 && (
+        <BookSeriesResults
+          query={term0}
+          format={seriesFormat}
+          limit={6}
+          section={{
+            title: t('lumen.search.bookSeries', 'Book Series'),
+            link: [
+              t('lumen.search.viewAllSeries', 'View All Series Results'),
+              '/book-series?' +
+                new URLSearchParams({
+                  query: term0,
+                  ...(seriesFormat ? { format: seriesFormat } : {}),
+                }),
+            ],
+          }}
+        />
+      )}
       {hasSearch && (resultPage > 1 || totalPages > 1) && (
         <nav
           className="toolbar"

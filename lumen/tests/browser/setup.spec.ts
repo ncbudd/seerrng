@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { openPhoneSections } from './phoneSections';
 
 const testApiPath = (url: string) =>
   new URL(url).pathname.replace(/^\/lumen(?=\/)/, '').slice(7);
@@ -46,7 +47,14 @@ for (const administrator of [true, false]) {
           });
           enabledMediaCategories = { ...enabledMediaCategories, music: true };
         }
-        return route.fulfill({ json: { enabledMediaCategories } });
+        return route.fulfill({
+          json: {
+            enabledMediaCategories,
+            defaultPermissions: 0,
+            enable4k: false,
+            partialRequestsEnabled: false,
+          },
+        });
       }
       expect(route.request().method()).toBe('GET');
       if (path === '/settings/prowlarr')
@@ -76,6 +84,7 @@ for (const administrator of [true, false]) {
       return;
     }
     await page.goto(`${mount}/admin`);
+    await openPhoneSections(page);
     await page.getByRole('link', { name: 'Open Setup Guide' }).click();
     await expect(page).toHaveURL(`${mount}/setup?guide=1`);
     await expect(
@@ -219,6 +228,14 @@ test('first-run Plex setup exchanges the PIN and configures a discovered server'
         return route.fulfill({
           json: { initialized, mediaServerType: signedIn ? 1 : 4 },
         });
+      case '/settings/main':
+        return route.fulfill({
+          json: {
+            defaultPermissions: 0,
+            enable4k: false,
+            partialRequestsEnabled: false,
+          },
+        });
       case '/auth/me':
         return signedIn
           ? route.fulfill({
@@ -315,7 +332,12 @@ test('first-run Plex setup exchanges the PIN and configures a discovered server'
   const review = page.locator('section').filter({
     has: page.getByRole('heading', { name: 'Review Setup' }),
   });
-  await expect(review.getByRole('listitem')).toHaveText('Films');
+  await expect(
+    review
+      .locator('.set')
+      .filter({ hasText: 'Enabled media libraries' })
+      .locator('dd')
+  ).toContainText('Films');
   await expect(review.getByText('1 enabled', { exact: true })).toBeVisible();
   await expect(review.getByText('Configured', { exact: true })).toBeVisible();
   await finish.click();
@@ -385,6 +407,9 @@ for (const [provider, serverType] of [
             json: {
               enabledMediaCategories: { ebook: true },
               defaultEnabledMediaCategories: { ebook: booksEnabled },
+              defaultPermissions: 2,
+              enable4k: false,
+              partialRequestsEnabled: false,
             },
           });
         case '/settings/radarr/test':
@@ -445,8 +470,18 @@ for (const [provider, serverType] of [
     await page.getByLabel('URL base').fill('/media');
     await page.getByLabel('Username').fill('owner');
     await page.getByLabel('Email').fill('owner@example.test');
+    const signedInUser = page.waitForResponse(
+      (response) =>
+        new URL(response.url()).pathname.endsWith('/api/v1/auth/me') &&
+        response.status() === 200
+    );
     await page.getByRole('button', { name: 'Connect and Sign In' }).click();
+    await signedInUser;
+    await expect(
+      page.getByRole('heading', { name: 'Finish Setup', exact: true })
+    ).toBeVisible();
     const finish = page.getByRole('button', { name: 'Finish Setup' });
+    await expect(finish).toBeVisible();
     await finish.click();
     await expect(
       page.getByText(

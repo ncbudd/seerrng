@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { openPhoneSections } from './phoneSections';
 import { testAppPath } from './testAppPath';
 
 for (const backend of ['readarr', 'bindery', 'bookorbit'] as const) {
@@ -62,6 +63,7 @@ for (const backend of ['readarr', 'bindery', 'bookorbit'] as const) {
       return route.fulfill({ json: result });
     });
     await page.goto(testAppPath('/me'));
+    await openPhoneSections(page);
     await page
       .getByRole('link', { name: 'Open Book and Audiobook Services' })
       .click();
@@ -72,11 +74,11 @@ for (const backend of ['readarr', 'bindery', 'bookorbit'] as const) {
       .selectOption(backend === 'readarr' ? 'audiobook' : 'both');
     await page.getByLabel('Service Name').fill(serviceName);
     await page.getByLabel('Hostname').fill(`${backend}.internal`);
-    if (backend === 'bookorbit')
-      await page.getByLabel('BookOrbit Username').fill('requester');
     await page
-      .getByLabel(backend === 'bookorbit' ? 'BookOrbit Password' : 'API Key')
-      .fill('fixture-key');
+      .getByLabel(
+        backend === 'bookorbit' ? 'BookOrbit Password or API Key' : 'API Key'
+      )
+      .fill(backend === 'bookorbit' ? 'bok_' + 'A'.repeat(49) : 'fixture-key');
     await page.getByRole('button', { name: 'Test Book and Audiobook' }).click();
     await expect(
       page.getByText('Book and Audiobook connection verified.')
@@ -150,7 +152,7 @@ for (const backend of ['readarr', 'bindery', 'bookorbit'] as const) {
         ? { activeMetadataProfileId: 8, activeMetadataProfileName: 'Books' }
         : backend === 'bindery'
           ? { binderyUserMappings: { '23': 42 } }
-          : { bookorbitUsername: 'requester' }),
+          : { bookorbitUsername: '' }),
     });
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth)

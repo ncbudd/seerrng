@@ -1888,6 +1888,48 @@ export const messages = {
   'components.Setup.categoryRetro': 'Jeux rétro',
   'components.Setup.categoryModern': 'Jeux modernes',
   'components.Setup.categoryGame': 'Jeux PC',
+  'components.BookDetails.Layout.firstPublished': 'Première publication',
+  'components.Common.PaginationFooter.pagination': 'Pagination',
+  'components.Discover.DiscoverComics.applyFilters': 'Appliquer des filtres',
+  'components.Discover.DiscoverComics.comics': 'BD',
+  'components.Discover.DiscoverComics.indexing':
+    'Créer l’index des bandes dessinées',
+  'components.Discover.DiscoverComics.indexingRetry':
+    'L’indexation reprend après la réponse du fournisseur. Les volumes déjà indexés sont conservés.',
+  'components.Discover.DiscoverComics.maxIssues': 'Nombre max. de numéros',
+  'components.Discover.DiscoverComics.minIssues': 'Nombre min. de numéros',
+  'components.Discover.DiscoverComics.noComicVineKey':
+    'L’exploration des bandes dessinées nécessite une clé API ComicVine configurée dans les paramètres.',
+  'components.Discover.DiscoverComics.publisher': 'Éditeur',
+  'components.Discover.DiscoverComics.search': 'Recherche de mots clés',
+  'components.Discover.DiscoverComics.searchComics': 'Rechercher des BD',
+  'components.Discover.DiscoverComics.startYear': 'Année de début',
+  'components.Discover.DiscoverMusic.album': 'Album',
+  'components.Discover.DiscoverMusic.music': 'Musique',
+  'components.Discover.upcomingtv': 'Séries à venir',
+  'components.Layout.Sidebar.browsesoftware': 'Logiciels',
+  'components.Layout.Sidebar.patches': 'Traductions & Hacks',
+  'components.LiveTv.RecordingList.actionFailed':
+    "L'enregistrement n'a pu être mis à jour.",
+  'components.RequestModal.Music.albumType': "Type d'album",
+  'components.RequestModal.Music.artist': 'Artiste',
+  'components.RequestModal.Music.entireAlbum':
+    "Cette requête inclut l'album entier.",
+  'components.RequestModal.Music.mediaAndFormat': 'Médias et format',
+  'components.RequestModal.Music.notAvailable': 'Non disponible',
+  'components.RequestModal.Music.readyToRequest': 'Prêt à demander',
+  'components.RequestModal.Music.releaseDate': 'Date de sortie',
+  'components.RequestModal.Music.requested': 'Demandé',
+  'components.RequestModal.Music.service': 'Service',
+  'components.RequestModal.Music.status': 'Statut',
+  'components.RequestModal.Music.trackCount': 'Nombre de pistes',
+  'components.TrackingControls.loadingSeasons': 'Saisons de chargement...',
+  'components.UserProfile.UserSettings.menuMaturityControls':
+    'Contrôles de maturité',
+  'i18n.loading': 'Chargement…',
+  'i18n.saving': 'Enregistrement…',
+  'library.episodes': '{count} épisodes regardés',
+  'library.library': 'Bibliothèque de serveurs multimédias',
   'components.IssueDetails.allepisodes': 'Tous les épisodes',
   'components.Layout.Sidebar.comingSoon': 'À venir',
   'components.Layout.Sidebar.watchSessions': 'Séances de visionnage',
@@ -2299,6 +2341,8 @@ export const messages = {
   'lumen.adminDiscovery.provider.simkl': 'Simkl',
   'lumen.adminDiscovery.provider.trakt': 'Trakt',
   'lumen.adminDiscovery.save': 'Enregistrer les identifiants de découverte',
+  'lumen.adminDiscovery.confirmFailure':
+    'Impossible de confirmer l’enregistrement des identifiants de découverte. Réessayez.',
   'lumen.adminDiscovery.saveFailure':
     'Impossible d’enregistrer les identifiants de découverte. Réessayez.',
   'lumen.adminDiscovery.saved':
@@ -2344,6 +2388,8 @@ export const messages = {
   'lumen.adminDownloadClients.saveChanges': 'Enregistrer les modifications',
   'lumen.adminDownloadClients.saveFailure':
     'Impossible de mettre à jour les paramètres du client de téléchargement.',
+  'lumen.adminDownloadClients.confirmFailure':
+    'Impossible de confirmer l’enregistrement des paramètres du client de téléchargement.',
   'lumen.adminDownloadClients.savedCredential': 'Identifiant enregistré',
   'lumen.adminDownloadClients.sectionTitle':
     'Progression des téléchargements en direct',
@@ -2718,6 +2764,8 @@ export const messages = {
   'lumen.adminNotifications.retry': 'Réessayer',
   'lumen.adminNotifications.saveChannel': 'Enregistrer {channel}',
   'lumen.adminNotifications.savedValue': 'Valeur enregistrée',
+  'lumen.adminNotifications.confirmFailure':
+    'Impossible de confirmer l’enregistrement des paramètres de notification. Réessayez.',
   'lumen.adminNotifications.sendTest': 'Envoyer un test {channel}',
   'lumen.adminNotifications.testDeliveryWebPush':
     'Pour tester la livraison, votre compte doit être abonné aux notifications Web Push sur un navigateur.',
@@ -2748,11 +2796,15 @@ export const messages = {
     '{provider} connecté. Rayons existants : {count}.',
   'lumen.adminReaderDelivery.discardChanges': 'Annuler les modifications',
   'lumen.adminReaderDelivery.field.password': 'Mot de passe {provider}',
+  'lumen.adminReaderDelivery.bookorbitApiKey': 'Clé API BookOrbit',
+  'lumen.adminReaderDelivery.clearBookorbitApiKey':
+    'Effacer la clé API BookOrbit',
   'lumen.adminReaderDelivery.field.url': 'URL de {provider}',
   'lumen.adminReaderDelivery.field.username': 'Nom d’utilisateur {provider}',
   'lumen.adminReaderDelivery.items': 'Éléments',
   'lumen.adminReaderDelivery.keepShelf': 'Garder le rayon',
   'lumen.adminReaderDelivery.koboCollection': 'Collection Kobo',
+  'lumen.adminReaderDelivery.koboShelf': 'Rayon Kobo',
   'lumen.adminReaderDelivery.koboStatus.disabled': 'Désactivée',
   'lumen.adminReaderDelivery.koboStatus.error': 'À vérifier',
   'lumen.adminReaderDelivery.koboStatus.pending': 'Mise à jour',
@@ -2858,6 +2910,8 @@ export const messages = {
   'lumen.adminRecognition.saveChanges': 'Enregistrer les modifications',
   'lumen.adminRecognition.saveFailure':
     'Impossible de mettre à jour les paramètres de reconnaissance.',
+  'lumen.adminRecognition.confirmFailure':
+    'Impossible de confirmer l’enregistrement des paramètres de reconnaissance.',
   'lumen.adminRecognition.savedCredential': 'Enregistrée',
   'lumen.adminRecognition.sectionTitle': 'Partager pour demander',
   'lumen.adminRecognition.settingsSaved':
@@ -3088,6 +3142,8 @@ export const messages = {
   'lumen.adminUsers.profileSaved': 'Profil enregistré.',
   'lumen.adminUsers.refresh': 'Actualiser',
   'lumen.adminUsers.requestCount': '{count} demandes',
+  'lumen.adminUsers.requestCount.one': '{count} demande',
+  'lumen.adminUsers.requestCount.other': '{count} demandes',
   'lumen.adminUsers.requestQuotas': 'Quotas de demandes',
   'lumen.adminUsers.requests': 'Demandes',
   'lumen.adminUsers.role.administrator': 'Administrateur',
@@ -3545,6 +3601,49 @@ export const messages = {
   'lumen.browse.checkedPopular':
     'Recherche parmi les {count} {media} les plus populaires.',
   'lumen.browse.clearFilters': 'Effacer les filtres de découverte',
+  'lumen.browse.filters': 'Filtres',
+  'lumen.browse.filtersDone': 'Voir les résultats',
+  'lumen.browse.removeFilter': 'Retirer {name}',
+  'lumen.browse.notFilter': 'Sauf {name}',
+  'lumen.browse.activeFilters': 'Filtres actifs',
+  'lumen.filters.clearAll': 'Tout effacer',
+  'lumen.search.someSourcesFailed':
+    'Certaines sources n’ont pas répondu ({sources}).',
+  'lumen.search.source.books': 'Livres',
+  'lumen.search.source.comics': 'BD',
+  'lumen.search.source.titles': 'Films, séries et musique',
+  'lumen.search.source.some': 'certains fournisseurs',
+  'lumen.detail.moreActions': 'Autres actions',
+  'lumen.detail.more': 'Plus',
+  'lumen.detail.close': 'Fermer',
+  'lumen.detail.showMore': 'Afficher plus',
+  'lumen.detail.showLess': 'Afficher moins',
+  'lumen.account.jumpTo': 'Aller à',
+  'lumen.account.importLists': 'Importer des listes',
+  'lumen.me.importLists': 'Importer des listes',
+  'lumen.me.importListsHelp': 'Listes IMDb, étagères Goodreads et Hardcover',
+  'lumen.music.player.hearth': 'Appli Hearth',
+  'lumen.music.player.hearthHelp':
+    'L’ouvre dans l’appli Hearth sur ce téléphone.',
+  'lumen.music.backToDiscover': 'Retour à Découvrir',
+  'lumen.adminSettings.musicAppsTitle': 'Applis de musique',
+  'lumen.adminSettings.musicAppsHelp':
+    'Les applis que chacun peut choisir pour Lire la musique. Aurral n’apparaît que si un service Aurral est configuré, et Hearth seulement sur les téléphones Android. Sans aucune appli, Lire est désactivé et les extraits restent.',
+  'lumen.adminSettings.musicDefaultApp': 'Appli par défaut',
+  'lumen.adminSettings.youPageTitle': 'Page Vous',
+  'lumen.adminSettings.youPageHelp':
+    'Ce que voient les personnes qui ne sont pas administrateurs sur leur page Vous. Les administrateurs voient toujours tout, personne ne peut donc se retrouver bloqué. Un réglage masqué garde le choix enregistré de chacun, ou la valeur par défaut.',
+  'lumen.adminSettings.youPageHide': 'Masquer la page Vous',
+  'lumen.adminSettings.youPageHideHelp':
+    'Retire l’onglet Profil sur les téléphones. Mon profil et Se déconnecter restent dans le menu.',
+  'lumen.adminSettings.youPageShow': 'Afficher {section}',
+  'lumen.podcasts.followingFilter': 'Abonnements',
+  'lumen.podcasts.filterAll': 'Tous',
+  'lumen.podcasts.filterFollowing': 'Suivis',
+  'lumen.podcasts.filterNotFollowing': 'Non suivis',
+  'lumen.podcasts.noneFollowed':
+    'Vous ne suivez encore aucune de ces émissions.',
+  'lumen.podcasts.allFollowed': 'Vous suivez déjà toutes ces émissions.',
   'lumen.browse.clearNetwork': 'Effacer le réseau {name}',
   'lumen.browse.clearStudio': 'Effacer le studio {name}',
   'lumen.browse.clearSubjectTags': 'Effacer les mots-clés',
@@ -4065,6 +4164,10 @@ export const messages = {
   'lumen.followButton.followStoryExpansions':
     'Suivre les extensions scénaristiques',
   'lumen.followButton.following': 'Abonné',
+  'lumen.followButton.confirmFailure':
+    'Impossible de confirmer la modification du suivi. Rechargez et réessayez.',
+  'lumen.followButton.statusRefreshed':
+    'État du suivi actualisé. Vérifiez l’action proposée.',
   'lumen.followButton.retryStatus': 'Réessayer le suivi',
   'lumen.followButton.updateFailed': 'Impossible de modifier le suivi',
   'lumen.following.accessRequired':
@@ -4083,6 +4186,8 @@ export const messages = {
   'lumen.following.nextPage': 'Page suivante',
   'lumen.following.noSubscriptions': 'Vous ne suivez encore aucun élément.',
   'lumen.following.noUpdates': 'Aucune mise à jour sur cette page.',
+  'lumen.following.empty':
+    'Aucune actualité des éléments que vous suivez pour le moment.',
   'lumen.following.notifyMe': 'M’avertir',
   'lumen.following.previousPage': 'Page précédente',
   'lumen.following.reason.collectorsAreSharing':
@@ -4775,6 +4880,8 @@ export const messages = {
   'lumen.managedMaturity.what': 'limites de classification',
   'lumen.managedMediaCategories.accountOverrides':
     'Utilisation des paramètres personnalisés du compte.',
+  'lumen.managedMediaCategories.confirmFailure':
+    'Impossible de confirmer l’enregistrement. Vérifiez les valeurs actuelles et réessayez.',
   'lumen.managedMediaCategories.hide': 'Masquer',
   'lumen.managedMediaCategories.indexerDetails': 'Détails des indexeurs',
   'lumen.managedMediaCategories.indexerDisabled':
@@ -4787,6 +4894,7 @@ export const messages = {
     'Chargement des catégories de médias…',
   'lumen.managedMediaCategories.restore':
     'Restaurer les valeurs par défaut du serveur',
+  'lumen.managedMediaCategories.retry': 'Réessayer',
   'lumen.managedMediaCategories.save': 'Enregistrer les catégories',
   'lumen.managedMediaCategories.saveFailure':
     'Impossible d’enregistrer les catégories de médias.',
@@ -4818,6 +4926,8 @@ export const messages = {
   'lumen.managedQuotas.category.music': 'Musique',
   'lumen.managedQuotas.category.software': 'Logiciels',
   'lumen.managedQuotas.category.tv': 'Séries',
+  'lumen.managedQuotas.confirmFailure':
+    'Impossible de confirmer l’enregistrement du quota de demandes. Vérifiez les valeurs actuelles et réessayez.',
   'lumen.managedQuotas.days': 'Durée du quota en jours',
   'lumen.managedQuotas.description':
     'Laissez les deux champs vides pour utiliser la valeur par défaut du serveur.',
@@ -5202,6 +5312,8 @@ export const messages = {
   'lumen.music.title': 'Musique',
   'lumen.music.oneSong': '1 chanson',
   'lumen.music.playCount': '{count} écoutes',
+  'lumen.music.playCount.one': '{count} écoute',
+  'lumen.music.playCount.other': '{count} écoutes',
   'lumen.music.trackCountMany': '{count} pistes',
   'lumen.music.trackCountOne': '{count} piste',
   'lumen.music.trackRequests': 'Demandes de titres',
@@ -5355,6 +5467,8 @@ export const messages = {
   'lumen.manageVideo.past30Days': '30 derniers jours',
   'lumen.manageVideo.allTime': 'Depuis toujours',
   'lumen.manageVideo.playCount': '{count} lectures',
+  'lumen.manageVideo.playCount.one': '{count} lecture',
+  'lumen.manageVideo.playCount.other': '{count} lectures',
   'lumen.manageVideo.playedBy': 'Vu par',
   'lumen.manageVideo.playbackHours': '{hours} heures de lecture',
   'lumen.manageVideo.jellystatActivity': 'Activité de visionnage Jellystat',
@@ -5924,7 +6038,10 @@ export const messages = {
     'Correspondances des utilisateurs Bindery (JSON)',
   'lumen.servarr.bookFormat': 'Format du livre',
   'lumen.servarr.bookorbitPassword': 'Mot de passe BookOrbit',
+  'lumen.servarr.bookorbitPasswordOrKey': 'Mot de passe ou clé API BookOrbit',
   'lumen.servarr.bookorbitUsername': 'Nom d’utilisateur BookOrbit',
+  'lumen.servarr.bookorbitUsernameOptional':
+    'Nom d’utilisateur BookOrbit (laisser vide pour utiliser une clé API)',
   'lumen.servarr.bothFormats': 'Les deux formats',
   'lumen.servarr.cancel': 'Annuler',
   'lumen.servarr.chooseFolder': 'Choisir un dossier',
@@ -6657,6 +6774,7 @@ export const messages = {
   'lumen.watchlist.music': 'Musique',
   'lumen.watchlist.next': 'Page suivante',
   'lumen.watchlist.noTitles': 'Aucun titre sur cette page.',
+  'lumen.watchlist.empty': 'Votre liste de suivi est vide.',
   'lumen.watchlist.page': 'Page {page}',
   'lumen.watchlist.pages': 'Pages de la liste de suivi',
   'lumen.watchlist.personalTitle': 'Liste de suivi personnelle',
@@ -7839,12 +7957,10 @@ export const messages = {
   'lumen.mediaServerCollections.loadFailed':
     'Impossible de charger ou de confirmer les collections.',
   'lumen.mediaServerCollections.retry': 'Recharger les collections',
-  'lumen.tv.episodeQueue.off':
-    'File d’attente des épisodes · désactivée · gérée par l’administrateur',
-  'lumen.tv.episodeQueue.one':
-    'File d’attente des épisodes · 1 épisode défini par l’administrateur',
+  'lumen.tv.episodeQueue.off': 'File d’attente des épisodes : désactivée',
+  'lumen.tv.episodeQueue.one': 'File d’attente des épisodes : 1 épisode',
   'lumen.tv.episodeQueue.many':
-    'File d’attente des épisodes · {count} épisodes définis par l’administrateur',
+    'File d’attente des épisodes : {count} épisodes',
   'lumen.videoPlayback.open': 'Options de lecture',
   'lumen.videoPlayback.title': 'Lire le film',
   'lumen.videoPlayback.quality4k': 'Qualité de lecture : 4K',
@@ -8714,4 +8830,96 @@ export const messages = {
   'lumen.bookRecommendations.seriesPart': '{series} nº {position}',
   'lumen.setup.step.defaults': 'Valeurs par défaut des nouveaux utilisateurs',
   'lumen.setup.libraryCount': '{count} bibliothèques',
+  'lumen.mediaServerSavedItem.addButton': 'Ajouter à {list} sur {server}',
+  'lumen.mediaServerSavedItem.addLabel':
+    'Ajouter {title} à {list} sur {server}',
+  'lumen.mediaServerSavedItem.added': 'Ajouté à {list} sur {server}.',
+  'lumen.mediaServerSavedItem.changeNotConfirmed':
+    'La modification n’a pas pu être confirmée.',
+  'lumen.mediaServerSavedItem.favorites': 'favoris',
+  'lumen.mediaServerSavedItem.linkAccount': 'Lier le compte {server}',
+  'lumen.mediaServerSavedItem.linkHelp':
+    'Liez votre compte {server} avant d’enregistrer cette série.',
+  'lumen.mediaServerSavedItem.loadFailed':
+    'Impossible de charger l’état enregistré de {server}.',
+  'lumen.mediaServerSavedItem.loadingButton': 'Chargement de {list}…',
+  'lumen.mediaServerSavedItem.loadingLabel':
+    'Chargement de {list} sur {server}',
+  'lumen.mediaServerSavedItem.missingHelp':
+    'Cette série ne figure pas dans le catalogue {server} auquel vous avez accès.',
+  'lumen.mediaServerSavedItem.notInCatalog':
+    'Cette série ne figure pas dans le catalogue {server} auquel vous avez accès.',
+  'lumen.mediaServerSavedItem.removeButton': 'Retirer de {list} sur {server}',
+  'lumen.mediaServerSavedItem.removeLabel':
+    'Retirer {title} de {list} sur {server}',
+  'lumen.mediaServerSavedItem.removed': 'Retiré de {list} sur {server}.',
+  'lumen.mediaServerSavedItem.retryBeforeChange':
+    'Impossible de confirmer l’état enregistré de {server}. Réessayez avant de le modifier.',
+  'lumen.mediaServerSavedItem.retryButton': 'Réessayer',
+  'lumen.mediaServerSavedItem.retryHelp':
+    'La nouvelle tentative relit l’état actuel. Elle ne répète pas l’ajout ni le retrait.',
+  'lumen.mediaServerSavedItem.retryLabel':
+    'Réessayer l’état de {list} sur {server}',
+  'lumen.mediaServerSavedItem.saveHelp':
+    'Enregistrez toute cette série dans {list} sur {server}. Cela ne modifie ni votre liste de suivi SeerrNG ni vos demandes.',
+  'lumen.mediaServerSavedItem.unavailableButton': '{list} indisponible',
+  'lumen.mediaServerSavedItem.unavailableLabel':
+    '{list} indisponible sur {server}',
+  'lumen.mediaServerSavedItem.updateFailed':
+    'Impossible de mettre à jour l’état enregistré de {server}.',
+  'lumen.mediaServerSavedItem.verifyFailed':
+    'Impossible de vérifier l’état enregistré.',
+  'lumen.mediaServerSavedItem.watchlist': 'liste de suivi',
+  'lumen.readerDelivery.browseIn': 'Parcourir {library} sur {service}',
+  'lumen.readerDelivery.ebooks': 'Livres numériques',
+  'lumen.readerDelivery.audiobooks': 'Livres audio',
+  'lumen.readerDelivery.comics': 'Bandes dessinées',
+  'lumen.readerDelivery.magazinePdfs': 'PDF de magazines',
+  'lumen.category.disabledForServer':
+    'La catégorie {category} est désactivée sur ce serveur.',
+  'lumen.settings.confirmFailed':
+    'Le serveur a accepté la modification, mais Lumen n’a pas pu confirmer l’enregistrement. Gardez ce formulaire ouvert et réessayez.',
+  'components.Common.available': 'Disponible',
+  'lumen.music.allSongs': 'Les {count} titres',
+  'lumen.detail.discoverNavigation': 'Autres titres de Découvrir',
+  'lumen.videoRating.showAll': 'Afficher les {count} notes',
+  'lumen.status.hdAnd4k': 'HD + 4K',
+  'lumen.detail.showAllCount': 'Tout afficher ({count})',
+  'lumen.detail.castCrew': 'Distribution et équipe',
+  'lumen.detail.details': 'Détails',
+  'lumen.music.creditsDetails': 'Crédits et détails',
+  'lumen.me.libraryTools': 'Bibliothèque et outils',
+  'lumen.admin.home.mediaServices': 'Services multimédias',
+  'lumen.detail.allEditions': 'Les {count} éditions',
+  'lumen.detail.showFewer': 'Afficher moins',
+  'lumen.bookDetail.allNarrations': 'Les {count} narrations',
+  'lumen.bookDetail.edition': 'Édition',
+  'lumen.bookDetail.ebookEpub': 'Livre numérique · EPUB',
+  'lumen.bookDetail.pageCount': '{count} pages',
+  'lumen.search.suggest.queries': 'Recherches',
+  'lumen.search.suggest.recent': 'Récentes',
+  'lumen.search.suggest.people': 'Personnes',
+  'lumen.search.suggest.titles': 'Titres',
+  'lumen.search.suggest.didYouMean': 'Vouliez-vous dire',
+  'lumen.search.suggest.owned': 'Dans la bibliothèque',
+  'lumen.search.suggest.label': 'Suggestions de recherche',
+  'lumen.search.suggest.artists': 'Artistes',
+  'lumen.search.suggest.albums': 'Albums',
+  'lumen.search.suggest.songs': 'Morceaux',
+  'lumen.search.suggest.shows': 'Émissions',
+  'lumen.search.top.heading': 'Meilleur résultat',
+  'lumen.search.top.person': 'Personne',
+  'lumen.search.top.series': 'Série',
+  'lumen.search.top.movie': 'Film',
+  'lumen.search.top.openSeason': 'Ouvrir la saison {season}',
+  'lumen.search.top.matches': 'Correspondances',
+  'lumen.search.top.knownFor': 'Connu pour',
+  'lumen.search.showingResultsFor': 'Résultats pour {term}',
+  'lumen.search.didYouMean': 'Vouliez-vous dire',
+  'lumen.search.source.video': 'Films et séries',
+  'lumen.search.source.music': 'Musique',
+  'lumen.search.source.authors': 'Auteurs',
+  'lumen.search.source.magazines': 'Magazines',
+  'lumen.search.section.podcasts': 'Podcasts',
+  'lumen.search.source.podcasts': 'Podcasts',
 } as const;

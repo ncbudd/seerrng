@@ -19,12 +19,9 @@ import { normalizeJellyfinGuid } from '@server/utils/jellyfin';
 import { parsePositiveRouteId } from '@server/utils/routeId';
 import { createHash } from 'node:crypto';
 
-// A title the viewer can open stays known for 10 minutes: libraries change rarely, and every
-// Requests or Discover page otherwise checks the same titles against the media server again
-// (up to 32 per answer), which is most of their load time from a distant connection. A
-// denial or a failed check is kept only briefly, so newly shared or recovered access shows
-// within seconds.
-export const MEDIA_AVAILABILITY_CACHE_TTL_SECONDS = 10 * 60;
+// Keep the positive viewer-scoped access grant short so removing a shared
+// account does not leave its library visible for several minutes.
+export const MEDIA_AVAILABILITY_CACHE_TTL_SECONDS = 60;
 export const MEDIA_AVAILABILITY_ERROR_TTL_SECONDS = 10;
 const PLEX_SERVER_TOKEN_TTL_MS = 6 * 60 * 60 * 1000;
 const PLEX_SERVER_TOKEN_RETRY_MS = 60 * 1000;

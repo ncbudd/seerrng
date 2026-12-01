@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { openPhoneSections } from './phoneSections';
 
 const mount = process.env.LUMEN_TEST_MOUNT === '/lumen' ? '/lumen' : '';
 
@@ -212,6 +213,8 @@ test('metadata sections save independently and expose failed provider checks', a
   };
   let persistWrites = false;
   let failWriteOnce = true;
+  let failReadbackOnce = false;
+  let readbackFailureQueued = false;
   await page.route('https://**/*', (route) => route.abort());
   await page.route('**/lumen-config.json', (route) =>
     route.fulfill({ json: {} })
@@ -225,6 +228,13 @@ test('metadata sections save independently and expose failed provider checks', a
       return route.fulfill({ json: { id: 1, permissions: 2 } });
     if (!path.startsWith(base)) return route.fulfill({ json: {} });
     if (request.method() === 'GET') {
+      if (failReadbackOnce) {
+        failReadbackOnce = false;
+        return route.fulfill({
+          status: 503,
+          json: { message: 'Metadata settings are temporarily unavailable.' },
+        });
+      }
       return route.fulfill({ json: settings[path] });
     }
     const body = request.postDataJSON();
@@ -242,10 +252,15 @@ test('metadata sections save independently and expose failed provider checks', a
         json: { message: 'Metadata service unavailable.' },
       });
     }
+    if (!persistWrites && !readbackFailureQueued) {
+      failReadbackOnce = true;
+      readbackFailureQueued = true;
+    }
     if (persistWrites) Object.assign(settings[path], body);
     return route.fulfill({ json: settings[path] });
   });
   await page.goto(`${mount}/me`);
+  await openPhoneSections(page);
   await page.getByRole('link', { name: 'Open Metadata Providers' }).click();
   const languages = page.getByLabel('Allowed Book Languages');
   const requests = page.getByLabel('Maximum Requests per Second');

@@ -9,11 +9,13 @@ import {
   type ReactNode,
 } from 'react';
 import { api } from './api';
+import { shared } from './apiCache';
 import { useAuth } from './auth';
 import { forgetLumenConfig, readLumenConfig } from './deployment';
 import { serverName, services, type MediaServerSetting } from './mediaServer';
-import { MUSIC_PLAYERS, type MusicPlayer } from './musicPlayback';
+import { asMusicPlayer, type MusicPlayer } from './musicPlayback';
 import { isThemeColor, themeColors } from './themeOverrides';
+import { youPageView, type YouPageSetting } from './youPage';
 
 // Every switchable part of Lumen. Admins set defaults (and can lock them) in
 // lumen-config.json next to the app; each person can change whatever isn't locked.
@@ -82,6 +84,8 @@ export interface AdminConfig {
     logoShape?: 'rounded' | 'circle' | 'raw';
   };
   mediaServerName?: string; // replaces Plex / Jellyfin / Emby in every label
+  musicPlayers?: string[]; // the music apps people may pick for Play (every app when absent)
+  youPage?: YouPageSetting; // parts of the You page hidden from people who aren't admins (youPage.ts)
   [other: string]: unknown;
 }
 
@@ -116,6 +120,17 @@ const C = createContext<Ctx>({
   retryPreferenceSave: () => {},
 });
 export const usePrefs = () => useContext(C);
+// what this person sees of the You page: admins always the whole page
+export const useYouPage = () => {
+  const { adminConfig } = useContext(C);
+  const { user } = useAuth();
+  const setting = adminConfig.youPage;
+  const permissions = user?.permissions;
+  return useMemo(
+    () => youPageView(setting, permissions),
+    [setting, permissions]
+  );
+};
 
 const preferenceKey = (userId: number) => `lumen-prefs:${userId}`;
 const record = (value: unknown): Record<string, unknown> =>
@@ -136,8 +151,8 @@ const cleanPrefs = (value: unknown): Partial<Prefs> => {
     if (typeof source[key] === 'boolean') clean[key] = source[key];
   if (['dark', 'light', 'system'].includes(source.theme as string))
     clean.theme = source.theme as Prefs['theme'];
-  if (MUSIC_PLAYERS.includes(source.musicPlayer as MusicPlayer))
-    clean.musicPlayer = source.musicPlayer as MusicPlayer;
+  const savedPlayer = asMusicPlayer(source.musicPlayer);
+  if (savedPlayer) clean.musicPlayer = savedPlayer;
   if (source.rows && typeof source.rows === 'object') {
     const rows = record(source.rows);
     clean.rows = Object.fromEntries(
@@ -163,8 +178,8 @@ const merge = (
       if (['dark', 'light', 'system'].includes(values.theme as string))
         next.theme = values.theme as Prefs['theme'];
     } else if (key === 'musicPlayer') {
-      if (MUSIC_PLAYERS.includes(values.musicPlayer as MusicPlayer))
-        next.musicPlayer = values.musicPlayer as MusicPlayer;
+      const player = asMusicPlayer(values.musicPlayer);
+      if (player) next.musicPlayer = player;
     } else if (typeof values[key] === 'boolean') next[key] = values[key];
   }
   return next;
@@ -279,7 +294,9 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
     latestSaveRef.current = null;
     setPreferenceSaveError(null);
 
-    void api<{ lumenPreferences?: unknown }>(`/user/${userId}/settings/main`)
+    // shared with the language and menu readers of the same settings: one call, not three
+    const path = `/user/${userId}/settings/main`;
+    void shared(path, () => api<{ lumenPreferences?: unknown }>(path))
       .then(async (settings) => {
         if (!live || revision !== preferenceRevisionRef.current) return;
         if (settings.lumenPreferences != null) {

@@ -9,14 +9,18 @@ import {
 import { api, ApiError } from '../api';
 import { forget } from '../apiCache';
 import { friendlyError } from '../errors';
-import { useApi } from '../hooks';
+import { useApi, usePolledApi } from '../hooks';
 import { useLumenLocale } from '../i18n';
 import { Icon } from '../icons';
+import {
+  MIN_PODCAST_SEARCH_CHARS,
+  podcastSearchPath,
+  podcastShowHref,
+} from '../searchSuggest';
 import { Cover, GridSkeleton, Rail, Section } from './cards';
 import { ConfirmSheet } from './ConfirmSheet';
 import { DetailTop, Pill } from './detail';
 import { ExtraCard, ExtraHeader, ExtraSearch } from './extra';
-import { usePolledApi } from './MusicHome';
 import { useToast } from './toast';
 
 // --- data shapes from SeerrNG's /podcast endpoints ---------------------------
@@ -221,12 +225,7 @@ interface PodcastActivityItem {
 
 type PodcastTab = 'discover' | 'shows' | 'activity';
 
-const showHref = (show: SearchPodcast) =>
-  show.inLibrary && show.libraryItemId
-    ? `/podcasts/${encodeURIComponent(show.libraryItemId)}`
-    : show.feedUrl
-      ? `/podcasts/preview?feed=${encodeURIComponent(show.feedUrl)}`
-      : '/podcasts';
+const showHref = (show: SearchPodcast) => podcastShowHref(show) ?? '/podcasts';
 
 function FoundCard({ show }: { show: SearchPodcast }) {
   const { t } = useLumenLocale();
@@ -302,7 +301,7 @@ function Loading() {
 // Each search goes to iTunes (about 20 a minute), and the top bar writes ?q=
 // on every key: search only once typing pauses, and from 2 characters.
 const SEARCH_DELAY_MS = 350;
-const MIN_SEARCH_CHARS = 2;
+const MIN_SEARCH_CHARS = MIN_PODCAST_SEARCH_CHARS;
 
 function PodcastSearch({ query }: { query: string }) {
   const { t } = useLumenLocale();
@@ -315,9 +314,7 @@ function PodcastSearch({ query }: { query: string }) {
   // useApi drops the answer for a path that is no longer asked for, so a
   // slow older search cannot replace a newer one
   const search = useApi<{ results: SearchPodcast[] }>(
-    ready
-      ? `/podcast/search?q=${encodeURIComponent(settled).replace(/\+/g, '%20')}`
-      : null,
+    ready ? podcastSearchPath(settled) : null,
     { currentPathOnly: true }
   );
   const found = list<SearchPodcast>(search.data?.results);
@@ -431,6 +428,8 @@ function NewEpisodes({ episodes }: { episodes: LatestEpisode[] }) {
 function PodcastDiscover({ shows }: { shows: LibraryPodcast[] | null }) {
   const { t, locale } = useLumenLocale();
   const [genre, setGenre] = useState<number | null>(null);
+  // the chart says which shows you follow: narrow it to those, or to the rest
+  const [following, setFollowing] = useState<'all' | 'yes' | 'no'>('all');
   const genres = list<PodcastGenre>(
     useApi<{ genres: PodcastGenre[] }>('/podcast/genres').data?.genres
   );
@@ -461,6 +460,10 @@ function PodcastDiscover({ shows }: { shows: LibraryPodcast[] | null }) {
     .filter((show) => !show.inLibrary)
     .slice(0, 12);
   const charted = list<SearchPodcast>(chart.data?.results);
+  const shownChart =
+    following === 'all'
+      ? charted
+      : charted.filter((show) => show.inLibrary === (following === 'yes'));
   const genreInfo = genres.find((g) => g.id === genre);
   const genreName =
     genreInfo && podcastGenreName(genreInfo.id, genreInfo.name, locale);
@@ -516,6 +519,41 @@ function PodcastDiscover({ shows }: { shows: LibraryPodcast[] | null }) {
             ))}
           </div>
         )}
+        <div
+          className="seg pod-following"
+          role="group"
+          aria-label={t('lumen.podcasts.followingFilter', 'Following')}
+        >
+          {(
+            [
+              ['all', t('lumen.podcasts.filterAll', 'All')],
+              ['yes', t('lumen.podcasts.filterFollowing', 'Following')],
+              ['no', t('lumen.podcasts.filterNotFollowing', 'Not following')],
+            ] as const
+          ).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={following === value}
+              onClick={() => setFollowing(value)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        {chart.data && charted.length > 0 && shownChart.length === 0 && (
+          <p className="note">
+            {following === 'yes'
+              ? t(
+                  'lumen.podcasts.noneFollowed',
+                  'You don’t follow any of these shows yet.'
+                )
+              : t(
+                  'lumen.podcasts.allFollowed',
+                  'You already follow every show here.'
+                )}
+          </p>
+        )}
         {chart.error && !chart.data && (
           <div className="empty">
             {chart.error}
@@ -532,7 +570,7 @@ function PodcastDiscover({ shows }: { shows: LibraryPodcast[] | null }) {
           <GridSkeleton sq className="sqg grid" />
         )}
         <div className="sqg pod-chart grid">
-          {charted.slice(0, 18).map((show, index) => (
+          {shownChart.slice(0, 18).map((show, index) => (
             <FoundCard
               key={`${show.feedUrl ?? show.title}-${index}`}
               show={show}
@@ -918,6 +956,7 @@ export function PodcastsHome() {
             <ExtraSearch
               value={typed}
               onChange={setTyped}
+              suggest={{ scope: 'podcast', onSearch: setTyped }}
               placeholder={t(
                 'lumen.podcasts.searchPlaceholder2',
                 'Search podcasts by name or topic…'
@@ -929,7 +968,14 @@ export function PodcastsHome() {
       {status.error && !status.data ? (
         <div className="empty">
           <b>{t('lumen.podcasts.unavailable', 'Podcasts could not load')}</b>
-          {status.error}
+          <div>{status.error}</div>
+          <button
+            type="button"
+            className="btn btn-tonal btn-sm"
+            onClick={() => status.reload()}
+          >
+            {t('lumen.common.tryAgain', 'Try again')}
+          </button>
         </div>
       ) : !status.data ? (
         <Loading />

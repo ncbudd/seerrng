@@ -25,6 +25,7 @@ import {
   type Stat,
 } from './cards';
 import { Pill } from './detail';
+import { useSuggestionCombobox } from './SearchSuggestions';
 import { Avatar, fullSeerrUrl } from './Shell';
 import { useToast } from './toast';
 import WatchlistButton from './WatchlistButton';
@@ -352,33 +353,59 @@ export function ExtraHeader({
   );
 }
 
-// a search box for the pages that search their own catalogue
+const searchNowhere = () => undefined;
+
+// a search box for the pages that search their own catalogue; with `suggest` it suggests
+// while typing, like the top search box, scoped to what the page searches
 export function ExtraSearch({
   value,
   onChange,
   placeholder,
+  suggest,
 }: {
   value: string;
   onChange: (v: string) => void;
   placeholder: string;
+  suggest?: {
+    scope: string;
+    /** Recent searches on this page, newest first. */
+    recent?: string[];
+    /** Runs a chosen query suggestion or recent search. */
+    onSearch: (query: string) => void;
+  };
 }) {
+  const suggestions = useSuggestionCombobox({
+    term: value,
+    enabled: Boolean(suggest),
+    recent: suggest?.recent,
+    scope: suggest?.scope,
+    onSearch: suggest?.onSearch ?? searchNowhere,
+  });
   return (
-    <label className="search extra-q">
-      <Icon name="search" />
-      <input
-        type="search"
-        placeholder={placeholder}
-        aria-label={placeholder}
-        value={value}
-        autoComplete="off"
-        autoCapitalize="none"
-        autoCorrect="off"
-        spellCheck={false}
-        enterKeyHint="search"
-        onChange={(e) => onChange(e.target.value)}
-        onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-      />
-    </label>
+    <div className="search-suggest-anchor extra-q-anchor">
+      <label className="search extra-q">
+        <Icon name="search" />
+        <input
+          type="search"
+          placeholder={placeholder}
+          aria-label={placeholder}
+          value={value}
+          autoComplete="off"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
+          enterKeyHint="search"
+          {...suggestions.inputProps}
+          onChange={(e) => onChange(e.target.value)}
+          onKeyDown={(e) => {
+            if (suggestions.handleKeyDown(e)) return;
+            // phones: put the keyboard away so the results can be seen
+            if (e.key === 'Enter') e.currentTarget.blur();
+          }}
+        />
+      </label>
+      {suggestions.list}
+    </div>
   );
 }
 
@@ -472,33 +499,45 @@ export function ExtraGate({ k, children }: { k: Extra; children: ReactNode }) {
       <div className="detail-loading" aria-busy="true" />
     );
   if (x.enabled(k)) return <>{children}</>;
-  const label = {
-    music: 'Music',
-    podcast: 'Podcasts',
-    comic: 'Comics/Manga',
-    magazine: 'Magazines',
-    game: 'Games',
-    sports: 'Sports',
-    adult: 'Adult',
-  }[k];
+  const categoryLabels: Record<Extra, [string, string]> = {
+    music: ['lumen.music.title', 'Music'],
+    podcast: ['lumen.nav.podcasts', 'Podcasts'],
+    comic: ['lumen.nav.comicsManga', 'Comics/Manga'],
+    magazine: ['lumen.magazines.title', 'Magazines'],
+    game: ['lumen.nav.games', 'Games'],
+    sports: ['lumen.mediaCategory.sports', 'Sports'],
+    adult: ['components.Settings.SettingsCategories.adult', 'Adult'],
+  };
+  const [labelKey, labelFallback] = categoryLabels[k];
+  const label = t(labelKey, labelFallback);
   return (
     <>
       <ExtraHeader title={label} />
       <div className="empty">
-        <b>{label} is turned off on this server</b>
-        An admin can turn it on in SeerrNG under Settings › General › Media
-        categories.{' '}
+        <b>
+          {t(
+            'lumen.category.disabledForServer',
+            '{category} is turned off on this server.',
+            {
+              category: label,
+            }
+          )}
+        </b>
+        {t(
+          'lumen.category.adminHelp',
+          'An admin can turn it on in SeerrNG under Settings › General › Media categories.'
+        )}{' '}
         <Link to="/" style={{ color: 'var(--accent)' }}>
-          Back to Discover
+          {t('lumen.category.backDiscover', 'Back to Discover')}
         </Link>{' '}
         {!lockedToLumen && (
           <>
-            or{' '}
+            {t('lumen.shell.or', 'or')}{' '}
             <a
               href={fullSeerrUrl(seerrPublicUrl)}
               style={{ color: 'var(--accent)' }}
             >
-              open full SeerrNG
+              {t('lumen.shell.openFullSeerrNG', 'open full SeerrNG')}
             </a>
           </>
         )}

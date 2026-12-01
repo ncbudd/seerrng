@@ -20,9 +20,10 @@ import {
   type AurralTrack,
   type TrackRequestItem,
 } from '../extras';
-import { cachedApi, useApi } from '../hooks';
+import { cachedApi, useApi, usePolledApi } from '../hooks';
 import { useLumenLocale } from '../i18n';
 import { Icon } from '../icons';
+import { albumArt, artistArt } from '../musicArt';
 import {
   albumDownloadKeysFor,
   downloadKeysFor,
@@ -42,12 +43,7 @@ import {
 import { Cover, Section, type Stat } from './cards';
 import { canRequestMusic, Pill } from './detail';
 import { ExtraCard, extraStat, RequestButton, StatPill } from './extra';
-import {
-  usePolledApi,
-  type ActivityItem,
-  type LibraryAlbum,
-  type MusicActivity,
-} from './MusicHome';
+import type { ActivityItem, LibraryAlbum, MusicActivity } from './MusicHome';
 import { PlayButton, PreviewButton, useMusicPlayer } from './MusicPlayback';
 import { useToast } from './toast';
 
@@ -412,19 +408,6 @@ export function AurralAlbumCard({ album }: { album: AurralAlbum }) {
   );
 }
 
-// An artist photo: what the list gave us, or the server's lookup by id and name.
-export const artistArt = (
-  image: string | null | undefined,
-  mbid: string | null | undefined,
-  name: string
-) =>
-  image ||
-  (mbid
-    ? strictQuery(
-        `/api/v1/music/artist-image/${encodeURIComponent(mbid)}?name=${encodeURIComponent(name)}`
-      )
-    : undefined);
-
 const initialsOf = (name: string) =>
   name
     .split(/\s+/)
@@ -584,34 +567,6 @@ function SongRequestAction({
     </button>
   );
 }
-
-// Album covers from Cover Art Archive are often missing for new or less-known
-// releases. SeerrNG's album-art route checks it and falls back to Deezer and
-// iTunes, so any album with an id goes through it when its art would come from
-// there (or is missing). Other covers (Deezer, the library) are used as they are.
-export const albumArt = (
-  coverUrl: string | null | undefined,
-  mbid: string | null | undefined,
-  artist?: string | null,
-  title?: string | null
-): string | undefined => {
-  // CAA hands out archive.org thumbnail links, which 404 for a while after
-  // an upload: those go through the album-art route too
-  const fromCaa =
-    !coverUrl ||
-    /^https:\/\/(?:coverartarchive\.org|archive\.org\/download\/mbid-|ia\d+\.us\.archive\.org\/)/.test(
-      coverUrl
-    );
-  if (!fromCaa || !mbid || !/^[0-9a-f-]{36}$/i.test(mbid))
-    return coverUrl ?? undefined;
-  const query = new URLSearchParams();
-  if (artist) query.set('artist', artist.slice(0, 200));
-  if (title) query.set('title', title.slice(0, 200));
-  const qs = query.toString().replace(/\+/g, '%20');
-  return strictQuery(
-    `/api/v1/music/album-art/${mbid.toLowerCase()}${qs ? `?${qs}` : ''}`
-  );
-};
 
 // a song's cover by artist and title (song requests carry no album id)
 export const songArt = (
@@ -1316,3 +1271,6 @@ export function YourMusicRequests({
     </Section>
   );
 }
+
+// moved to ../musicArt (the top bar search uses them); the music pages import them from here
+export { albumArt, artistArt };

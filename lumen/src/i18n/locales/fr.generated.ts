@@ -3222,8 +3222,6 @@ export const messages = {
   'lumen.blocklist.media.tv': 'Série',
   'lumen.blocklist.nextPage': 'Page suivante',
   'lumen.blocklist.noMatches': 'Aucune entrée ne correspond à cette vue.',
-  'lumen.blocklist.noPermission':
-    'Vous n’avez pas l’autorisation de consulter la liste de blocage.',
   'lumen.blocklist.option.filter.all': 'Toutes les sources',
   'lumen.blocklist.option.filter.blocklistedGenres': 'Genres automatiques',
   'lumen.blocklist.option.filter.blocklistedTags': 'Étiquettes automatiques',
@@ -4614,8 +4612,6 @@ export const messages = {
   'lumen.issues.metadata.studio': 'Studio',
   'lumen.issues.nextPage': 'Page suivante',
   'lumen.issues.noMatches': 'Aucun signalement ne correspond à cette vue.',
-  'lumen.issues.noPermission':
-    'Vous n’avez pas l’autorisation de consulter les signalements.',
   'lumen.issues.notFound': 'Signalement introuvable.',
   'lumen.issues.open': 'Ouvert',
   'lumen.issues.openMedia': 'Ouvrir : {media}',
@@ -7128,7 +7124,8 @@ export const messages = {
   'lumen.swipe.title': 'Swipe',
   'lumen.swipe.toYear': 'Jusqu’à l’année',
   'lumen.swipe.trackedMagazines': 'Magazines suivis',
-  'lumen.swipe.unavailable': 'Swipe n’est pas disponible pour ce compte.',
+  'lumen.swipe.unavailable':
+    'Swipe n’est pas disponible sur votre compte. Demandez à votre administrateur.',
   'lumen.swipe.undoDecision': 'Annuler la dernière décision',
   'lumen.swipe.updateError': 'Impossible de mettre à jour Swipe. Réessayez.',
   'lumen.swipe.viewHistory': 'Afficher l’historique Swipe',
@@ -8869,4 +8866,10 @@ export const messages = {
     'Ce n’est pas encore prêt à télécharger. Vos fichiers apparaîtront ici dès que votre demande sera arrivée.',
   'lumen.requests.row.queuedDetail':
     'C’est dans la file de téléchargement et commencera bientôt.',
+  'lumen.member.notOnAccount':
+    'Ce n’est pas disponible sur votre compte. Demandez à votre administrateur.',
+  'lumen.collectors.unavailableMember':
+    'Demandez à votre administrateur si vous souhaitez les activer.',
+  'lumen.swipe.turnedOff':
+    'Swipe est désactivé sur ce serveur. Demandez à votre administrateur.',
 } as const;

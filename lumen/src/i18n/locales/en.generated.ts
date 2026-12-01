@@ -3002,8 +3002,6 @@ export const messages = {
   'lumen.blocklist.media.tv': 'Series',
   'lumen.blocklist.nextPage': 'Next Page',
   'lumen.blocklist.noMatches': 'No entries match this view.',
-  'lumen.blocklist.noPermission':
-    'You do not have permission to view the Blocklist.',
   'lumen.blocklist.option.filter.all': 'All Sources',
   'lumen.blocklist.option.filter.blocklistedGenres': 'Automatic Genres',
   'lumen.blocklist.option.filter.blocklistedTags': 'Automatic Tags',
@@ -4306,7 +4304,6 @@ export const messages = {
   'lumen.issues.metadata.studio': 'Studio',
   'lumen.issues.nextPage': 'Next Page',
   'lumen.issues.noMatches': 'No issues match this view.',
-  'lumen.issues.noPermission': 'You do not have permission to view issues.',
   'lumen.issues.notFound': 'Issue not found.',
   'lumen.issues.open': 'Open',
   'lumen.issues.openMedia': 'Open {media}',
@@ -6589,7 +6586,8 @@ export const messages = {
   'lumen.swipe.title': 'Swipe',
   'lumen.swipe.toYear': 'To Year',
   'lumen.swipe.trackedMagazines': 'Tracked Magazines',
-  'lumen.swipe.unavailable': 'Swipe is unavailable for this account.',
+  'lumen.swipe.unavailable':
+    'Swipe isn’t available on your account. Ask your admin.',
   'lumen.swipe.undoDecision': 'Undo Last Decision',
   'lumen.swipe.updateError': 'Could not update Swipe. Try again.',
   'lumen.swipe.viewHistory': 'View Swipe History',
@@ -8075,4 +8073,10 @@ export const messages = {
     'This isn’t ready to download yet. Your files show up here once your request arrives.',
   'lumen.requests.row.queuedDetail':
     'It’s in line to download and will start soon.',
+  'lumen.member.notOnAccount':
+    'This isn’t available on your account. Ask your admin.',
+  'lumen.collectors.unavailableMember':
+    'Ask your admin if you’d like them turned on.',
+  'lumen.swipe.turnedOff':
+    'Swipe is turned off on this server. Ask your admin.',
 } as const;

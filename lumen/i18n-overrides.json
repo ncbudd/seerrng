@@ -490,7 +490,6 @@
     "lumen.issues.issues": "Issues",
     "lumen.issues.loadFailed": "Couldn’t load issues",
     "lumen.issues.detailLoadFailed": "Couldn’t load this issue",
-    "lumen.issues.noPermission": "You do not have permission to view issues.",
     "lumen.issues.notFound": "Issue not found.",
     "lumen.blocklist.title": "Blocklist",
     "lumen.blocklist.label.filter": "Source",
@@ -546,7 +545,6 @@
     "lumen.blocklist.removeBodyTitle": "“{title}” can be requested again after removal.",
     "lumen.blocklist.removeBody": "This item can be requested again after removal.",
     "lumen.blocklist.confirmRemove": "Remove from Blocklist",
-    "lumen.blocklist.noPermission": "You do not have permission to view the Blocklist.",
     "lumen.issueReport.episodes": "season episodes",
     "lumen.issueReport.loadingEpisodes": "Loading episodes…",
     "lumen.issueReport.episode": "Episode {episode}",
@@ -4322,7 +4320,7 @@
     "lumen.swipe.undoDecision": "Undo Last Decision",
     "lumen.swipe.loadMore": "Load More Recommendations",
     "lumen.swipe.title": "Swipe",
-    "lumen.swipe.unavailable": "Swipe is unavailable for this account.",
+    "lumen.swipe.unavailable": "Swipe isn’t available on your account. Ask your admin.",
     "lumen.swipe.loading": "Loading Swipe…",
     "lumen.swipe.noCategories": "No recommendation categories are available.",
     "lumen.swipe.requestPreferences": "request preferences",
@@ -5577,7 +5575,10 @@
     "lumen.requests.row.nextEpisode": "Next episode, as you watch",
     "lumen.requests.row.episodesAhead": "Keeps {count} episodes ahead as you watch",
     "lumen.requestFiles.notReadyYet": "This isn’t ready to download yet. Your files show up here once your request arrives.",
-    "lumen.requests.row.queuedDetail": "It’s in line to download and will start soon."
+    "lumen.requests.row.queuedDetail": "It’s in line to download and will start soon.",
+    "lumen.member.notOnAccount": "This isn’t available on your account. Ask your admin.",
+    "lumen.collectors.unavailableMember": "Ask your admin if you’d like them turned on.",
+    "lumen.swipe.turnedOff": "Swipe is turned off on this server. Ask your admin."
   },
   "fr": {
     "components.IssueDetails.allepisodes": "Tous les épisodes",
@@ -6143,7 +6144,6 @@
     "lumen.issues.issues": "Signalements",
     "lumen.issues.loadFailed": "Impossible de charger les signalements",
     "lumen.issues.detailLoadFailed": "Impossible de charger ce signalement",
-    "lumen.issues.noPermission": "Vous n’avez pas l’autorisation de consulter les signalements.",
     "lumen.issues.notFound": "Signalement introuvable.",
     "lumen.blocklist.title": "Liste de blocage",
     "lumen.blocklist.label.filter": "Source",
@@ -6199,7 +6199,6 @@
     "lumen.blocklist.removeBodyTitle": "« {title} » pourra être demandé après son retrait.",
     "lumen.blocklist.removeBody": "Cet élément pourra être demandé après son retrait.",
     "lumen.blocklist.confirmRemove": "Retirer de la liste de blocage",
-    "lumen.blocklist.noPermission": "Vous n’avez pas l’autorisation de consulter la liste de blocage.",
     "lumen.issueReport.episodes": "épisodes de la saison",
     "lumen.issueReport.loadingEpisodes": "Chargement des épisodes…",
     "lumen.issueReport.episode": "Épisode {episode}",
@@ -10022,7 +10021,7 @@
     "lumen.swipe.undoDecision": "Annuler la dernière décision",
     "lumen.swipe.loadMore": "Charger plus de recommandations",
     "lumen.swipe.title": "Swipe",
-    "lumen.swipe.unavailable": "Swipe n’est pas disponible pour ce compte.",
+    "lumen.swipe.unavailable": "Swipe n’est pas disponible sur votre compte. Demandez à votre administrateur.",
     "lumen.swipe.loading": "Chargement de Swipe…",
     "lumen.swipe.noCategories": "Aucune catégorie de recommandation n’est disponible.",
     "lumen.swipe.requestPreferences": "préférences de demande",
@@ -11444,7 +11443,10 @@
     "lumen.requests.row.nextEpisode": "Épisode suivant, au fil du visionnage",
     "lumen.requests.row.episodesAhead": "Garde {count} épisodes d’avance au fil du visionnage",
     "lumen.requestFiles.notReadyYet": "Ce n’est pas encore prêt à télécharger. Vos fichiers apparaîtront ici dès que votre demande sera arrivée.",
-    "lumen.requests.row.queuedDetail": "C’est dans la file de téléchargement et commencera bientôt."
+    "lumen.requests.row.queuedDetail": "C’est dans la file de téléchargement et commencera bientôt.",
+    "lumen.member.notOnAccount": "Ce n’est pas disponible sur votre compte. Demandez à votre administrateur.",
+    "lumen.collectors.unavailableMember": "Demandez à votre administrateur si vous souhaitez les activer.",
+    "lumen.swipe.turnedOff": "Swipe est désactivé sur ce serveur. Demandez à votre administrateur."
   },
   "ar": {
     "components.IssueDetails.allepisodes": "جميع الحلقات",
@@ -12010,7 +12012,6 @@
     "lumen.issues.issues": "البلاغات",
     "lumen.issues.loadFailed": "تعذّر تحميل البلاغات",
     "lumen.issues.detailLoadFailed": "تعذّر تحميل هذا البلاغ",
-    "lumen.issues.noPermission": "ليس لديك إذن لعرض البلاغات.",
     "lumen.issues.notFound": "لم يتم العثور على البلاغ.",
     "lumen.blocklist.title": "قائمة الحظر",
     "lumen.blocklist.label.filter": "المصدر",
@@ -12066,7 +12067,6 @@
     "lumen.blocklist.removeBodyTitle": "يمكن طلب « {title} » مجددًا بعد إزالته.",
     "lumen.blocklist.removeBody": "يمكن طلب هذا العنصر مجددًا بعد إزالته.",
     "lumen.blocklist.confirmRemove": "إزالة من قائمة الحظر",
-    "lumen.blocklist.noPermission": "ليس لديك إذن لعرض قائمة الحظر.",
     "lumen.issueReport.episodes": "حلقات الموسم",
     "lumen.issueReport.loadingEpisodes": "جارٍ تحميل الحلقات…",
     "lumen.issueReport.episode": "الحلقة {episode}",
@@ -15893,7 +15893,7 @@
     "lumen.swipe.undoDecision": "التراجع عن القرار الأخير",
     "lumen.swipe.loadMore": "تحميل المزيد من التوصيات",
     "lumen.swipe.title": "Swipe",
-    "lumen.swipe.unavailable": "ميزة Swipe غير متاحة لهذا الحساب.",
+    "lumen.swipe.unavailable": "ميزة التمرير غير متاحة في حسابك. اسأل المسؤول.",
     "lumen.swipe.loading": "جارٍ تحميل Swipe…",
     "lumen.swipe.noCategories": "لا تتوفر فئات للتوصيات.",
     "lumen.swipe.requestPreferences": "تفضيلات الطلب",
@@ -17315,6 +17315,9 @@
     "lumen.requests.row.nextEpisode": "الحلقة التالية، أثناء مشاهدتك",
     "lumen.requests.row.episodesAhead": "يبقي {count} حلقات جاهزة مسبقًا أثناء مشاهدتك",
     "lumen.requestFiles.notReadyYet": "هذا غير جاهز للتنزيل بعد. ستظهر ملفاتك هنا عند وصول طلبك.",
-    "lumen.requests.row.queuedDetail": "إنه في قائمة انتظار التنزيل وسيبدأ قريبًا."
+    "lumen.requests.row.queuedDetail": "إنه في قائمة انتظار التنزيل وسيبدأ قريبًا.",
+    "lumen.member.notOnAccount": "هذا غير متاح في حسابك. اسأل المسؤول.",
+    "lumen.collectors.unavailableMember": "اسأل المسؤول إذا كنت تريد تفعيلها.",
+    "lumen.swipe.turnedOff": "ميزة التمرير معطلة على هذا الخادم. اسأل المسؤول."
   }
 }

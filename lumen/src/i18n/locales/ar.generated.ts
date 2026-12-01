@@ -2957,7 +2957,6 @@ export const messages = {
   'lumen.blocklist.media.tv': 'مسلسل',
   'lumen.blocklist.nextPage': 'الصفحة التالية',
   'lumen.blocklist.noMatches': 'لا توجد عناصر تطابق هذا العرض.',
-  'lumen.blocklist.noPermission': 'ليس لديك إذن لعرض قائمة الحظر.',
   'lumen.blocklist.option.filter.all': 'كل المصادر',
   'lumen.blocklist.option.filter.blocklistedGenres': 'أنواع تلقائية',
   'lumen.blocklist.option.filter.blocklistedTags': 'وسوم تلقائية',
@@ -4235,7 +4234,6 @@ export const messages = {
   'lumen.issues.metadata.studio': 'الاستوديو',
   'lumen.issues.nextPage': 'الصفحة التالية',
   'lumen.issues.noMatches': 'لا توجد بلاغات تطابق هذا العرض.',
-  'lumen.issues.noPermission': 'ليس لديك إذن لعرض البلاغات.',
   'lumen.issues.notFound': 'لم يتم العثور على البلاغ.',
   'lumen.issues.open': 'مفتوح',
   'lumen.issues.openMedia': 'فتح {media}',
@@ -6570,7 +6568,7 @@ export const messages = {
   'lumen.swipe.title': 'Swipe',
   'lumen.swipe.toYear': 'إلى السنة',
   'lumen.swipe.trackedMagazines': 'المجلات المتابعة',
-  'lumen.swipe.unavailable': 'ميزة Swipe غير متاحة لهذا الحساب.',
+  'lumen.swipe.unavailable': 'ميزة التمرير غير متاحة في حسابك. اسأل المسؤول.',
   'lumen.swipe.undoDecision': 'التراجع عن القرار الأخير',
   'lumen.swipe.updateError': 'تعذر تحديث Swipe. حاول مجددًا.',
   'lumen.swipe.viewHistory': 'عرض سجل Swipe',
@@ -8160,4 +8158,7 @@ export const messages = {
     'هذا غير جاهز للتنزيل بعد. ستظهر ملفاتك هنا عند وصول طلبك.',
   'lumen.requests.row.queuedDetail':
     'إنه في قائمة انتظار التنزيل وسيبدأ قريبًا.',
+  'lumen.member.notOnAccount': 'هذا غير متاح في حسابك. اسأل المسؤول.',
+  'lumen.collectors.unavailableMember': 'اسأل المسؤول إذا كنت تريد تفعيلها.',
+  'lumen.swipe.turnedOff': 'ميزة التمرير معطلة على هذا الخادم. اسأل المسؤول.',
 } as const;

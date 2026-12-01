@@ -16317,6 +16317,14 @@ paths:
       description: Uses the Hardcover token saved on the person's Hardcover list with permission to read recommendation feeds.
       tags:
         - book-recommendations
+      parameters:
+        - in: query
+          name: check
+          required: false
+          description: With 1, answers only whether this account has a Hardcover token, without reading the feeds.
+          schema:
+            type: string
+            enum: ['1']
       responses:
         '200':
           description: Recommendation feeds, or available false with the reason
@@ -16408,6 +16416,14 @@ paths:
       summary: Releases shared by collectors the person follows
       tags:
         - collectors
+      parameters:
+        - in: query
+          name: check
+          required: false
+          description: With 1, answers only whether Collector Picks are turned on, without reading the picks.
+          schema:
+            type: string
+            enum: ['1']
       responses:
         '200':
           description: Picks with the reasons they appeared, or available false
@@ -22641,6 +22657,23 @@ paths:
                     type: array
                     items:
                       $ref: '#/components/schemas/ComicResult'
+  /discover/comics/status:
+    get:
+      summary: Whether comics can be shown
+      description: Answers whether the Western comics catalogue (ComicVine) is set up, for menus deciding whether to list Comics. Reads a setting only and is not counted against the comics catalogue's request budget.
+      tags:
+        - search
+      responses:
+        '200':
+          description: Comics catalogue state
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [comicVineConfigured]
+                properties:
+                  comicVineConfigured:
+                    type: boolean
   /discover/comics/landing:
     get:
       summary: Comics page sections

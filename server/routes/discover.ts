@@ -59,7 +59,12 @@ import {
 } from '@server/lib/bookCatalogueSort';
 import {
   bookLanguageAllowed,
+  bookLanguageIso6391,
   bookLanguageQuery,
+  bookListingVisible,
+  listingBookLanguages,
+  listingSearchLanguage,
+  localizedBookTitle,
 } from '@server/lib/bookLanguagePolicy';
 import {
   findBookMediaForBookResults,
@@ -4185,6 +4190,10 @@ discoverRoutes.get('/books', async (req, res) => {
   const searchQuery = legacySubjectQuery ? '' : rawSearchQuery;
   const firstPublishYear = parsedFirstPublishYear.value ?? '';
   const language = parsedLanguage.value ?? '';
+  // rows and searches show the viewer's languages (no foreign-language
+  // records of translated works); a chosen language filter replaces them
+  const listedLanguages = language ? [] : listingBookLanguages(req.locale);
+  const listingQuery = searchQuery || authorQuery || undefined;
   const parsedRatingNumber = parsedMinRating.value
     ? Number(parsedMinRating.value)
     : undefined;
@@ -4295,6 +4304,7 @@ discoverRoutes.get('/books', async (req, res) => {
       books.filter(
         (book) =>
           bookLanguageAllowed(book.languages) &&
+          bookListingVisible(book, listedLanguages, listingQuery) &&
           (!searchQuery ||
             matchesAllSearchTerms(
               [book.title, book.author, ...(book.subjects ?? [])],
@@ -4477,6 +4487,9 @@ discoverRoutes.get('/books', async (req, res) => {
           page: providerPage,
           limit: providerLimit,
           sort: openLibrarySort,
+          lang: language
+            ? bookLanguageIso6391(language)
+            : listingSearchLanguage(listedLanguages, req.locale),
         }),
       ],
       OPENLIBRARY_SINGLE_REQUEST_TIMEOUT_MS
@@ -4502,7 +4515,12 @@ discoverRoutes.get('/books', async (req, res) => {
       if (
         hasSearchQuery &&
         !matchesAllSearchTerms(
-          [doc.title, ...(doc.author_name ?? []), ...(doc.subject ?? [])],
+          [
+            doc.title,
+            doc.edition_title ?? '',
+            ...(doc.author_name ?? []),
+            ...(doc.subject ?? []),
+          ],
           searchQuery
         )
       ) {
@@ -4555,9 +4573,22 @@ discoverRoutes.get('/books', async (req, res) => {
           : sortByBase === 'random'
             ? shuffleRankedWindow(dedupedDocs, shuffleSeed, dedupedDocs.length)
             : dedupedDocs;
-    const languageFilteredDocs = sortedDocs.filter((doc) =>
-      bookLanguageAllowed(doc.language)
-    );
+    const languageFilteredDocs = sortedDocs.flatMap((doc) => {
+      const candidate = {
+        title: doc.title,
+        languages: doc.language,
+        editionTitle: doc.edition_title,
+        editionLanguages: doc.edition_language,
+      };
+      if (
+        !bookLanguageAllowed(doc.language) ||
+        !bookListingVisible(candidate, listedLanguages, listingQuery)
+      )
+        return [];
+      // the viewer's-language edition's title ("Poor Folk", not "Бедные люди")
+      const title = localizedBookTitle(candidate, listedLanguages);
+      return [title ? { ...doc, title } : doc];
+    });
     const pagedDocs = providerWindow
       ? languageFilteredDocs.slice(
           providerWindow.sliceStart,

@@ -473,6 +473,33 @@ test('music home shows Play, preview and Get by what is in the library', async (
   await mockMusic(page, seen);
   await page.goto(testAppPath('/music'));
 
+  const share = page
+    .locator('#view')
+    .getByRole('link', { name: 'Share & Identify' });
+  const following = page
+    .locator('#view')
+    .getByRole('link', { name: 'Following' });
+  await expect(share).toHaveAttribute('href', testAppPath('/share'));
+  await expect(following).toHaveAttribute('href', testAppPath('/following'));
+  await expect(share).toBeInViewport();
+  await expect(following).toBeInViewport();
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth
+      )
+    )
+    .toBe(true);
+  const captureDirectory = process.env.LUMEN_MUSIC_TOOLS_CAPTURE_DIR;
+  if (
+    captureDirectory &&
+    ['desktop', 'iphone'].includes(test.info().project.name)
+  )
+    await page.screenshot({
+      path: `${captureDirectory}/${test.info().project.name}.png`,
+      fullPage: true,
+    });
+
   const owned = page.locator('li', { hasText: 'Owned Song' });
   const play = owned.getByRole('link', { name: /Play Owned Song in Aurral/ });
   await expect(play).toBeVisible();
@@ -969,8 +996,6 @@ for (const [
   trendingSongsLabel,
   genresLabel,
   madeForYouLabel,
-  // the browse catalog label is listed but not checked here
-  ,
 ] of [
   [
     'fr',
@@ -981,7 +1006,6 @@ for (const [
     'Chansons tendance',
     'Vos genres musicaux',
     'Pour vous sur Aurral',
-    'Parcourir le catalogue',
   ],
   [
     'ar',
@@ -992,7 +1016,6 @@ for (const [
     'الأغاني الرائجة',
     'أنواعك الموسيقية',
     'مخصص لك على Aurral',
-    'تصفح الفهرس',
   ],
 ] as const) {
   test(`music search and discovery use the saved ${locale} locale`, async ({
@@ -2419,6 +2442,72 @@ test('Music play totals use the saved locale compact number format', async ({
   }
 });
 
+for (const [locale, singular] of [
+  ['en', '1 listen'],
+  ['fr', '1 écoute'],
+  ['ar', '1 استماع'],
+] as const) {
+  test(`Music uses the singular listen label in ${locale}`, async ({
+    page,
+  }, info) => {
+    await mockMusic(page, { previews: [], saved: [] }, locale);
+    await page.route(`**/api/v1/music/${ALBUM_MBID}`, (route) =>
+      route.fulfill({
+        json: {
+          id: ALBUM_MBID,
+          title: 'Fixture Album',
+          type: 'Album',
+          artist: { id: 'artist-1', name: 'Fixture Artist' },
+          tracks: [
+            {
+              position: 1,
+              name: 'Fixture Song',
+              length: 180000,
+              recordingMbid: 'recording-1',
+              totalListenCount: 1,
+            },
+          ],
+          stats: { totalListenCount: 1 },
+          trackAvailability: { mp3: [], flac: [], elsewhere: [] },
+        },
+      })
+    );
+    await page.goto(testAppPath(`/music/${ALBUM_MBID}`));
+    await expect(
+      page.locator('.trow', { hasText: 'Fixture Song' }).locator('small')
+    ).toHaveText(
+      process.env.LUMEN_ISSUE742_BASELINE === 'true'
+        ? locale === 'fr'
+          ? '1 écoutes'
+          : locale === 'ar'
+            ? '1 استماع'
+            : '1 plays'
+        : singular
+    );
+    await expect(
+      page
+        .getByText(
+          process.env.LUMEN_ISSUE742_BASELINE === 'true'
+            ? locale === 'fr'
+              ? '1 écoutes'
+              : locale === 'ar'
+                ? '1 استماع'
+                : '1 plays'
+            : singular,
+          { exact: true }
+        )
+        .first()
+    ).toBeVisible();
+    if (['desktop', 'iphone'].includes(info.project.name)) {
+      await page.screenshot({
+        path: info.outputPath(`music-${locale}.png`),
+        fullPage: false,
+        animations: 'disabled',
+      });
+    }
+  });
+}
+
 test('an album with every song owned somewhere shows the owned state', async ({
   page,
 }) => {
@@ -2753,6 +2842,53 @@ async function mockPodcasts(
     return route.fulfill({ status: 404, json: { message: 'Not found' } });
   });
 }
+
+test('podcast service status can recover after a temporary error', async ({
+  page,
+}, info) => {
+  const baseline = process.env.LUMEN_PODCAST_STATUS_BASELINE === '1';
+  let statusReads = 0;
+  let recover = false;
+  await mockMusic(page, { previews: [], saved: [] });
+  await mockPodcasts(page, { subscribed: [], downloads: [], auto: [] });
+  await page.route('**/api/v1/podcast/status', (route) => {
+    statusReads += 1;
+    if (!recover) {
+      return route.fulfill({
+        status: 503,
+        json: { message: 'Temporary service outage' },
+      });
+    }
+    return route.fulfill({
+      json: {
+        configured: true,
+        libraryName: 'Podcasts',
+        canManage: true,
+      },
+    });
+  });
+  await page.goto(testAppPath('/podcasts'));
+  await expect(page.getByText('Podcasts could not load')).toBeVisible();
+  const retry = page.getByRole('button', { name: 'Try again' });
+  if (baseline) {
+    await expect(retry).toHaveCount(0);
+  } else {
+    await expect(retry).toBeVisible();
+  }
+  if (['desktop', 'iphone'].includes(info.project.name)) {
+    await page.screenshot({
+      path: info.outputPath(
+        `podcast-status-error-${baseline ? 'baseline' : 'candidate'}.png`
+      ),
+      fullPage: true,
+    });
+  }
+  if (baseline) return;
+  recover = true;
+  await retry.click();
+  await expect(page.getByRole('tab', { name: 'Discover' })).toBeVisible();
+  expect(statusReads).toBeGreaterThan(1);
+});
 
 test('Podcasts is its own section with Discover, search, your shows and activity', async ({
   page,

@@ -41,6 +41,24 @@ const findAxiosError = (error: unknown): AxiosError | undefined => {
   return undefined;
 };
 
+export const getBookOrbitPolicyError = (error: unknown): string | undefined => {
+  const response = findAxiosError(error)?.response;
+  if (response?.status !== 401 && response?.status !== 403) return undefined;
+  const data = response.data as { errorCode?: unknown } | undefined;
+  switch (data?.errorCode) {
+    case 'API_KEYS_DISABLED':
+      return 'BookOrbit has disabled API keys. Check its server settings.';
+    case 'API_KEY_READ_ONLY':
+      return 'BookOrbit requires a read and write API key for this action.';
+    case 'API_KEY_ROUTE_FORBIDDEN':
+      return 'This BookOrbit route does not accept API keys.';
+    case 'APP_ATTEST_REQUIRED':
+    case 'APP_ATTEST_INVALID':
+    case 'APP_ATTEST_KEY_UNKNOWN':
+      return 'This BookOrbit route requires the official app.';
+  }
+};
+
 const getRetryAfterHeader = (error: unknown): string | undefined => {
   let current = error;
   const seen = new Set<object>();
@@ -149,7 +167,12 @@ const getUpstreamTarget = (
   };
 };
 
-export const getRetryAfterMs = (error: unknown): number | undefined => {
+// Immediate retries retain a short wait cap. Cooldown owners can request the
+// full provider deadline with Infinity without blocking a pending request.
+export const getRetryAfterMs = (
+  error: unknown,
+  maxDelayMs = 10_000
+): number | undefined => {
   const value = getRetryAfterHeader(error)?.trim();
   if (!value) {
     return undefined;
@@ -157,13 +180,16 @@ export const getRetryAfterMs = (error: unknown): number | undefined => {
 
   const seconds = Number(value);
   if (Number.isFinite(seconds)) {
-    return seconds >= 0 ? Math.min(seconds * 1000, 10_000) : undefined;
+    const milliseconds = seconds * 1000;
+    return seconds >= 0 && Number.isFinite(milliseconds)
+      ? Math.min(milliseconds, maxDelayMs)
+      : undefined;
   }
 
   const date = Date.parse(value);
   return Number.isNaN(date)
     ? undefined
-    : Math.min(Math.max(date - Date.now(), 0), 10_000);
+    : Math.min(Math.max(date - Date.now(), 0), maxDelayMs);
 };
 
 export const getHttpErrorDetails = (error: unknown): HttpErrorDetails => {
@@ -330,12 +356,14 @@ export const withTransientHttpRetry = async <T>(
     maxAttempts = 2,
     delayMs = 250,
     onRetry,
+    shouldRetry,
     signal,
   }: {
     maxAttempts?: number;
     signal?: GenericAbortSignal;
     delayMs?: number;
     onRetry?: (error: unknown, nextAttempt: number) => void;
+    shouldRetry?: (error: unknown) => boolean;
   } = {}
 ): Promise<T> => {
   let attempt = 1;
@@ -348,7 +376,8 @@ export const withTransientHttpRetry = async <T>(
       if (
         signal?.aborted ||
         attempt >= maxAttempts ||
-        !isTransientHttpError(error)
+        !isTransientHttpError(error) ||
+        shouldRetry?.(error) === false
       ) {
         throw error;
       }

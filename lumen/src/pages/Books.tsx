@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom';
 import { MediaStatus, type BookResult, type Paged } from '../api';
 import { useAuth } from '../auth';
+import { bookFormatServiceEnabled } from '../bookFormats';
 import {
   BookCard,
   GridSkeleton,
@@ -10,7 +11,10 @@ import {
   RailSkeleton,
   Section,
 } from '../components/cards';
-import { useBookRecommendationsAvailable } from '../components/detail';
+import {
+  canUseRequestAccess,
+  useBookRecommendationsAvailable,
+} from '../components/detail';
 import { GenrePicker } from '../components/GenrePicker';
 import {
   PhoneFilterBar,
@@ -18,12 +22,15 @@ import {
   type AppliedFilter,
 } from '../components/PhoneFilters';
 import { Avatar } from '../components/Shell';
+import { useExtras } from '../extras';
+import { canViewFollowing } from '../followPermissions';
 import {
   bookMediaWithLibrary,
   useApi,
   useMissingCovers,
   useOwnedBooks,
   usePaged,
+  usePublicSettings,
 } from '../hooks';
 import { useLumenLocale } from '../i18n';
 import { Icon } from '../icons';
@@ -69,9 +76,8 @@ const SORT_HEADING_KEYS: Record<string, string> = {
   'editions.asc': 'fewestEditionsHeading',
   random: 'random',
 };
-// genres that work for both catalogues: SeerrNG sends the genre to Open Library as a
-// subject: clause (ebooks) and matches it, case-insensitively, against each ChaptarrNG
-// (Hardcover) book's genres (audiobooks), so each is a word or phrase both of them use
+// Browsing sends these genres as Open Library subject clauses. Explicit
+// audiobook title/author/narrator searches match the manager's genres instead.
 const GENRES = [
   'fantasy',
   'science fiction',
@@ -127,8 +133,9 @@ const ROW_MAX = 20;
 const PAGES_PER_LOOK = 5;
 const SCREENFUL = 18;
 
-// Books and Audiobooks share a page with an Ebooks / Audiobooks switch. Both come from
-// ChaptarrNG's (Hardcover) catalogue: SeerrNG's ebook feed is Open Library's random sample.
+// Books and Audiobooks share a page when both formats are configured. Discovery
+// browses Open Library works (with an audio-edition filter for audiobooks);
+// the separate owned row comes from the household's connected library.
 // With nothing in the address the page is a set of rows (like Comics/Manga); each row's
 // "See all" opens the full list with that sort, ?sort= (and ?show=, ?genre=) in the address.
 export default function Books({ format }: { format: 'ebook' | 'audiobook' }) {
@@ -139,6 +146,16 @@ export default function Books({ format }: { format: 'ebook' | 'audiobook' }) {
     user?.permissions
   );
   const { prefs } = usePrefs();
+  const settings = usePublicSettings();
+  const extras = useExtras();
+  const ebookEnabled =
+    extras.ready &&
+    extras.categoryEnabled('ebook') &&
+    bookFormatServiceEnabled(settings, 'ebook');
+  const audiobookEnabled =
+    extras.ready &&
+    extras.categoryEnabled('audiobook') &&
+    bookFormatServiceEnabled(settings, 'audiobook');
   const audio = format === 'audiobook';
   const requestedFormat = p.get('format');
   if (
@@ -222,8 +239,21 @@ export default function Books({ format }: { format: 'ebook' | 'audiobook' }) {
           <Avatar className="avatar ph-only-avatar" />
         </div>
         <div className="toolbar books-links">
+          {canUseRequestAccess(user?.permissions) && (
+            <Link className="btn btn-quiet btn-sm" to="/share">
+              {t('components.Layout.Sidebar.share', 'Share & Identify')}
+            </Link>
+          )}
+          {canViewFollowing(user?.permissions) && (
+            <Link className="btn btn-quiet btn-sm" to="/following">
+              {t('components.Layout.Sidebar.following', 'Following')}
+            </Link>
+          )}
           {bookRecommendations && (
-            <Link className="btn btn-quiet btn-sm" to="/books/recommendations">
+            <Link
+              className="btn btn-quiet btn-sm"
+              to={`/books/recommendations?format=${format}`}
+            >
               {t('lumen.books.recommendations', 'Book Recommendations')}
             </Link>
           )}
@@ -234,26 +264,28 @@ export default function Books({ format }: { format: 'ebook' | 'audiobook' }) {
             {t('lumen.books.findSeries', 'Find a Book Series')}
           </Link>
         </div>
-        <div
-          className="seg wide"
-          role="group"
-          aria-label={t('lumen.books.format', 'Format')}
-        >
-          <Link
-            to={`/books${formatQuery('ebook')}`}
-            aria-current={!audio ? 'page' : undefined}
+        {ebookEnabled && audiobookEnabled && (
+          <div
+            className="seg wide"
+            role="group"
+            aria-label={t('lumen.books.format', 'Format')}
           >
-            <Icon name="book" size="sm" />
-            {t('lumen.books.ebooks', 'Ebooks')}
-          </Link>
-          <Link
-            to={`/audiobooks${formatQuery('audiobook')}`}
-            aria-current={audio ? 'page' : undefined}
-          >
-            <Icon name="headphones" size="sm" />
-            {t('lumen.books.audiobooks', 'Audiobooks')}
-          </Link>
-        </div>
+            <Link
+              to={`/books${formatQuery('ebook')}`}
+              aria-current={!audio ? 'page' : undefined}
+            >
+              <Icon name="book" size="sm" />
+              {t('lumen.books.ebooks', 'Ebooks')}
+            </Link>
+            <Link
+              to={`/audiobooks${formatQuery('audiobook')}`}
+              aria-current={audio ? 'page' : undefined}
+            >
+              <Icon name="headphones" size="sm" />
+              {t('lumen.books.audiobooks', 'Audiobooks')}
+            </Link>
+          </div>
+        )}
         <Link
           className="search search-ph"
           to={`/search?f=${audio ? 'audio' : 'ebook'}`}

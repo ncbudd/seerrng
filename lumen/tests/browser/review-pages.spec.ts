@@ -1,6 +1,6 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
-import { openPhoneSections } from './phoneSections';
 import { openMoreActions } from './discoveryFilters';
+import { openPhoneSections } from './phoneSections';
 import { testAppPath as mountedTestAppPath } from './testAppPath';
 
 const testMount = process.env.LUMEN_TEST_MOUNT === '/lumen' ? '/lumen' : '';

@@ -221,9 +221,13 @@ export default function VideoRatings({
             type="button"
             className="chip"
             aria-expanded={false}
-            aria-label={t('lumen.videoRating.showAll', 'Show all {count} ratings', {
-              count: ratings.length,
-            })}
+            aria-label={t(
+              'lumen.videoRating.showAll',
+              'Show all {count} ratings',
+              {
+                count: ratings.length,
+              }
+            )}
             onClick={() => setAllRatings(true)}
           >
             +{ratings.length - RATINGS_PREVIEW}

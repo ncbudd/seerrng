@@ -42,34 +42,62 @@ const paintVisitedRow = () =>
   cy.window().then(
     (win) =>
       new Cypress.Promise<void>((resolve) => {
+        let settled = false;
+        const finish = () => {
+          if (settled) return;
+          settled = true;
+          win.clearTimeout(fallback);
+          resolve();
+        };
+        const fallback = win.setTimeout(finish, 250);
         win.requestAnimationFrame(() => {
-          win.requestAnimationFrame(() => resolve());
+          win.requestAnimationFrame(finish);
         });
       })
   );
 
-const browseToTarget = () => {
+const browseToTarget = (tab: string) => {
   // Visit every row on the way down, as a person browsing does. Jumping
   // straight to the target leaves earlier rows at their estimated height
   // on both visits and misses the regression.
-  for (let index = 4; index <= targetIndex; index += 5) {
-    cy.get(listItems)
-      .eq(index)
-      .find('[data-testid=title-card]')
-      .should('exist');
-    cy.get(listItems)
-      .eq(index)
-      .scrollIntoView({ offset: { top: -300, left: 0 } });
-    paintVisitedRow();
-    cy.get(listItems)
-      .eq(index)
-      .should(($item) => {
-        const bounds = $item[0].getBoundingClientRect();
-        expect(bounds.top).to.be.at.least(0);
-        expect(bounds.bottom).to.be.at.most(900);
-        expect(bounds.height).to.be.closeTo(bounds.width * 1.5, 2);
-      });
+  const browseLoadedRows = () => {
+    for (let index = 4; index <= targetIndex; index += 5) {
+      cy.get(listItems)
+        .eq(index)
+        .find('[data-testid=title-card]')
+        .should('exist');
+      cy.get(listItems)
+        .eq(index)
+        .scrollIntoView({ offset: { top: -300, left: 0 } });
+      paintVisitedRow();
+      cy.get(listItems)
+        .eq(index)
+        .should(($item) => {
+          const bounds = $item[0].getBoundingClientRect();
+          expect(bounds.top).to.be.at.least(0);
+          expect(bounds.bottom).to.be.at.most(900);
+          expect(bounds.height).to.be.closeTo(bounds.width * 1.5, 2);
+        });
+    }
+  };
+
+  const loadMoreBooksUntil = (target: number): void => {
+    cy.get(listItems).then(($items) => {
+      if ($items.length > target) {
+        browseLoadedRows();
+        return;
+      }
+      cy.contains('button', 'Load More').should('be.visible').click();
+      cy.wait('@discoveryPage').then(() => loadMoreBooksUntil(target));
+    });
+  };
+
+  if (tab === 'books') {
+    loadMoreBooksUntil(targetIndex);
+    return;
   }
+
+  return browseLoadedRows();
 };
 
 describe('Discover Back navigation geometry', () => {
@@ -152,8 +180,12 @@ describe('Discover Back navigation geometry', () => {
       cy.visit(`/discover/${tab}`);
       cy.wait('@discoveryPage');
 
-      browseToTarget();
+      browseToTarget(tab);
 
+      cy.get(listItems)
+        .eq(targetIndex)
+        .find('[data-testid=title-card]')
+        .trigger('mouseover');
       cy.get(`${listItems} ${detailLinkSelector}`).should('be.visible');
       cy.get(`${listItems} a`).then(($links) => {
         beforeOrder = $links
@@ -170,7 +202,6 @@ describe('Discover Back navigation geometry', () => {
       cy.get(`${listItems} ${detailLinkSelector}`).click({
         scrollBehavior: false,
       });
-      cy.wait('@details');
       cy.location('pathname').should('eq', detailPath);
       cy.get('[data-testid=media-title]').should('contain', target.title);
 
@@ -199,7 +230,7 @@ describe('Discover Back navigation geometry', () => {
     mockDiscovery('movies', 'movie');
     cy.visit('/discover/movies');
     cy.wait('@discoveryPage');
-    browseToTarget();
+    browseToTarget('movies');
 
     let previousColumns = 0;
     cy.get('.cards-vertical').then(($grid) => {

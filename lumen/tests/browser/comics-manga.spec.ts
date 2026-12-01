@@ -1059,6 +1059,33 @@ test('hovering a card offers Request and Choose edition', async ({
   await expect(card.locator('.glyph')).toHaveAttribute('title', 'Requested');
 });
 
+for (const locale of ['en', 'fr', 'ar'] as const) {
+  test(`comic quick-request action is localized in ${locale}`, async ({
+    page,
+  }, info) => {
+    test.skip(!hoverable(info.project.name), 'needs a mouse');
+    const labels = { en: 'Request', fr: 'Demander', ar: 'طلب' } as const;
+    const isBaseline = process.env.LUMEN_COMICS_BASELINE === 'true';
+    const expected = isBaseline ? 'Request' : labels[locale];
+    await fixtures(page, { browse: [chainsaw()], locale });
+    await page.goto(mountedTestAppPath('/comics?type=manga'));
+    const card = page.locator('.comic-grid .poster').first();
+    await card.hover();
+    await expect(
+      card.getByRole('button', { name: expected, exact: true })
+    ).toBeVisible();
+    const captureDirectory = process.env.LUMEN_COMICS_CAPTURE;
+    if (captureDirectory && info.project.name === 'desktop') {
+      const { mkdirSync } = await import('node:fs');
+      mkdirSync(captureDirectory, { recursive: true });
+      await page.screenshot({
+        path: `${captureDirectory}/${isBaseline ? 'baseline' : 'candidate'}-${locale}-desktop.png`,
+        fullPage: true,
+      });
+    }
+  });
+}
+
 test('comic shelves localize their scroll and edition controls', async ({
   page,
 }, info) => {
@@ -1637,5 +1664,90 @@ for (const width of [360, 768]) {
       );
       expect(overflow).toBeLessThanOrEqual(0);
     }
+  });
+}
+
+for (const locale of [
+  {
+    tag: 'en',
+    comics: 'Comics',
+    publisher: 'Publisher',
+    startYear: 'Start year',
+    minIssues: 'Min issues',
+    maxIssues: 'Max issues',
+    apply: 'Apply filters',
+    search: 'Search Comics',
+  },
+  {
+    tag: 'fr',
+    comics: 'BD',
+    publisher: 'Éditeur',
+    startYear: 'Année de début',
+    minIssues: 'Nombre min. de numéros',
+    maxIssues: 'Nombre max. de numéros',
+    apply: 'Appliquer des filtres',
+    search: 'Rechercher des BD',
+  },
+  {
+    tag: 'ar',
+    comics: 'قصص مصورة',
+    publisher: 'الناشر',
+    startYear: 'سنة البدء',
+    minIssues: 'الحد الأدنى للأعداد',
+    maxIssues: 'الحد الأقصى للأعداد',
+    apply: 'تطبيق عوامل التصفية',
+    search: 'البحث عن القصص المصوّرة',
+  },
+]) {
+  test(`comic discovery filters use the ${locale.tag} catalog`, async ({
+    page,
+  }, info) => {
+    await fixtures(page, { locale: locale.tag });
+    await page.goto(mountedTestAppPath('/comics?catalog=1'));
+
+    await expect(page.locator('html')).toHaveAttribute('lang', locale.tag);
+    // phones keep the catalogue filters in the Filters sheet
+    await openDiscoveryFilters(page);
+    await expect(page.getByLabel(locale.publisher)).toBeVisible();
+    await expect(page.getByLabel(locale.startYear)).toBeVisible();
+    await expect(page.getByLabel(locale.minIssues)).toBeVisible();
+    await expect(page.getByLabel(locale.maxIssues)).toBeVisible();
+    await expect(page.getByText(locale.apply, { exact: true })).toBeVisible();
+    await expect(page.getByText(locale.search, { exact: true })).toBeVisible();
+
+    const geometry = await page.locator('.range-filter').evaluate((form) => {
+      const bounds = (element: Element) => {
+        const rect = element.getBoundingClientRect();
+        return { left: rect.left, right: rect.right, width: rect.width };
+      };
+      return {
+        viewport: window.innerWidth,
+        document: document.documentElement.scrollWidth,
+        form: bounds(form),
+        fields: Array.from(form.querySelectorAll('.sel'), bounds),
+      };
+    });
+    expect(geometry.document).toBeLessThanOrEqual(geometry.viewport);
+    expect(geometry.fields.every((field) => field.width > 0)).toBe(true);
+    expect(
+      geometry.fields.every(
+        (field) =>
+          field.left >= geometry.form.left - 1 &&
+          field.right <= geometry.form.right + 1
+      )
+    ).toBe(true);
+
+    const captureDirectory = process.env.LUMEN_PARITY_CAPTURE_DIR;
+    if (captureDirectory && ['desktop', 'iphone'].includes(info.project.name))
+      await page.screenshot({
+        path: `${captureDirectory}/${locale.tag}-${info.project.name}.png`,
+        fullPage: true,
+        animations: 'disabled',
+      });
+
+    await page.goto(mountedTestAppPath('/comics'));
+    await expect(
+      page.getByRole('button', { name: locale.comics, exact: true })
+    ).toBeVisible();
   });
 }

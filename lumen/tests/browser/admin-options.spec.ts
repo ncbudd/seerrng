@@ -1,5 +1,5 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
-import { openSections } from './discoveryFilters';
+import { openDiscoveryFilters, openSections } from './discoveryFilters';
 import { openPhoneSections } from './phoneSections';
 
 // Family-install feedback: plain sign-in form, 4K-only library glyphs, server and
@@ -104,6 +104,8 @@ async function fixtures(
     else if (path === '/request')
       json = { pageInfo: { pages: 1, results: 0 }, results: [] };
     else if (path === '/request/count') json = { total: 0 };
+    else if (/^\/user\/\d+\/settings\/main$/.test(path))
+      json = { enabledMediaCategories: {} };
     else if (/^\/user\/\d+\/quota$/.test(path)) json = {};
     else if (!path.startsWith('/auth/')) {
       status = 404;
@@ -118,6 +120,7 @@ async function quickRequest(page: Page, title: string) {
   const poster = page.locator('.poster', { hasText: title }).first();
   await poster.scrollIntoViewIfNeeded();
   await poster.hover();
+  await settleVisuals(page);
   await poster
     .getByRole('button', { name: /^Request/ })
     .filter({ visible: true })
@@ -285,6 +288,8 @@ test('Search hides disabled scopes and does not query their catalogs', async ({
         mediaServerType: 2,
         mediaServerLogin: true,
         localLogin: true,
+        ebookServiceEnabled: false,
+        audiobookServiceEnabled: true,
         enabledMediaCategories: {
           movie: true,
           tv: true,
@@ -297,6 +302,7 @@ test('Search hides disabled scopes and does not query their catalogs', async ({
           game: true,
           adult: true,
         },
+        lumenPreferences: { showBooks: true },
       },
     })
   );
@@ -315,6 +321,7 @@ test('Search hides disabled scopes and does not query their catalogs', async ({
           game: true,
           adult: true,
         },
+        lumenPreferences: { showBooks: true },
       },
     })
   );
@@ -985,6 +992,99 @@ test('disabled personal categories do not mount optional catalog pages or fetch 
   }
   expect(catalogReads).toEqual([]);
 });
+
+for (const locale of ['en', 'fr', 'ar'] as const) {
+  test(`server-disabled optional categories localize in ${locale}`, async ({
+    page,
+  }, info) => {
+    const isBaseline = process.env.LUMEN_EXTRA_GATE_BASELINE === 'true';
+    const categories = [
+      { path: '/music', en: 'Music', fr: 'Musique', ar: 'الموسيقى' },
+      {
+        path: '/comics',
+        en: 'Comics/Manga',
+        fr: 'BD/Manga',
+        ar: 'قصص مصورة/مانغا',
+      },
+      { path: '/magazines', en: 'Magazines', fr: 'Magazines', ar: 'المجلات' },
+      { path: '/games', en: 'Games', fr: 'Jeux', ar: 'ألعاب' },
+      { path: '/sports', en: 'Sports', fr: 'Sports', ar: 'الرياضة' },
+      { path: '/adult', en: 'Adult', fr: 'Adulte', ar: 'للبالغين' },
+    ] as const;
+    const expected = (english: string, french: string, arabic: string) =>
+      isBaseline
+        ? english
+        : locale === 'en'
+          ? english
+          : locale === 'fr'
+            ? french
+            : arabic;
+    await fixtures(page);
+    await page.route('**/api/v1/user/1/settings/main', (route) =>
+      route.fulfill({ json: { locale } })
+    );
+    for (const category of categories) {
+      await page.goto(testAppPath(category.path));
+      const name = expected(category.en, category.fr, category.ar);
+      await expect(
+        page.getByRole('heading', { name, exact: true })
+      ).toBeVisible();
+      const notice = page.locator('.empty');
+      await expect(
+        page.getByText(
+          isBaseline
+            ? `${category.en} is turned off on this server`
+            : locale === 'en'
+              ? `${category.en} is turned off on this server.`
+              : locale === 'fr'
+                ? `La catégorie ${category.fr} est désactivée sur ce serveur.`
+                : `تم إيقاف فئة ${category.ar} على هذا الخادم.`,
+          { exact: true }
+        )
+      ).toBeVisible();
+      await expect(notice).toContainText(
+        expected(
+          isBaseline
+            ? 'An admin can turn it on in SeerrNG under Settings › General › Media categories.'
+            : 'An admin can enable it in SeerrNG under Settings › General › Media categories.',
+          'Un administrateur peut l’activer dans SeerrNG sous Paramètres › Général › Catégories de médias.',
+          'يمكن للمسؤول تفعيلها في SeerrNG ضمن الإعدادات › عام › فئات الوسائط.'
+        )
+      );
+      await expect(
+        page.getByRole('link', {
+          name: expected(
+            'Back to Discover',
+            'Retour à Découvrir',
+            'العودة إلى الاستكشاف'
+          ),
+          exact: true,
+        })
+      ).toBeVisible();
+      await expect(
+        page.getByRole('link', {
+          name: expected(
+            'open full SeerrNG',
+            'ouvrir SeerrNG en entier',
+            'فتح واجهة SeerrNG كاملة'
+          ),
+          exact: true,
+        })
+      ).toBeVisible();
+      if (
+        category.path === '/music' &&
+        ['desktop', 'iphone'].includes(info.project.name)
+      ) {
+        await page.screenshot({
+          path: info.outputPath(
+            `disabled-music-${isBaseline ? 'baseline' : 'candidate'}.png`
+          ),
+          fullPage: true,
+        });
+      }
+    }
+  });
+}
 
 test('failed personal category settings block category data until retried', async ({
   page,
@@ -1773,6 +1873,7 @@ test('a stale failed page cannot block a newly selected filter', async ({
   });
   await page.goto(testAppPath('/movies'));
   await oldRequest;
+  await openDiscoveryFilters(page);
   await page
     .getByRole('combobox', { name: 'Sort', exact: true })
     .selectOption('vote_average.desc');
@@ -3045,6 +3146,14 @@ test('Everyone shows more on request and filters by status', async ({
 }) => {
   await fixtures(page, { permissions: 2 });
   await requestRoutes(page);
+  await page.route(/\/api\/v1\/request\/status\/users(?:\?|$)/, (route) =>
+    route.fulfill({
+      json: {
+        results: [{ id: 5, displayName: 'Sam' }],
+        pageInfo: { page: 1, pages: 1, results: 1 },
+      },
+    })
+  );
   const asked: string[] = [];
   const many = Array.from({ length: 45 }, (_, i) => ({
     ...waitingRequest,
@@ -3080,11 +3189,29 @@ test('Everyone shows more on request and filters by status', async ({
   await expect(filters.getByRole('button', { name: /Waiting/ })).toContainText(
     '1'
   );
+  await expect(
+    page.getByRole('button', { name: 'Retry Loading Users' })
+  ).toHaveCount(0);
+  await openDiscoveryFilters(page);
+  await expect(page.getByLabel('Requester')).toContainText('Sam');
+  if ((page.viewportSize()?.width ?? 1440) < 700) {
+    await page.locator('.sheet-scrim').click({ position: { x: 1, y: 1 } });
+  }
+  const capture = process.env.LUMEN_REQUEST_FILTER_CAPTURE;
+  if (capture) {
+    await page.screenshot({
+      path: `${capture}-${test.info().project.name}.png`,
+      fullPage: true,
+    });
+  }
   await filters.getByRole('button', { name: /Failed/ }).click();
   await expect(page).toHaveURL(/show=failed/);
   await expect(page.getByText('Nothing here')).toBeVisible();
   // pages of at most 15 keep SeerrNG's per-response availability check complete
   expect(asked).toContain('failed:0:15');
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth)
+  ).toBeLessThanOrEqual(test.info().project.use.viewport?.width ?? 1440);
 });
 
 test('a temporary configured game probe failure keeps that platform and Retry reachable', async ({

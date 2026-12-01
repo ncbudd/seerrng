@@ -25,6 +25,9 @@ import {
 import { runWithConfigurationAdmission } from '@server/lib/configurationAdmission';
 import DiscordAgent from '@server/lib/notifications/agents/discord';
 import { Permission } from '@server/lib/permissions';
+import requestAdmissionCoordinator, {
+  RequestAdmissionCoordinator,
+} from '@server/lib/requestAdmission';
 import { plexFullScanner } from '@server/lib/scanners/plex';
 import {
   getSettings,
@@ -34,6 +37,7 @@ import {
 } from '@server/lib/settings';
 import { runUserSecurityMutation } from '@server/lib/userSecurityMutation';
 import { setupTestDb } from '@server/test/db';
+import { FakeAdvisoryDatabase } from '@server/test/fakeAdvisoryDatabase';
 import { isSafeHttpUrl } from '@server/utils/security';
 import type { Express } from 'express';
 import express from 'express';
@@ -149,6 +153,27 @@ afterEach(() => {
 });
 
 describe('Settings route input validation', () => {
+  it('stores a validated default interface design', async () => {
+    for (const defaultInterfaceTheme of [
+      'seerrOrig',
+      'seerrNGJ',
+      'persiusNG',
+    ]) {
+      const response = await request(app)
+        .post('/settings/main')
+        .send({ defaultInterfaceTheme });
+      assert.equal(response.status, 200);
+      assert.equal(
+        getSettings().main.defaultInterfaceTheme,
+        defaultInterfaceTheme
+      );
+    }
+    const invalid = await request(app)
+      .post('/settings/main')
+      .send({ defaultInterfaceTheme: 'unknown' });
+    assert.equal(invalid.status, 400);
+  });
+
   it('persists an explicit frontend and rejects unsafe or missing companion URLs', async () => {
     for (const defaultFrontend of ['native', 'lumen', 'external']) {
       const response = await request(app)
@@ -1778,6 +1803,21 @@ describe('Settings route input validation', () => {
     }
   });
 
+  it('saves the recurring transport warning visibility separately from required guidance', async () => {
+    const settings = getSettings();
+    const original = structuredClone(settings.network);
+    try {
+      const response = await request(app)
+        .post('/settings/network')
+        .send({ tls: { showLoginTransportWarning: false } });
+      assert.equal(response.status, 200);
+      assert.equal(settings.network.tls.showLoginTransportWarning, false);
+      assert.equal(settings.network.tls.showProvidedCertificateNotice, true);
+    } finally {
+      settings.network = original;
+    }
+  });
+
   it('validates persisted HTTPS listener settings', () => {
     const settings = getSettings();
     const invalid = parseTlsSettingsBody(
@@ -3234,6 +3274,59 @@ describe('Settings route input validation', () => {
     );
     assert.strictEqual(run.status, 200);
     assert.strictEqual(invoked, true);
+  });
+
+  it('detaches manually invoked jobs from the authorized route admission', async () => {
+    const database = new FakeAdvisoryDatabase();
+    const coordinator = new RequestAdmissionCoordinator(
+      database.createDataSource(),
+      true,
+      1
+    );
+    mock.method(
+      requestAdmissionCoordinator,
+      'run',
+      coordinator.run.bind(coordinator)
+    );
+    mock.method(
+      requestAdmissionCoordinator,
+      'runOutsideContext',
+      coordinator.runOutsideContext.bind(coordinator)
+    );
+    let resume!: () => void;
+    const paused = new Promise<void>((resolve) => {
+      resume = resolve;
+    });
+    let jobRun: Promise<void> | undefined;
+    let completed = false;
+    scheduledJobs.push({
+      id: 'download-recovery',
+      name: 'Download Recovery',
+      type: 'process',
+      interval: 'minutes',
+      cronSchedule: '* * * * *',
+      job: {
+        invoke: () => {
+          jobRun = (async () => {
+            await paused;
+            await requestAdmissionCoordinator.run(['scan-item'], async () => {
+              completed = true;
+            });
+          })();
+        },
+        nextInvocation: () => null,
+      } as never,
+    });
+
+    const response = await request(app).post(
+      '/settings/jobs/download-recovery/run'
+    );
+    resume();
+    await jobRun;
+
+    assert.equal(response.status, 200);
+    assert.equal(completed, true);
+    assert.equal(database.connections, 2);
   });
 
   it('does not invoke a job that already reports running', async () => {

@@ -16,7 +16,7 @@ export default function TvCollectionLinks({ id }: { id: number }) {
         <Icon name="chev" size="sm" />
         {t('lumen.tv.collections.title', 'Series Collections')}
       </summary>
-      {(
+      {
         <div className="toolbar">
           {data.collections.map((group) => (
             <Link
@@ -28,7 +28,7 @@ export default function TvCollectionLinks({ id }: { id: number }) {
             </Link>
           ))}
         </div>
-      )}
+      }
     </details>
   );
 }

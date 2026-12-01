@@ -1,9 +1,395 @@
+### Show viewer-owned TV availability per episode (2026-11-27)
+
+Lumen previously applied a viewer's season-level request coverage to every
+episode in that season. A request for selected episodes could therefore make
+unrequested episodes look like the viewer's own media, and hide mode could
+suppress the viewer's own episode. The authenticated media response now carries
+per-episode request coverage by quality for approved or completed requests
+belonging to that viewer. Lumen uses that narrow coverage for episode labels;
+whole-series and whole-season requests still cover their matching episodes.
+Requester identity is not returned, and request coverage does not claim to
+describe media-server access. Older servers without episode coverage keep the
+season-level fallback.
+
+The focused server coverage test passes 4/4. The Lumen detail workflow passes
+4/4 across desktop, iPhone, Android, and tablet. Matched baseline/candidate
+captures at desktop and iPhone were inspected in both shared-availability
+modes; only the episode labels change. The standalone Lumen production build
+passes. Fixture browser responses do not verify a live household media server.
+Evidence is retained at
+`/mnt/disks/scratch/task-deliverables/seerrng-lumen-episode-coverage-20261127/`.
+
+release-note: `release-notes/lumen-episode-ownership-availability.md`
+
+Download Client Settings previously used the ordinary save-failure feedback
+when an acknowledged update could not be confirmed by readback. It now reports
+that confirmation is unavailable and keeps the edited interval and client fields
+for retry. A successful response whose fields do not match the requested values
+is also reported as unconfirmed. Confirmation copy is localized in English,
+French, and Arabic.
+
+The focused workflow passes 12/12 across the three locales and desktop, iPhone,
+Android, and tablet projects. It simulates a successful update followed by a 503
+readback, verifies the form retains the draft and keeps the redacted credential
+out of the payload, then retries and confirms persistence. Standalone Lumen and
+bundled Lumen production builds pass; i18n checks pass. Matched baseline and
+candidate screenshots at desktop and iPhone show the feedback text change while
+controls remain in place; the French desktop/phone and Arabic phone states were
+also inspected. Fixture API responses do not verify live download-client
+connectivity or saved persistence. Evidence is retained at
+`/mnt/disks/scratch/task-deliverables/seerrng-lumen-download-clients-readback-20261127/`.
+
+release-note: `release-notes/lumen-download-client-readback.md`
+
+### Distinguish notification saves from failed readback (2026-11-27)
+
+Instance notification settings previously displayed the ordinary save-failure
+message when a channel accepted a settings update but the follow-up read failed.
+They now report that persistence could not be confirmed and preserve the draft
+for retry. Confirmation feedback is localized in English, French, and Arabic.
+
+The full notification administration browser suite passes 28/28 across desktop,
+iPhone, Android, and tablet. The email workflow verifies rejected writes remain
+distinct from an acknowledged write followed by a 503, then retries and confirms
+the saved state; existing channel, redacted-secret, test-send, and navigation
+checks also pass. The standalone Lumen production build passes. API responses
+are fixtures; live notification delivery and persistence remain unverified. No
+layout or styles changed.
+
+release-note: `release-notes/lumen-notification-readback-errors.md`
+
+### Distinguish recognition saves from failed readback (2026-11-27)
+
+Share and Image Recognition administration previously surfaced the raw API
+error when the write succeeded but the saved-settings read failed. It now uses
+a dedicated confirmation message and preserves the edited values and pending
+credential action for retry. Confirmation copy is localized in English, French,
+and Arabic.
+
+The existing recognition workflow browser test passes 24/24 across the three
+locales and desktop, iPhone, Android, and tablet projects. It simulates an
+acknowledged write followed by a 503 readback, then verifies retry, saved-key
+redaction and removal, and non-administrator access behavior. Standalone Lumen
+and full SeerrNG production builds pass. Captures show the retained draft and
+confirmation feedback at desktop and iPhone sizes; no styles changed. Fixture
+API responses do not verify live authorization or persistence. Evidence is
+retained at
+`/mnt/disks/scratch/task-deliverables/seerrng-lumen-recognition-readback-20261127/`.
+
+release-note: `release-notes/lumen-recognition-readback-errors.md`
+
+### Distinguish administration saves from failed readback (2026-11-27)
+
+General Settings, Connection Hosts, and Discovery Integrations previously reported
+a save failure when the server acknowledged the write but the follow-up settings
+read failed. They now report that persistence could not be confirmed, preserve
+the edited values, and allow a retry. Discovery Integrations has localized
+confirmation feedback in English, French, and Arabic.
+
+The focused browser suite passes 12/12 in standalone Lumen and 12/12 through
+the production Express `/lumen/` mount across desktop, iPhone, Android, and
+tablet. It simulates an acknowledged write followed by a 503 readback, then
+verifies that retry confirms the saved value. Matched baseline/candidate captures
+at desktop and iPhone sizes show the feedback change without shifting the
+controls. API responses are fixtures; live administrator authorization and
+persistence remain unverified. Evidence is retained at
+`/mnt/disks/scratch/task-deliverables/seerrng-lumen-admin-save-readback-20261127/`.
+
+release-note: `release-notes/lumen-admin-save-readback-errors.md`
+
 # Lumen workflow parity
+
+### Restore missing static translations in Lumen catalogs (2026-11-27)
+
+A source scan of 4,637 static Lumen translation calls found 37 keys missing
+from both the French and Arabic generated catalogs. Most already had translated
+values in SeerrNG's locale sources, but were omitted from
+`lumen/i18n-keys.json`, so Lumen silently displayed its English fallback. The
+keys are now included in Lumen's generated catalogs. French and Arabic
+translations were added for the one availability label missing from those
+source catalogs, and Lumen overrides improve the Comics discovery indexing,
+ComicVine setup, and search copy.
+
+The Lumen catalog generator now rejects static `t('key', ...)` calls missing
+from `lumen/i18n-keys.json`. The focused Comics browser cases pass 12/12 in
+standalone Lumen and another 12/12 against the compiled bundle served through
+SeerrNG's `mountLumenFrontend` Express middleware at `/lumen/`. Both runs cover
+English, French, and Arabic on desktop, iPhone, Android, and tablet and verify
+the catalog filters, search action, localized comic-type control, and absence
+of document-width overflow. English, French, and Arabic candidates were
+captured at desktop and iPhone sizes; controls remain within the existing card
+and the saved locale does not change layout owners. Screenshots are retained at
+`/mnt/disks/scratch/task-deliverables/seerrng-lumen-localization-catalog-20261127/screenshots/`.
+Standalone and bundled production builds pass. Fixture responses do not
+exercise live catalog data.
+
+release-note: `release-notes/lumen-static-translation-coverage.md`
+
+### Distinguish category save from readback failure (2026-11-27)
+
+Instance-wide and default-user category forms already verified successful
+readback, but a failed GET after an acknowledged POST was reported as a save
+failure. They now report that persistence could not be confirmed, retain the
+category draft, and allow retry. This distinguishes an uncertain saved state
+from a rejected write without changing category permissions or payloads.
+
+The focused browser suite passes 8/8 in standalone Lumen and 8/8 through the
+production Express `/lumen/` mount across desktop, iPhone, Android, and tablet.
+It simulates an acknowledged write followed by a 503 readback, then verifies
+that a retry confirms persistence. Matched baseline/candidate captures at
+desktop (1440 × 900) and iPhone 13 (390 × 844) show only the feedback text
+changing; category controls and retry placement remain unchanged. The API and
+storage are fixtures; live administrator authorization and persistence remain
+unverified. Evidence is retained at
+`/mnt/disks/scratch/task-deliverables/seerrng-lumen-category-readback-20261127/`.
+
+release-note: `release-notes/lumen-category-readback-retry.md`
+
+### Confirm default request quotas and permissions from saved settings (2026-11-27)
+
+Default request quotas and new-user permissions previously treated the settings
+POST response as proof of persistence. Both flows now make a no-store read of
+the saved settings and report success only when the edited values match the
+readback. A stale or unavailable readback keeps the quota draft or permission
+selection available for retry and reports that persistence could not be
+confirmed.
+
+The focused browser cases pass 8/8 across desktop, iPhone, Android, and tablet
+through SeerrNG's compiled `mountLumenFrontend` Express middleware at `/lumen/`.
+Existing quota, default-permission, and instance-policy regression cases pass
+12/12 through the same production mount. The Lumen production build passes.
+Matched desktop and iPhone captures show the existing form geometry and
+placement unchanged: confirmed saves retain the success message, while stale
+readbacks retain the draft and show the existing confirmation error. Fixtures
+simulate a server that acknowledges a write before it persists; live server
+storage and administrator authorization remain unverified. No layout or styles
+changed.
+
+Evidence is retained at
+`/mnt/disks/scratch/task-deliverables/seerrng-lumen-defaults-readback-20261127/`.
+
+release-note: `release-notes/lumen-confirm-request-defaults.md`
+
+### Cover Soulseek and ReadMeABook administration workflows (2026-11-27)
+
+Added browser acceptance for the previously untested Lumen request-service
+administration pages. The Soulseek case verifies that testing draft credentials
+does not save them, that save persists the API key without exposing it in the
+readback, and that the saved state is confirmed. The ReadMeABook case simulates
+an approval whose first status read is stale, then verifies that the explicit
+status retry confirms the update without submitting a second approval.
+
+Both cases pass across desktop, iPhone, Android, and tablet in standalone Lumen
+and against the compiled production assets served through SeerrNG's
+`mountLumenFrontend` Express middleware at `/lumen/` (8/8 per deployment).
+These tests use fixture API responses; live Soulseek and ReadMeABook operations
+remain unverified. No runtime UI behavior changed.
+
+Evidence is retained at
+`/mnt/disks/scratch/task-deliverables/seerrng-lumen-admin-request-services-20261127/`.
+
+release-note: none (test coverage only)
+
+### Verify release-calendar destinations across media types (2026-11-27)
+
+Expanded the release-calendar browser fixture to assert direct detail links for
+music albums, comics, magazines, and retro games alongside its existing movie,
+series, and audiobook cases. The calendar already supported these sources; this
+closes a regression-coverage gap without changing runtime behavior.
+
+The selected-interval, permission-scope, failure-retry, and detail-destination
+cases pass 8/8 across desktop, iPhone, Android, and tablet in standalone
+preview, and 8/8 against the production bundle through SeerrNG's compiled
+`mountLumenFrontend` Express middleware at `/lumen/`. The fixture verifies
+encoded comic and magazine identifiers plus the correct software category
+route. It does not make live release-provider calls or change the rendered UI.
+Evidence is retained at
+`/mnt/disks/scratch/task-deliverables/seerrng-lumen-calendar-route-audit-20261127/`.
+
+release-note: none (test coverage only)
+
+### Retry podcast service-status recovery (2026-11-27)
+
+When the podcast service-status endpoint failed before returning configuration,
+Lumen displayed the error without a way to retry. The status error now includes
+the shared localized Retry action and reloads the same status check; podcast
+configuration and account permissions remain unchanged.
+
+The focused browser regression passes 4/4 on desktop, iPhone, Android, and
+tablet. It reproduces a temporary 503, retries, and verifies the configured
+podcast sections return. The production Lumen build passes. The full
+podcast-focused suite passes 32/32 against the production bundle through
+SeerrNG's compiled `mountLumenFrontend` Express middleware at `/lumen/`. Matched
+baseline and candidate error-state renders were inspected at desktop and iPhone
+sizes; the action sits below the error text and stays within the existing
+panel. Evidence is retained at
+`/mnt/disks/scratch/task-deliverables/seerrng-lumen-podcast-status-recovery-20261127/`.
+The endpoint is fixture-backed; live Audiobookshelf availability remains
+unverified.
+
+release-note: `release-notes/lumen-podcast-status-retry.md`
+
+### Localize server-disabled category recovery (2026-11-27)
+
+When the server disables an optional category, its Lumen recovery page now
+localizes the category name, disabled notice, administrator guidance, and
+Discover/full-SeerrNG links in English, French, and Arabic. The behavior is
+covered for music, comics, magazines, games, sports, and adult categories;
+provider-specific podcast availability is a separate flow and is not included.
+
+The focused browser matrix passes 12/12 across the three locales and desktop,
+iPhone, Android, and tablet projects. Matched French desktop and iPhone and
+Arabic desktop and iPhone renders were inspected; copy wraps within the existing
+recovery panel and controls remain visible. The production Lumen build passes.
+Evidence is retained at
+`/mnt/disks/scratch/task-deliverables/seerrng-lumen-extra-gate-localization-20261127/`.
+The server settings and authenticated state are fixtures, so live server
+configuration and account behavior remain unverified.
+
+release-note: `release-notes/lumen-disabled-category-recovery-localization.md`
+
+### Localize reader-library links (2026-11-27)
+
+Reader Delivery links on book, audiobook, comic, and magazine details now use
+localized library names and action copy in English, French, and Arabic. The
+configured Grimmory or BookOrbit hostname, safe-URL checks, and external-link
+attributes are unchanged.
+
+The focused browser matrix passes 96/96 across the four media targets, three
+locales, and desktop, iPhone, Android, and tablet projects. It verifies both
+the safe destination and omission of credential-bearing reader URLs. The
+production Lumen build passes. Evidence is retained at
+`/mnt/disks/scratch/task-deliverables/seerrng-lumen-reader-link-localization-20261127/`.
+Provider settings and live reader behavior are fixture-backed.
+
+release-note: `release-notes/lumen-reader-library-link-localization.md`
+
+### Localize comic-card quick requests (2026-11-27)
+
+Comic discovery cards now use Lumen's existing localized “Request” action in
+the hover quick-action row. Edition selection and request submission remain
+unchanged.
+
+The focused browser case passes in English, French, and Arabic on desktop.
+Matched baseline and candidate card captures show identical card and control
+geometry, with the French action label fitting its existing button. The fixture
+does not submit a request or verify live service authorization. Evidence is
+retained at
+`/mnt/disks/scratch/task-deliverables/seerrng-lumen-comic-request-localization-20261127/`.
+
+release-note: `release-notes/lumen-comic-card-request-localization.md`
+
+### Localize My Games removal controls (2026-11-27)
+
+The private game-library editor now localizes “Remove Game” and its
+confirmation action through the existing English, French, and Arabic catalog
+entries. The confirmation remains an explicit second step; this change does not
+alter deletion behavior.
+
+The focused browser case passes 12/12 across the three locales and four
+viewport projects. Matched baseline and candidate captures at desktop and
+iPhone sizes show the same editor and confirmation state with only the action
+label translated. Evidence is retained at
+`/mnt/disks/scratch/task-deliverables/seerrng-lumen-game-removal-localization-20261127/`.
+The fixture does not submit a deletion or verify live library persistence.
+
+release-note: `release-notes/lumen-game-library-removal-localization.md`
+
+### Localize TV request selection shortcuts and account linking (2026-11-27)
+
+The TV details page now uses the existing localized catalog labels for
+“Latest season only”, “Clear”, and the playback account linking action. Selecting
+the latest season and clearing the selection retain their existing request
+behavior. No CSS owner or request payload changed.
+
+The focused browser case passes 12/12 across English, French, and Arabic on
+desktop, iPhone, Android, and tablet. Matched baseline and candidate captures
+were inspected at desktop 1280×900 and iPhone 390×844. French wraps the third
+shortcut onto a second row at desktop through the existing wrapping layout; the
+phone layout also fits without horizontal overflow. Evidence is retained at
+`/mnt/disks/scratch/task-deliverables/seerrng-lumen-tv-shortcuts-localization-20261127/`.
+
+The API and series data are fixtures; live playback account gating and request
+provider behavior remain unverified.
+
+release-note: `release-notes/lumen-tv-season-shortcut-localization.md`
+
+### Keep the large-series fallback list free of duplicate seasons (2026-11-27)
+
+When episode metadata fails, the request sheet already offers a full-season
+fallback for unavailable seasons. It also showed those same unavailable seasons
+again as empty, non-selectable episode disclosures. Lumen now renders one row
+for each unavailable season in the fallback list, while keeping loaded episode
+seasons in the regular disclosure list and preserving retry and request payload
+behavior.
+
+The focused browser regression passes 4/4 across desktop, iPhone, Android, and
+tablet. It asserts the failed-metadata state has no duplicate episode rows and
+that selecting two full seasons submits the expected season-only payload. The
+12-case large-series batching, retry, selection-preservation, and cancellation
+suite also passes across the same viewports. The production build passes.
+Matched before/after failure-state captures at desktop and iPhone sizes show the
+duplicate list removed and the sticky request actions still visible. Evidence is retained at
+`/mnt/disks/scratch/task-deliverables/seerrng-lumen-large-series-current-main-20261127/`.
+The API and provider failures are fixtures; live provider behavior remains
+unverified.
+
+release-note: `release-notes/lumen-large-series-fallback-list.md`
+
+### Localize TV media-server saved-item controls (2026-11-27)
+
+The TV detail media-server disclosure now localizes the Watchlist and Favorites
+actions, accessible labels, account/catalog guidance, load and retry states,
+confirmation messages, and error feedback in English, French, and Arabic. Retry
+continues to read current state without repeating a save action, and successful
+changes remain confirmed by server readback before the control updates.
+
+The focused browser suite passes 24/24 across English, French, and Arabic on
+desktop, iPhone, Android, and tablet. The production Lumen build passes.
+Matched French baseline and candidate captures at desktop and iPhone sizes show
+the localized control retains its layout and fits the phone viewport. The
+browser fixture simulates saved-item state and a 503 response; live provider
+authorization and persistence remain unverified. Evidence is retained at
+`/mnt/disks/scratch/task-deliverables/seerrng-lumen-media-server-localization-20261127/`.
+
+release-note: `release-notes/lumen-media-server-saved-item-localization.md`
 
 Lumen should support the SeerrNG workflows a signed-in user or administrator is
 authorized to use. The bundled `/lumen/` frontend and the independent companion
 both need working entry points. Native routes remain the behavioral reference
 during migration. A link into full SeerrNG does not establish Lumen parity.
+
+### Localize the redacted TV requester fallback (2026-11-27)
+
+When the API omits a requester's identity for privacy, the TV detail row now
+uses Lumen's existing localized `Unknown user` label instead of the literal
+English `someone`. The requester name remains redacted; this only changes its
+display fallback.
+
+The browser regression passes 12/12 across English, French, and Arabic on
+desktop, iPhone, Android, and tablet. Matched French baseline and candidate
+captures at 1280×900 and 390×844 show the same row placement; the longer phone
+label wraps without horizontal overflow or covering the sticky request action.
+Evidence is retained at
+`/mnt/disks/scratch/task-deliverables/seerrng-lumen-redacted-requester-20261127/`.
+
+release-note: `release-notes/lumen-localize-redacted-tv-requester.md`
+
+### Localize the pending movie 4K status (2026-11-27)
+
+Movie Details previously hard-coded `4K requested` when the 4K request was
+pending but had no live progress details, even though Lumen has a localized
+Requested label. It now uses that existing account-locale label and keeps the
+4K marker and status badge behavior intact.
+
+The browser regression passes 12/12 across English, French, and Arabic on
+desktop, iPhone, Android, and tablet. The production Lumen build passes.
+Matched baseline and candidate captures at 1440×900 and iPhone 390×844 show the
+same badge placement and geometry, with only its text localized. Evidence is
+retained at
+`/mnt/disks/scratch/task-deliverables/seerrng-lumen-4k-status-20261127/`.
+
+release-note: `release-notes/lumen-localize-4k-request-status.md`
 
 ### Preserve the TV last air date when episode metadata is missing (2026-11-27)
 
@@ -50,6 +436,33 @@ native-matched visual acceptance remain open in the workflow inventory.
 
 release-note: `release-notes/lumen-game-availability-status.md`
 
+### Qualify the Lumen admin, issue, and manager layouts from PR #741 (2026-11-27)
+
+PR #741's Lumen changes were checked against the immediately preceding `main`
+tree (`8baea51e4`) and the merged tree (`43a2ddf3e`). The Issues filter groups
+now wrap across a row, the Administration home columns begin on the same
+baseline, and Manage sheets use explicit group and quality-section spacing.
+Search also bounds the extra wait for slower public providers after TMDB and
+local catalogs answer.
+
+The Lumen build passes. The Issues filter, admin navigation, and Manage sheet
+browser specs pass 128/128 across desktop, iPhone, Android, and tablet. Matched
+baseline and candidate renders were inspected for `/issues`, `/admin`, and the
+movie manager sheet at desktop (1440 × 900) and iPhone (390 × 844). The filter
+groups fit in a row at desktop and wrap cleanly on iPhone; admin columns align;
+the manager sheet's headings and sections have consistent spacing without
+clipping. Screenshots are retained under
+`/mnt/disks/scratch/task-deliverables/seerrng-lumen-availability-parity-20261127/screenshots/pr741-baseline/`,
+and
+`/mnt/disks/scratch/task-deliverables/seerrng-lumen-availability-parity-20261127/screenshots/pr741-candidate/`.
+
+The PR was reviewed for security and merged as `43a2ddf3e`; its updated head
+passed GitGuardian and its concurrency, search-route, and i18n checks. The
+broader native-matched visual and live provider checks in the inventory remain
+open.
+
+release-note: `release-notes/lumen-admin-issues-search.md`
+
 ### Refresh download-client health while visible (2026-11-27)
 
 Lumen now refreshes configured download-client health every 15 seconds while
@@ -78,7 +491,6 @@ and
 `/mnt/disks/scratch/task-deliverables/seerrng-lumen-download-status-candidate-verified-20261127/`.
 
 release-note: `release-notes/lumen-download-client-health-refresh.md`
-
 
 ### Guided setup defaults (2026-11-27)
 
@@ -192,14 +604,14 @@ release-note: `release-notes/lumen-lazy-locale-catalogs.md`
 | Area                       | Native reference                                                                | Lumen baseline                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Parity work                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | -------------------------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Discovery and search       | `/`, `/search`, `/discover/*`                                                   | Lumen browses and searches enabled movie, series, book, audiobook, music, comic, magazine, game, patch, sports, and adult catalogs, with Following and linked discovery pages. Personal Discover shelves and display controls sync through the authenticated SeerrNG user settings API. Direct routes, navigation, Search, Discover shelves, Watchlists, and My Media enforce global and per-account category access before loading catalogs. Adult menu eligibility checks SeerrNG's permission and maturity gates before probing the catalog, so unauthorized or restricted accounts make no denied visibility-probe request. Discover shell labels, shelf headings, empty/error/retry states, recent-media dates, and card title-view actions follow English, French, and Arabic locale in standalone and bundled deployments. Trending localizes its media/time filters and load/empty states and retains API filters after retry. Music discovery and its album/artist detail pages localize their page-owned labels, filters, metadata headings, track groups, format-specific MP3/FLAC requests, empty/error feedback, and paging. Artist detail groups releases by MusicBrainz secondary type, shows localized release-type headings and counts, and can load the full group up to the same 1,000-release bound as native SeerrNG. Music's secondary filters use an accessible disclosure that opens for bookmarked filters, keeping the first results clear of the phone navigation. Each music format checks configured service targets, availability, blocklist and open-request state, allows authorized destination selection, and submits the chosen server ID. Adult scene details let request-option-authorized users choose the Whisparr destination and load that destination's status before submission. The phone action bar keeps the service selector and request action inside its viewport. Shared music/adult request buttons localize the default label and success/failure feedback.                                                                                                                                                                                                                                                        | Finish other route localization, matched native visual acceptance for broader detail layouts, and verify remaining live provider data separately.                                                                                                                                                                                                                                                                                                                              |
-| Software and games         | `/software`, `/discover/games`, `/discover/patches`, `/games`                   | Game Finder, PC/retro/modern catalogs, patch discovery and requests, software request history, My Games, household sharing, and Steam import are present. Focused software request history and its permission-aware management actions are verified in standalone and bundled Lumen. IGDB catalog detail now adds eligible games directly to the viewer's private My Games library without requiring software request permission. Game detail also shows Steam ownership, safe YouTube videos, and all available playtime estimates in localized metadata. The ROM patch catalogue and patch request detail localize filters, project status, version/system selection, compatibility recovery, and request feedback in English, French, and Arabic; submitted request identity and payload are unchanged.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Verify live acquisition and imports, remaining catalog/content actions, and native-matched visual acceptance.                                                                                                                                                                                                                                                                                                                                                                  |
+| Software and games         | `/software`, `/discover/games`, `/discover/patches`, `/games`                   | Game Finder, PC/retro/modern catalogs, patch discovery and requests, software request history, My Games, household sharing, and Steam import are present. Focused software request history and its permission-aware management actions are verified in standalone and bundled Lumen. IGDB catalog detail now adds eligible games directly to the viewer's private My Games library without requiring software request permission. Game detail also shows Steam ownership, safe YouTube videos, and all available playtime estimates in localized metadata. The ROM patch catalogue and patch request detail localize filters, project status, version/system selection, compatibility recovery, and request feedback in English, French, and Arabic; submitted request identity and payload are unchanged.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Verify live acquisition/imports and remaining provider-backed catalog actions; complete native-matched visual acceptance.                                                                                                                                                                                                                                                                                                                                                      |
 | Library and saved items    | `/library`, `/profile/watchlist`, `/discover/watchlist`, `/share`, `/following` | My Media, personal and Discover Watchlists, Share, Following, availability/play links, and private/household Games have dedicated screens. Share and Identify now localizes its recognition, image, candidate matching, series selection, and request feedback workflow in English, French, and Arabic. Movie, TV, book, music, comic, and magazine poster cards expose safe Watchlist add/remove actions. My Media supports account recovery, private identity mapping packs, tracking updates, and resumable scans. Native SeerrNG has a self-only `/library` page and delegated `/users/:id/watchlist`; no separate delegated My Media route exists.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | Verify live provider mutations and complete native-matched/bundled acceptance.                                                                                                                                                                                                                                                                                                                                                                                                 |
 | Calendar and group viewing | `/calendar`, `/coming-soon`, `/swipe`, `/watch-sessions`                        | Release Calendar supports the native month, media, authorized scope, and administrator unmonitored filters, plus partial/truncated/empty states and title destinations. Partial-source results now use a localized warning status with Retry while actual retry failures remain errors. Its copy and release details are localized for English, French, and Arabic in standalone and bundled deployments. Matched native/Lumen fixture renders were inspected at phone, tablet, and desktop sizes. Coming Soon provides a contextual Release Calendar link, localized with the saved account locale. Recording cancel, approve, and decline failures keep their confirmation open with the retry error inside it. Swipe and watch-session creation, invitations, ballots, membership, and confirmed host/guest actions are implemented.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | Verify live calendar provider results and real multi-user playback.                                                                                                                                                                                                                                                                                                                                                                                                            |
-| Requests                   | `/requests`, `/track-requests`, user request routes, detail request dialogs     | Request history and lifecycle, title/edition identity, progress, permission-aware retry, explicit Sonarr season mapping, managed-copy cleanup that preserves history, and supported 4K paths. Track Request cancel, approve, and decline failures keep their confirmation open with the retry error inside it. Single-book detail requests now also expose permission-gated requester and book-service options, including profiles, metadata profiles, folders, and tags, while preserving audiobook edition identity. Lumen localizes request lifecycle labels and progress states in English, French, and Arabic, alongside TV request state, exact season and episode selection across multiple seasons, quota approval, destination-specific settings, and bounded metadata recovery with selection preservation. Episode metadata requests are split into five-season client batches to keep provider work per request bounded; failed seasons retry independently, and episodes from completed batches stay selectable while later batches load. Submission waits for metadata completion and includes only selected episode identities.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Compare each media category independently; verify live season metadata and service handoff, and finish matched native visuals. The 15-season recovery workflow also passes through the production Express `/lumen/` mount. Request-role fixtures cover own-request scope, household visibility, manager moderation, owner cancellation, category-authorized retry, season mapping, and managed-copy removal. Fixtures do not establish live provider timing or server handoff. |
+| Requests                   | `/requests`, `/track-requests`, user request routes, detail request dialogs     | Request history and lifecycle, title/edition identity, progress, permission-aware retry, explicit Sonarr season mapping, managed-copy cleanup that preserves history, and supported 4K paths. Track Request cancel, approve, and decline failures keep their confirmation open with the retry error inside it. Single-book detail requests now also expose permission-gated requester and book-service options, including profiles, metadata profiles, folders, and tags, while preserving audiobook edition identity. Lumen localizes request lifecycle labels and progress states in English, French, and Arabic, alongside TV request state, exact season and episode selection across multiple seasons, quota approval, destination-specific settings, and bounded metadata recovery with selection preservation. Episode metadata requests are split into five-season client batches to keep provider work per request bounded; failed seasons retry independently, and episodes from completed batches stay selectable while later batches load. Submission waits for metadata completion and includes only selected episode identities.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Compare each media category independently; verify live season metadata and service handoff, and finish matched native visuals. The 15-season recovery workflow also passes through the production Express `/lumen/` mount. Request-role fixtures cover own-request scope, household visibility, manager moderation, owner cancellation, category-authorized retry, season mapping, and managed-copy removal. Fixtures do not establish live provider timing or server handoff. |
 | Acquisition tools          | `/downloads`, `/indexer-search`                                                 | Download Inbox supports warning/history, manual import and rejection; Indexer Search supports category-aware search, pagination, one-use handoff, and native-compatible B/KB/MB/GB/TB size formatting. Both destinations are reachable from the mobile You menu when the signed-in user has the matching permission. Download Inbox import and rejection states have matched native/Lumen fixture comparisons at desktop and phone sizes; its action choices and safeguards are present in both layouts. Populated Indexer Search native/Lumen fixture captures are matched at desktop and phone sizes; narrow screens keep result titles readable when indexer details and actions are visible. Prowlarr's introductory copy is visible in configured, disconnected, and no-category states, following native behavior. A source and fixture audit found no remaining UI-side destination behavior gap: permission gates, URL-prefill invalidation, submitted-query pagination, and one-use handoff feedback are covered.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Verify the actual live Prowlarr-to-download-client handoff; fixture checks do not prove provider or downloader behavior.                                                                                                                                                                                                                                                                                                                                                       |
 | Issues and blocklist       | `/issues`, `/issues/[issueId]`, `/blocklist`                                    | Lumen supports issue reporting, discussion, editing/deletion, filters, pagination, and permission-aware blocklist browse, removal, detail and collection actions. Blocklist media types match the API's supported movie, TV, music, book, comic, and magazine set; canonical identity and view/manage permissions are fixture-covered in standalone and bundled builds. Administrator Discovery settings configure automatic keyword and movie/TV genre rules. Issue rows show the media poster/title and format, localized release/runtime facts, creator/date/description, issue type and valid media-specific reason, selected TV season/episode context, status, a direct detail link, and the inline discussion disclosure. The issue detail summary localizes that subtype, and invalid cross-media subtypes remain hidden. Reporter names follow the native VIEW/MANAGE issue permission boundary. Permission and list workflows pass the four-project standalone suite. Mobile issue-list, issue-detail and Blocklist states were inspected in standalone and bundled builds; comment action clearance above fixed tabs is asserted. Native issue list/detail comparison now renders at desktop and iPhone sizes. Issue discussions expand and collapse inline using the existing permission-checked discussion workflow while retaining a direct detail route; desktop, iPhone, Android, and tablet fixtures cover expansion, posting, collapse, and URL preservation. Issue and comment deletion failures retain their confirmation with retry feedback; a fresh issue read distinguishes an unconfirmed failure from a deletion that completed despite a lost response. Issue filters use native Task, Media, Filters, and Sort By disclosure groups while preserving URL state, search submissions, and media-specific metadata. Expanded TV discussions resolve selected episode numbers to names and provide localized loading, empty, and retryable error states. The issue browser suite covers desktop, iPhone, Android, and tablet. Live TMDB season metadata remains unverified.                                                                                                                                                                    |
 | Accounts                   | `/profile/*`, `/users/*`                                                        | Account Settings/password, linked accounts, client tokens, notifications, household profiles, TV request access, per-user Episode Queue defaults, maturity limits, and delegated user management are implemented. Local account creation now confirms the created profile before closing and retries readback by assigned user ID; deletion keeps its confirmation open until a fresh lookup confirms absence. Native `/users/:id` and `/profile/*` profile, request, watchlist, and settings bookmarks now redirect to Lumen equivalents with filters preserved and self/manager access enforced. Profile settings links target their existing account subsections, including notification-channel anchors. Account Settings persists the native per-user display locale; general profile fields, password, permissions, linked-account, client-token, personal-notification, household-profile, playback, and request-limit copy follows the supported locale. Account Settings also exposes native per-service default request folders for users with request management, advanced request, or administrator permission; saved paths survive unavailable services, and successful saves are verified through the settings read endpoint. Failed self-service and managed linked-account unlink actions keep their confirmation sheet open and display retry errors inside it. The saved-language account suite passes 88 cases in each standalone and bundled build across desktop, iPhone, Android, and tablet. Signed-out Lumen login and password recovery follow the browser's supported locale in French and Arabic. TV Request Settings reuses SeerrNG translations for its policy, review queue, and Episode Queue controls; failed Episode Queue saves and household access reviews keep their confirmation sheet open with retry feedback. Episode Queue dismissal actions follow English, French, and Arabic account locales. Plex linking is covered across four browser projects, checking the Plex PIN exchange, user-specific link endpoint, refreshed linked identity, and absence of the Plex login endpoint. The public `/login/plex/loading` completion callback is now directly reachable and closes only when its completion marker is present. | Finish other per-route failure recovery and role/state matrices; verify live authorization and provider persistence/readback, and complete native-matched visuals.                                                                                                                                                                                                                                                                                                             |
-| Instance administration    | `/setup`, `/settings/*`                                                         | Lumen includes setup and dedicated administration pages for general/network settings, users, libraries, services, jobs, logs, notifications, metadata/discovery, categories, indexers, migration, and integrations. Native administrator `/settings/*` bookmarks now redirect to their Lumen destinations while preserving query and fragment state; administrator route checks remain authoritative. Every direct `/admin` route denies a standard user on the bundled `/lumen/` deployment across desktop, iPhone, Android, and tablet. Lumen settings controls, storage guidance, save/upload feedback, and Discover row headings/labels follow English, French, and Arabic. Scheduled Jobs uses SeerrNG's localized job-name catalog keyed by the stable job ID and now verifies the persisted cron schedule before closing its editor, retaining the draft and offering retry feedback on mismatched readback. Servarr service forms now compare create/update results with fresh provider-settings reads and confirm deletion before closing. Failed or stale confirmations retain the editor and draft; retries verify whether the service remains before attempting another deletion, and create retries target the assigned service ID instead of creating a duplicate. Request Override Rules now verify create/update readback before closing, retain the draft after a stale read, and retry a created rule by its assigned ID. Rule deletion keeps its confirmation open until a fresh list confirms the rule is absent. System Cache flush failures now retain their confirmation with an in-dialog retry error. Download Client Settings now refreshes client health every 15 seconds while visible and with at least one configured client; a successful settings save forces a fresh status read. Its 16-case suite passes in standalone and mounted production builds across desktop, iPhone, Android, and tablet. The About screen includes SeerrNG support and TMDB logo attribution links. System Caches also restores native explanations for API, image, and DNS caches and formats byte totals with locale-aware units.                                                                                                                                                                                                                                                                                                                                                                                                                              | Audit each route's validation, dirty-state, save/readback and failed-save recovery against native behavior; finish remaining provider coverage and native-matched/bundled acceptance.                                                                                                                                                                                                                                                                                          |
+| Instance administration    | `/setup`, `/settings/*`                                                         | Lumen includes setup and dedicated administration pages for general/network settings, users, libraries, services, jobs, logs, notifications, metadata/discovery, categories, indexers, migration, and integrations. Native administrator `/settings/*` bookmarks now redirect to their Lumen destinations while preserving query and fragment state; administrator route checks remain authoritative. Every direct `/admin` route denies a standard user on the bundled `/lumen/` deployment across desktop, iPhone, Android, and tablet. Lumen settings controls, storage guidance, save/upload feedback, and Discover row headings/labels follow English, French, and Arabic. Scheduled Jobs uses SeerrNG's localized job-name catalog keyed by the stable job ID and now verifies the persisted cron schedule before closing its editor, retaining the draft and offering retry feedback on mismatched readback. Servarr service forms now compare create/update results with fresh provider-settings reads and confirm deletion before closing. Failed or stale confirmations retain the editor and draft; retries verify whether the service remains before attempting another deletion, and create retries target the assigned service ID instead of creating a duplicate. Request Override Rules now verify create/update readback before closing, retain the draft after a stale read, and retry a created rule by its assigned ID. Rule deletion keeps its confirmation open until a fresh list confirms the rule is absent. Instance-wide and default-user media-category forms report uncertain persistence distinctly when a successful write is followed by a failed confirmation read, retaining the draft for retry. System Cache flush failures now retain their confirmation with an in-dialog retry error. Download Client Settings now refreshes client health every 15 seconds while visible and with at least one configured client; a successful settings save forces a fresh status read. Its 16-case suite passes in standalone and mounted production builds across desktop, iPhone, Android, and tablet. The About screen includes SeerrNG support and TMDB logo attribution links. System Caches also restores native explanations for API, image, and DNS caches and formats byte totals with locale-aware units.                                                                                                                        | Audit each route's validation, dirty-state, save/readback and failed-save recovery against native behavior; finish remaining provider coverage and native-matched/bundled acceptance.                                                                                                                                                                                                                                                                                          |
 
 ### Music artist release groups
 
@@ -213,11 +625,19 @@ The Show All/Show Less controls and release-type labels are localized in
 English, French, and Arabic. Existing cards, artwork, watchlist actions, and
 authorization gates remain in place.
 
-The fixture test verifies secondary-type grouping, counts, full-group API query,
-expansion, and collapse affordance across desktop, iPhone, Android, and tablet.
-The native matched visual comparison remains unverified because the isolated
-Next test server does not provide the API data used during server-side page
-rendering; Lumen-only screenshots do not establish visual parity.
+The Lumen fixture verifies secondary-type grouping, counts, full-group API
+query, expansion, and collapse across desktop, iPhone, Android, and tablet.
+The same fixture is now rendered through the production Express `/lumen/`
+mount and native SeerrNG at matched desktop (1440 × 900) and phone (390 × 844)
+viewports. Both show the artist identity, biography, 23-release total, Album,
+Live, and Compilation groups, and the corresponding release cards without
+horizontal overflow. Their visual composition differs by design; the content
+and available release groups remain present. Native calls the main group
+“Album” and Lumen calls it “Albums.” The native baseline browser fixture passes
+at both sizes, and the Lumen behavior fixture passes all four viewport projects.
+Evidence is retained at
+`/mnt/disks/scratch/task-deliverables/seerrng-lumen-music-artist-parity-20261127/`.
+These fixtures do not establish live MusicBrainz/provider timing or data.
 
 ### Music album contributing artists
 
@@ -230,12 +650,17 @@ French, and Arabic.
 
 Fixture coverage checks default-collapsed behavior, primary and track artist
 links, duplicate removal, and all three locales. The disclosure reuses the
-existing `adv`, `toolbar`, and `chip` styles; a native matched visual comparison
-for the wider album detail remains unverified. The standalone fixture passes 12
-cases across desktop, iPhone, Android, and tablet in English, French, and
-Arabic. The bundled production mount passes at desktop and phone sizes. Open and
-closed Lumen captures were inspected at desktop and phone sizes and are retained
-at `/mnt/disks/scratch/task-deliverables/seerrng-lumen-music-artists-20261123/`.
+existing `adv`, `toolbar`, and `chip` styles. A native matched comparison now
+confirms both interfaces expose the album artist and distinct track
+contributors as profile links. Native uses its “Full Artist List” disclosure
+and artist cards; Lumen uses a “View Artists” disclosure and role-labelled
+chips. Lumen's wider album page retains its own request and detail layout. The
+native browser fixture passes at desktop and phone sizes; the bundled production
+mount passes all four desktop, tablet, Android, and iPhone viewport projects.
+The rendered comparison was inspected at desktop and phone sizes with no
+horizontal overflow. Evidence is retained at
+`/mnt/disks/scratch/task-deliverables/seerrng-lumen-music-album-parity-20261127/`.
+Provider-backed ratings, artwork, and similar-artist data remain fixture-excluded.
 
 ### Lumen French and Arabic catalog completion
 
@@ -2816,6 +3241,28 @@ including its treatment of partially available series with ongoing downloads.
 Standalone Chrome at 1440 × 1000 showed a partially available series
 downloading in Incomplete and confirmed the Unavailable and Completed
 responses against fixtures. Mobile, bundled and native comparison remain open.
+
+### Household request filter responsive qualification (2026-11-27)
+
+The Everyone request-filter workflow now has viewport-width assertions in its
+browser fixture and a deterministic requester-user response. This prevents a
+generic fixture 404 from hiding the filter controls behind a false “Retry
+Loading Users” state. The status, requester, media type, date, search, and sort
+controls remain reachable at desktop, tablet, Android, and iPhone widths, and
+the page does not overflow horizontally.
+
+The focused fixture passes 4/4 in both standalone preview and the production
+Express `/lumen/` mount. Native's request filters were rendered with all four
+disclosure groups open; the native baseline passes at desktop and phone sizes.
+The captures show native's grouped “More filters” control and Lumen's visible
+status chips and filter toolbar. Both retain the available request controls,
+with no horizontal overflow. Native used its seeded request fixture while
+Lumen used the deterministic Everyone fixture, so this is a menu/layout
+comparison rather than a pixel-matched row comparison. Screenshots are retained
+at `/mnt/disks/scratch/task-deliverables/seerrng-lumen-requests-parity-20261127/`.
+Live request data and authorization remain outside this fixture check.
+
+release-note: none
 
 ### Focused request progress increment
 
@@ -7268,10 +7715,6 @@ review are not verified. Evidence is retained at
 
 release-note: `release-notes/lumen-video-metadata-provenance.md`
 
-
-
-
-
 ### Avoid denied Adult catalog probes (2026-11-26)
 
 Lumen previously probed `/adult/search` to discover whether the Adult catalog
@@ -10397,7 +10840,7 @@ longer show English server errors and retry controls in French or Arabic. Movie
 and TV detail load failures now localize their headings as well.
 
 The shared `ServiceNote` fallback heading now translates the full “Couldn’t
-load {what}” phrase. Consumers retain supplied titles; callers pass localized
+load `{what}`” phrase. Consumers retain supplied titles; callers pass localized
 `what` labels where they have them. The Comics catalogue is the representative
 shared-consumer regression, including its independent load-more alert.
 
@@ -12982,7 +13425,6 @@ together without a layout change. Real provider behavior and production
 
 release-note: `release-notes/lumen-pc-game-playtime-cards.md`
 
-
 ### Steam library ownership on PC game cards (2026-11-27)
 
 Native PC game catalog cards display a Steam Library badge when the catalog
@@ -13203,3 +13645,337 @@ behavior behind every route, live API authorization, and matched native/Lumen
 visual acceptance remain open in the workflow inventory.
 
 release-note: none
+
+### Select ROM patches inside Lumen game requests (2026-11-27)
+
+Compared native `src/components/SoftwareCatalog/index.tsx` and its
+`PatchProjects` picker with Lumen's `/game/:category/:id` request flow. Native
+users can choose the original game or a translation/hack, select an exact
+version, retain the unmodified game, and follow a project without leaving the
+request. Lumen previously linked to Patches but had no equivalent in-request
+selection. It now uses the existing `/patches/search` read and
+`/request/software` write contracts, with service/category/request permission
+checks unchanged. Changing consoles resets the patch selection; a version that
+requires an unavailable base game disables submission. No CSS owner or server
+authorization behavior changed.
+
+The localized game-catalog browser suite passed 20/20 in English, French, and
+Arabic across desktop, iPhone, Android, and tablet. The fixture asserts the
+exact `kind: patch`, project, version, console, and `keepOriginal` request
+payload, and verifies that an unavailable base version cannot be submitted.
+Matched baseline and candidate captures use `/game/retro/42` at 1440×900 and
+iPhone 13; the baseline showed only the Patches link, while the candidate shows
+the inline original and patch choices after the console selector. Evidence is
+retained at
+`/mnt/disks/scratch/task-deliverables/seerrng-lumen-availability-parity-20261127/screenshots/patch-request-baseline/`
+and `.../screenshots/patch-request-candidate/`.
+
+While running the Lumen node suite, the production image build also exposed
+three omitted root source dependencies for the setup screens. `lumen/Dockerfile`
+now copies the existing setup-defaults helper, permission enum, and enabled
+media-category constants into the build context. The nginx proxy/image suite
+passes 10/10, including the built unprivileged image and its routes.
+
+The browser API is fixture-backed; live ROMarrNG patch responses and a real
+acquisition round trip remain unverified.
+
+release-note: `release-notes/lumen-rom-patch-request-selection.md`
+
+### Long-series episode-metadata failure recovery (2026-11-27)
+
+Expanded the existing native and Lumen browser regressions to select both the
+first and final season when all episode metadata batches fail. At a 390×844
+phone viewport, each test scrolls the final fallback choice into view and
+asserts it ends above the sticky submit button. Both tests verify that the
+request submits exactly the two selected season numbers. The mounted Lumen
+test passed on desktop, iPhone, Android, and tablet (4/4); the native fixture
+passed at desktop and phone states (1/1). This verifies the fallback workflow
+against deterministic API fixtures; live provider timing and real requests
+remain unverified. Captures and the isolated test database are retained at
+`/mnt/disks/scratch/task-deliverables/seerrng-lumen-large-show-parity-20261127/`.
+
+release-note: none
+
+### Preserve native book-series detail links in Lumen (2026-11-27)
+
+The native Book Series detail route is `/series/:seriesId`; Lumen had no
+matching route, so those bookmarks reached its not-found screen. Lumen now
+redirects them to a dedicated `/book-series/detail/:id` route and preserves
+the query string and fragment. The explicit detail route is important for
+numeric IDs: Lumen's existing `/book-series/:id` route interprets numeric IDs
+as reader-catalog entries. The native alias now loads the series record from
+the existing `/series/:id` API and renders the existing Book Series detail
+workflow without changing catalog routing.
+
+The browser fixture verifies the series title, preserved query and fragment,
+and route behavior on standalone Lumen and the compiled Express `/lumen/`
+mount, across desktop, iPhone, Android, and tablet (4/4 per deployment).
+Provider data and reader-service mutations remain fixture-backed. Evidence is
+retained at
+`/mnt/disks/scratch/task-deliverables/seerrng-lumen-native-series-route-20261127/`.
+
+release-note: `release-notes/lumen-native-book-series-route.md`
+
+### Add Following to the Lumen game catalog tools (2026-11-27)
+
+Native Software Catalog includes Following in its related tools. Lumen's game
+catalog already linked Game Finder, patches, and My Games but omitted Following.
+The catalog now exposes the existing Following route in the same request-access
+gated action row and reuses its localized navigation label and existing chip
+styles. The destination retains its own permission checks; this adds no follow
+or notification behavior.
+
+The focused catalog browser fixture passes 12/12 across English, French, and
+Arabic on desktop, iPhone, Android, and tablet. It verifies the localized link
+and exact `/following` destination. The candidate was inspected at desktop and
+phone sizes and compared with the existing game-catalog baseline; that baseline
+uses different catalog fixtures, so matched native/Lumen visual acceptance
+remains open. The phone toolbar wraps to a second row and the browser checks
+confirm there is no horizontal overflow. Screenshots are retained at
+`/mnt/disks/scratch/task-deliverables/seerrng-lumen-following-catalog-20261127/screenshots/`.
+The interaction is fixture-backed; live Following data and authorization are
+not exercised by this catalog check.
+
+release-note: `release-notes/lumen-game-catalog-following.md`
+
+### Restore native related-tool entry points in Lumen Books and Music (2026-11-27)
+
+The native Books discovery filters link to Share & Identify and Following, and
+native Music discovery links to Share & Identify, Collector Picks, and
+Following. Lumen already exposed Book Recommendations and Collector Picks but
+was missing Share & Identify and Following on these two catalogs. Both now link
+to the existing Lumen routes behind the same request-access permission gate.
+The Music shortcut row now uses its existing wrapping behavior on phones so the
+additional actions remain fully visible without horizontal scrolling.
+
+The Books discovery localization fixture passes 12/12 and the Music home action
+fixture passes 4/4 across desktop, iPhone, Android, and tablet. They verify the
+localized destinations and exact route paths. The candidate Books states were
+inspected in French at desktop and Arabic on iPhone; Music was inspected at
+desktop and iPhone after correcting the initially clipped shortcut row. No
+horizontal overflow is reported. Matching native/Lumen screenshots for these
+catalog states remain open. Screenshots are retained at
+`/mnt/disks/scratch/task-deliverables/seerrng-lumen-related-tools-20261127/`.
+These fixtures do not verify live Following data or route authorization.
+
+release-note: `release-notes/lumen-books-music-related-tools.md`
+
+### Suggest native related tools from empty Lumen Following (2026-11-27)
+
+Native Following suggests Book Recommendations, Collector Picks, Game Finder,
+and Patches when the account has no subscriptions. Lumen previously only showed
+that the list was empty. Lumen now offers those existing destinations to
+request-authorized users and checks server services plus effective account
+categories before showing optional book, game, or patch tools. Settings are
+read only when an eligible empty state needs the suggestions; this does not
+probe catalog providers or change Following permissions.
+
+The focused browser cases pass 8/8 across desktop, iPhone, Android, and tablet.
+They verify the four destinations with all categories enabled, hide book/game/
+patch links when those categories are disabled, and preserve page width. The
+production Lumen build passes. Desktop and iPhone candidates were inspected;
+matched native/Lumen empty-state screenshots remain open. Fixtures do not prove
+live user-category authorization or provider availability. Evidence is retained
+at `/mnt/disks/scratch/task-deliverables/seerrng-lumen-follow-empty-tools-20261127/`.
+
+release-note: `release-notes/lumen-follow-empty-tools.md`
+
+### Confirm delegated quota saves through settings readback (2026-11-27)
+
+Lumen's delegated per-user quota editor previously displayed a success message
+after the write response and refreshed settings in the background. It now reads
+the same user's settings with a no-store request and confirms both quota fields
+before reporting success. A stale or mismatched readback displays a retry error
+and preserves the edited values; a confirmed save clears the draft as before.
+The new confirmation message is localized in English, French, and Arabic.
+
+The focused browser regression passed 4/4 on desktop, iPhone, Android, and
+tablet. It simulates a server that accepts the write but returns stale settings,
+then persists on retry, and finally verifies clearing the override. The
+production Lumen build and i18n checks pass. Desktop and iPhone failure-state
+captures were inspected at
+`/mnt/disks/scratch/task-deliverables/seerrng-lumen-quota-readback-20261127/captures/`.
+No styles or layout owners changed. A historical same-state baseline capture for
+this delegated editor was unavailable, so matched native/Lumen visual
+acceptance remains open; the local `/lumen` static harness also does not qualify
+the Express production mount. API responses are fixture-backed, not a live
+server persistence check.
+
+release-note: `release-notes/lumen-managed-quota-readback.md`
+
+### Confirm managed media-setting saves and preserve mobile labels (2026-11-27)
+
+Lumen's delegated Media Categories panel previously cleared category drafts and
+reported success before confirming persistence. It now reads back account
+settings without cache and verifies either the requested category values or the
+server-default state before clearing the draft. Indexer visibility changes use
+the same confirmation; a mismatch retains the attempted selection and exposes
+a retry action. The new confirmation feedback is localized in English, French,
+and Arabic. The Indexer Details field now selects the existing stacked-mobile
+layout owner, keeping its full label separate from the selected value on phones.
+
+The focused browser suite passes 8/8 cases for delegated request quotas,
+category overrides, server-default restoration, and indexer visibility across
+desktop, iPhone, Android, and tablet. The quota cases verify the confirmed
+reset returns both editor fields to blank. The production `/lumen/` asset build,
+standalone Lumen build, and repository i18n checks pass. Matched baseline and
+candidate captures at desktop and iPhone sizes show the same indexer readback
+failure state: desktop geometry is unchanged, and the phone field changes from
+an ellipsized inline label/value to a complete stacked label and value. Evidence
+is retained at
+`/mnt/disks/scratch/task-deliverables/seerrng-lumen-quota-readback-20261127/baseline-captures/`
+and `.../captures/`. Browser API responses are fixtures; live authorization and
+provider persistence remain unverified. The full account-route visual matrix
+and Express-mounted failure recovery remain open.
+
+release-note: `release-notes/lumen-managed-account-settings-readback.md`
+
+### Keep managed account readback fixtures stateful (2026-11-27)
+
+The administrator-managed user browser fixture now applies media-category and
+request-quota writes to its settings state before serving the no-store readback.
+Previously it returned the initial values after accepting a write, which made
+the correct Lumen confirmation flow report a stale-settings error. A visible
+checkbox assertion now confirms the saved category after readback.
+
+The focused admin-user workflow passes 12/12 across English, French, and Arabic
+on desktop, iPhone, Android, and tablet against the compiled production bundle
+served through SeerrNG's `mountLumenFrontend` Express middleware at `/lumen/`.
+This harness fixture intercepts API calls; it does not verify live
+authorization, persistence, provider behavior, or matched native visuals. No
+rendered UI or CSS changed. Evidence and traces are retained at
+`/mnt/disks/scratch/task-deliverables/seerrng-lumen-admin-users-mount-20261127/`.
+
+release-note: none
+
+### Report acknowledged metadata writes with failed readback (2026-11-27)
+
+Metadata settings already retain drafts and show a localized confirmation error
+when the server returns stale values. The save path now uses that same
+confirmation feedback when the write succeeds but the subsequent no-cache GET
+fails, instead of reporting that the write itself failed. Rejected writes and
+provider tests keep their existing error handling. The browser fixture covers
+an acknowledged write followed by a 503 readback and a successful retry.
+
+The full metadata browser suite passes 16/16 across desktop, iPhone, Android,
+and tablet, including French and Arabic coverage. The standalone Lumen build
+passes. Baseline and candidate desktop captures show the same existing message
+and layout; no styles changed. The fixture does not prove live server
+authorization or persistence. The production `/lumen/` build and repository
+i18n check are part of this change's final validation.
+
+Evidence is retained at
+`/mnt/disks/scratch/task-deliverables/seerrng-lumen-metadata-readback-20261127/`.
+
+release-note: `release-notes/lumen-metadata-readback.md`
+
+### Distinguish accepted admin writes from failed readback (2026-11-27)
+
+Several settings editors already compare the write response with a no-cache
+readback and keep the draft on mismatch, but their exception paths described a
+failed save when the write had already been accepted. Tunerr, Swipe, software
+acquisition, request-service, Prowlarr, reader delivery, reader connections,
+URL connections, and managed-user profile saves now show shared localized
+uncertain-save feedback after an acknowledged write fails verification. Saved
+fields remain intact for a retry. URL and reader disconnections also retain an
+explicit unconfirmed state if their delete succeeded but readback failed.
+
+The four-page focused browser suite passes 56/56 on desktop, iPhone, Android,
+and tablet. Dedicated Swipe and Tunerr fixtures simulate accepted PUTs followed
+by HTTP 503 readbacks, verify the draft stays available, and retry successfully;
+managed-user profile readback recovery passes 4/4 viewports. Lumen standalone
+and bundled production builds, and repository i18n checks pass. Matched Swipe
+failure captures at desktop and iPhone show stable control geometry; the longer
+localized message wraps without clipping. Evidence is retained at
+`/mnt/disks/scratch/task-deliverables/seerrng-lumen-admin-readback-20261127/`.
+API persistence and authorization use browser fixtures, not a live SeerrNG
+server. No styles changed.
+
+release-note: `release-notes/lumen-admin-readback.md`
+
+### Confirm network, setup-default, and maturity readbacks after accepted writes (2026-11-27)
+
+Three additional editors had the same ambiguous exception path: network
+settings, first-run user defaults, and managed-user maturity limits. They now
+retain edits and report the shared uncertain-save message when a write is
+accepted but the following settings read fails. Maturity mismatches use that
+message too. Setup can retry the saved defaults and continue after readback
+recovers.
+
+Focused Playwright coverage passes 28/28 across desktop, iPhone, Android, and
+tablet, including 503 readbacks and successful retries for network settings,
+guided setup defaults, and managed maturity controls. Standalone Lumen and
+bundled `/lumen/` builds pass. No CSS changed; the shared error display is
+already covered by matched desktop and phone screenshots in the preceding
+admin readback milestone. Fixtures do not verify live server persistence.
+
+release-note: `release-notes/lumen-recovery-readbacks.md`
+
+### Verify Watchlist removals after uncertain responses (2026-11-27)
+
+Watchlist removal now reads the title again with a no-cache request before it
+publishes the removed state. If DELETE may have succeeded but the readback fails,
+Lumen keeps the existing action state and shows the Watchlist confirmation
+message; the next activation checks current server state first and does not
+repeat a deletion already completed. This preserves the existing identity,
+permission, and action paths. Collection submission already reports server-side
+uncertainty without automatically retrying; its behavior was left unchanged.
+
+The Watchlist and collection Playwright suites pass 80/80 across desktop,
+iPhone, Android, and tablet. Coverage includes accepted deletion followed by a
+503 readback and recovery through a fresh preflight. Standalone Lumen build and
+bundled `/lumen/` build pass. No CSS changed; feedback uses the existing toast
+owner, so layout geometry is unchanged. Browser API fixtures do not prove live
+server persistence or authorization.
+
+release-note: `release-notes/lumen-watchlist-readback.md`
+
+### Confirm shared Following changes from the server (2026-11-27)
+
+The shared Follow control verifies membership after add or removal against the
+authenticated `/follow` list using a no-cache read. It preserves its previous
+label and reports an unconfirmed change when that read is unavailable; a later
+click refreshes membership and updates the control without repeating the
+action. Malformed list entries fail closed. The single control serves people,
+genres, studios, networks, and cross-media identity surfaces; the route
+continues to enforce the existing request permission and user ownership.
+
+The Following and software-bookmarks browser suites pass 72/72 across desktop,
+iPhone, Android, and tablet. The recovery fixture verifies a rejected add,
+accepted add, accepted removal with failed readback, then a status-only retry
+that discovers the server already removed the row without issuing another
+DELETE. Existing identity, localized label, and workflow coverage remains
+green. Both standalone and bundled Lumen builds and repository localization
+checks pass. Fixtures do not establish live server persistence or auth
+behavior. No CSS changed; feedback uses the existing toast owner.
+
+release-note: `release-notes/lumen-following-readback.md`
+
+### Correct count and empty-state copy and requalify browser cases (2026-11-27)
+
+Closed the user-visible gaps reported in [SeerrNG issue #742](https://github.com/snapetech-org/seerrng/issues/742), filed by [@ncbudd](https://github.com/ncbudd): user request counts, Music listens, and playback history now use singular/plural messages; empty first pages in Watchlist and Following have clear empty-state copy, while later empty pages keep their page-specific message. English, French, and Arabic messages use locale plural rules, and large Music counts retain compact number formatting.
+
+The two reported request browser checks also exposed stale test setup. Their shared fixture now returns the signed-in user’s media-category settings, and the hover-driven quick-request helper waits for finite visual transitions before clicking. On the rebuilt current-main baseline the focused request checks pass 12/12 with `--repeat-each=4`; the candidate passes 12/12 as well. The reported French iPhone metadata overflow was not reproducible: the 390 × 844 iPhone project passes the existing document-width assertion on both the baseline and candidate, so no layout change was made.
+
+Validation: Lumen production build passes; `npm test` passes 82/82; the focused count and empty-state browser suite passes 16/16 on desktop and iPhone; French and Arabic empty-state and user-count checks pass 12/12; French iPhone metadata passes 1/1; the existing compact Music count check passes 2/2; and Prettier checks pass. Matched baseline/candidate renders at 1440 × 900 and iPhone 13 (390 × 844) show copy changes only, with controls and geometry unchanged. Evidence is retained at `/mnt/disks/scratch/task-deliverables/seerrng-lumen-issue742-20261127/`. These browser runs use fixture APIs; live service data was not part of this UI correction.
+
+release-note: `release-notes/lumen-counts-and-empty-states.md`
+
+### Distinguish download-client saves from failed readback (2026-11-27)
+
+Lumen's download-client settings editor treats an acknowledged PUT followed by
+a failed settings read as an uncertain save. It keeps the edited polling
+interval available, shows the localized confirmation error, and allows a
+subsequent save to confirm and clear the draft. The existing API-key behavior
+also remains intact: saving a client with an already configured password does
+not send a replacement secret unless one was entered.
+
+The focused download-client browser suite passes 16/16 across desktop, iPhone,
+Android, and tablet. It covers the failed readback and successful retry in
+English, French, and Arabic, plus rTorrent username persistence, periodic
+health refresh, and the no-client state. Evidence is retained at
+`/mnt/disks/scratch/task-deliverables/seerrng-lumen-download-client-readback-20261127/`.
+These browser fixtures do not verify live settings persistence or download
+client connectivity. No UI or styling changes were needed.
+
+release-note: `release-notes/lumen-download-client-readback.md`

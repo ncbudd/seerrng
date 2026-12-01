@@ -220,12 +220,171 @@ test('direct navigation without request access does not fetch follows', async ({
   expect(requested).toBe(false);
 });
 
+test('empty Following suggests the enabled native related tools', async ({
+  page,
+}, info) => {
+  const requestedLocale = process.env.LUMEN_ISSUE742_LOCALE;
+  const locale =
+    requestedLocale === 'fr' || requestedLocale === 'ar'
+      ? requestedLocale
+      : 'en';
+  const categories = {
+    ebook: true,
+    audiobook: true,
+    game: true,
+    retro: true,
+    modern: true,
+  };
+  await page.route('https://**/*', (route) => route.abort());
+  await page.route('**/api/v1/**', (route) => {
+    const path = apiPath(route.request().url());
+    if (path === '/auth/me')
+      return route.fulfill({
+        json: { id: 1, displayName: 'Reader', permissions: 32 },
+      });
+    if (path === '/settings/public')
+      return route.fulfill({
+        json: {
+          booksEnabled: true,
+          ebookServiceEnabled: true,
+          readmeabookEnabled: true,
+          softwareEnabled: true,
+          romarrEnabled: true,
+          enabledMediaCategories: categories,
+        },
+      });
+    if (path === '/user/1/settings/main')
+      return route.fulfill({
+        json: { enabledMediaCategories: categories, locale },
+      });
+    if (path === '/follow/events')
+      return route.fulfill({ json: { total: 0, results: [] } });
+    if (path === '/follow/events/count')
+      return route.fulfill({ json: { unseen: 0 } });
+    if (path === '/follow') return route.fulfill({ json: { results: [] } });
+    return route.fulfill({ json: {} });
+  });
+
+  await page.goto(appPath('/following'));
+  await expect(
+    page.getByText(
+      process.env.LUMEN_ISSUE742_BASELINE === 'true'
+        ? {
+            en: 'No updates on this page.',
+            fr: 'Aucune mise à jour sur cette page.',
+            ar: 'لا توجد تحديثات في هذه الصفحة.',
+          }[locale]
+        : {
+            en: 'No updates from what you follow yet.',
+            fr: 'Aucune actualité des éléments que vous suivez pour le moment.',
+            ar: 'لا توجد تحديثات مما تتابعه بعد.',
+          }[locale],
+      { exact: true }
+    )
+  ).toBeVisible();
+  if (locale === 'en' && ['desktop', 'iphone'].includes(info.project.name))
+    await page.screenshot({
+      path: info.outputPath('following-empty.png'),
+      animations: 'disabled',
+    });
+  const tools = page.getByRole('navigation', { name: 'What You Follow' });
+  if (locale === 'en') {
+    await expect(
+      tools.getByRole('link', { name: 'Book Recommendations' })
+    ).toHaveAttribute('href', appPath('/books/recommendations'));
+    await expect(
+      tools.getByRole('link', { name: 'Collector Picks' })
+    ).toHaveAttribute('href', appPath('/music/collectors'));
+    await expect(
+      tools.getByRole('link', { name: 'Game Finder' })
+    ).toHaveAttribute('href', appPath('/games/discovery'));
+    await expect(
+      tools.getByRole('link', { name: 'Translations and Hacks' })
+    ).toHaveAttribute('href', appPath('/patches'));
+  }
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth
+      )
+    )
+    .toBe(true);
+  const captureDir = process.env.LUMEN_FOLLOW_SUGGESTIONS_CAPTURE_DIR;
+  if (captureDir && ['desktop', 'iphone'].includes(info.project.name))
+    await page.screenshot({
+      path: `${captureDir}/following-empty-${info.project.name}.png`,
+      animations: 'disabled',
+    });
+});
+
+test('empty Following hides links to disabled optional catalogs', async ({
+  page,
+}) => {
+  await page.route('https://**/*', (route) => route.abort());
+  await page.route('**/api/v1/**', (route) => {
+    const path = apiPath(route.request().url());
+    if (path === '/auth/me')
+      return route.fulfill({
+        json: { id: 1, displayName: 'Reader', permissions: 32 },
+      });
+    if (path === '/settings/public')
+      return route.fulfill({
+        json: {
+          booksEnabled: true,
+          ebookServiceEnabled: true,
+          softwareEnabled: true,
+          romarrEnabled: true,
+          enabledMediaCategories: {
+            ebook: false,
+            audiobook: false,
+            game: false,
+            retro: false,
+            modern: false,
+          },
+        },
+      });
+    if (path === '/user/1/settings/main')
+      return route.fulfill({
+        json: {
+          enabledMediaCategories: {
+            ebook: false,
+            audiobook: false,
+            game: false,
+            retro: false,
+            modern: false,
+          },
+        },
+      });
+    if (path === '/follow/events')
+      return route.fulfill({ json: { total: 0, results: [] } });
+    if (path === '/follow/events/count')
+      return route.fulfill({ json: { unseen: 0 } });
+    if (path === '/follow') return route.fulfill({ json: { results: [] } });
+    return route.fulfill({ json: {} });
+  });
+
+  await page.goto(appPath('/following'));
+  const tools = page.getByRole('navigation', { name: 'What You Follow' });
+  await expect(
+    tools.getByRole('link', { name: 'Collector Picks' })
+  ).toHaveAttribute('href', appPath('/music/collectors'));
+  await expect(
+    tools.getByRole('link', { name: 'Book Recommendations' })
+  ).toHaveCount(0);
+  await expect(tools.getByRole('link', { name: 'Game Finder' })).toHaveCount(0);
+  await expect(
+    tools.getByRole('link', { name: 'Translations and Hacks' })
+  ).toHaveCount(0);
+});
+
 test('following a person uses the exact identity and waits for server confirmation', async ({
   page,
 }, info) => {
   const person = { id: 77, name: 'Example Director' };
   let followed = false;
   let fail = true;
+  let failDeleteReadback = false;
+  let deletes = 0;
   await page.route('https://**/*', (route) => route.abort());
   await page.route('**/api/v1/**', (route) => {
     const request = route.request();
@@ -246,8 +405,14 @@ test('following a person uses the exact identity and waits for server confirmati
       return route.fulfill({ status: 201, json: record });
     }
     if (path === '/follow/2' && request.method() === 'DELETE') {
+      deletes++;
       followed = false;
+      failDeleteReadback = true;
       return route.fulfill({ status: 204 });
+    }
+    if (path === '/follow' && failDeleteReadback) {
+      failDeleteReadback = false;
+      return route.fulfill({ status: 503, json: { message: 'Unavailable' } });
     }
     return route.fulfill({
       json:
@@ -285,13 +450,24 @@ test('following a person uses the exact identity and waits for server confirmati
   await page.reload();
   await expect(following).toHaveAttribute('aria-pressed', 'true');
   await following.click();
+  await expect(page.getByRole('status')).toContainText(
+    'تعذر تأكيد تغيير المتابعة. أعد التحميل وحاول مرة أخرى.'
+  );
+  await expect(following).toHaveAttribute('aria-pressed', 'true');
+  expect(deletes).toBe(1);
+  await following.click();
+  await expect(page.getByRole('status')).toContainText(
+    'تم تحديث حالة المتابعة. راجع الإجراء الحالي.'
+  );
   await expect(follow).toHaveAttribute('aria-pressed', 'false');
+  expect(deletes).toBe(1);
 });
 
 test('filtered discovery follows the exact genre, studio, and network', async ({
   page,
 }) => {
   const posted: unknown[] = [];
+  const created: { id: number; kind: string; subjectKey: string }[] = [];
   await page.route('**/api/v1/**', (route) => {
     const request = route.request();
     const path = apiPath(request.url());
@@ -307,8 +483,16 @@ test('filtered discovery follows the exact genre, studio, and network', async ({
     if (path === '/follow' && request.method() === 'POST') {
       const subject = request.postDataJSON();
       posted.push(subject);
+      const record = {
+        id: posted.length,
+        kind: subject.kind,
+        subjectKey: subject.subjectKey,
+      };
+      created.push(record);
       return route.fulfill({ json: { ...subject, id: posted.length } });
     }
+    if (path === '/follow')
+      return route.fulfill({ json: { results: created } });
     return route.fulfill({ json: { results: [] } });
   });
   await page.goto(mountedTestAppPath('./movies?genre=18&studio=72'));
@@ -355,6 +539,8 @@ test('book details follow the author by catalog identity', async ({ page }) => {
     subjectLabel: 'Fixture Author',
     conditions: { ref: { authorId: 'OL7A' } },
   };
+  let followed = false;
+  const record = { id: 6, kind: subject.kind, subjectKey: subject.subjectKey };
   await page.route('**/api/v1/**', (route) => {
     const request = route.request();
     const path = apiPath(request.url());
@@ -377,11 +563,16 @@ test('book details follow the author by catalog identity', async ({ page }) => {
       });
     if (path === '/follow' && request.method() === 'POST') {
       expect(request.postDataJSON()).toEqual(subject);
+      followed = true;
       return route.fulfill({ json: { ...subject, id: 6 } });
     }
-    if (path === '/follow/6' && request.method() === 'DELETE')
+    if (path === '/follow/6' && request.method() === 'DELETE') {
+      followed = false;
       return route.fulfill({ status: 204 });
-    return route.fulfill({ json: { results: [] } });
+    }
+    if (path === '/follow')
+      return route.fulfill({ json: { results: followed ? [record] : [] } });
+    return route.fulfill({ json: {} });
   });
   await page.goto(mountedTestAppPath('./book/OL42W'));
   const follow = page.getByRole('button', { name: 'Follow New Releases' });
@@ -403,6 +594,8 @@ test('an audiobook can follow a solo narrator without selecting an edition', asy
     subjectKey: 'narrator:fixture reader',
     subjectLabel: 'Fixture Reader',
   };
+  let followed = false;
+  const record = { id: 7, kind: subject.kind, subjectKey: subject.subjectKey };
   await page.route('**/api/v1/**', (route) => {
     const request = route.request();
     const path = apiPath(request.url());
@@ -447,8 +640,11 @@ test('an audiobook can follow a solo narrator without selecting an edition', asy
       });
     if (path === '/follow' && request.method() === 'POST') {
       expect(request.postDataJSON()).toEqual(subject);
+      followed = true;
       return route.fulfill({ json: { ...subject, id: 7 } });
     }
+    if (path === '/follow')
+      return route.fulfill({ json: { results: followed ? [record] : [] } });
     return route.fulfill({ json: { results: [] } });
   });
   await page.goto(
@@ -491,6 +687,8 @@ test('anime continuation loads on demand and follows the novel in its language',
     conditions: { language: 'en', ref: { ranobedbId: 81 } },
   };
   const lookups: string[] = [];
+  let followed = false;
+  const record = { id: 9, kind: subject.kind, subjectKey: subject.subjectKey };
   await page.route('**/api/v1/**', (route) => {
     const request = route.request();
     const url = new URL(request.url());
@@ -556,8 +754,11 @@ test('anime continuation loads on demand and follows the novel in its language',
     }
     if (path === '/follow' && request.method() === 'POST') {
       expect(request.postDataJSON()).toEqual(subject);
+      followed = true;
       return route.fulfill({ json: { ...subject, id: 9 } });
     }
+    if (path === '/follow')
+      return route.fulfill({ json: { results: followed ? [record] : [] } });
     return route.fulfill({ json: { results: [] } });
   });
 
@@ -693,6 +894,7 @@ test('switching franchise titles keeps the follow identity and state separate', 
   baseURL,
 }) => {
   const subjects: unknown[] = [];
+  const created: { id: number; kind: string; subjectKey: string }[] = [];
   await page.route('**/api/v1/**', (route) => {
     const request = route.request();
     const path = apiPath(request.url());
@@ -739,8 +941,16 @@ test('switching franchise titles keeps the follow identity and state separate', 
     if (path === '/follow' && request.method() === 'POST') {
       const subject = request.postDataJSON();
       subjects.push(subject);
+      const record = {
+        id: subjects.length,
+        kind: subject.kind,
+        subjectKey: subject.subjectKey,
+      };
+      created.push(record);
       return route.fulfill({ json: { ...subject, id: subjects.length } });
     }
+    if (path === '/follow')
+      return route.fulfill({ json: { results: created } });
     return route.fulfill({ json: { results: [] } });
   });
 

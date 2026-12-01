@@ -60,8 +60,6 @@ export const apiMessages: Record<
     'No enabled Prowlarr indexers are assigned to this medium.',
   m03f2b6c93caee52bbc25:
     'Failed request recovery cannot change the request owner.',
-  m046eba654a62bf7f5c82:
-    'BookOrbit signed in but the library could not be read. Check library access for this account.',
   m04728ad584102ac82477: 'ComicVine ID is required for comic watchlists.',
   m0472e4dce5576b45dc19: 'No ID provided',
   m047b6cc646216d9a4f21: '[MusicBrainz] Failed to search albums: Unknown error',
@@ -82,6 +80,7 @@ export const apiMessages: Record<
   m053d64cdb6bb108bb03d: 'Sportarr quality profile must be a positive integer',
   m056a1948099f9b30635e: 'This adult scene is blocklisted.',
   m058efc336f3cb16247d0: 'The AI provider did not find that model or URL.',
+  m059d378dcd252eadde7e: 'Unknown group.',
   m05be21b447e46cab5128:
     'BookOrbit sets scope visibility when the scope is created. Change this grouping’s visibility in BookOrbit, or remove the SeerrNG-managed scope and create it again.',
   m05e26dcf8a5c67102cb4: 'Cannot refresh Trakt token without a refresh token',
@@ -641,6 +640,8 @@ export const apiMessages: Record<
   m2b2734ebd3cd9c56bc27: 'Sportarr league not found',
   m2b41eb0a454df0abf769: 'Image cache write capacity exceeded.',
   m2b581dfbfd4b8c5c0fd3: 'Theme package is not valid JSON.',
+  m2b83ef434326701717f1:
+    'Add the BookOrbit address and credentials with shelf management access in Settings > Services > Reader Apps.',
   m2b8a2e218a181f7196c0: 'Could not remove the session member.',
   m2ba0b8fb35a4333ce664: 'Bindery requester mappings must be an object.',
   m2bb0cc9094010589d1d9: 'Anthropic returned HTTP {value0}.',
@@ -700,6 +701,8 @@ export const apiMessages: Record<
     'Service is still referenced by {value0}. Open Requests and delete or reassign the linked requests before removing this server. Request IDs: {value1}, …. Deleting a request does not delete its library files.',
   m2fbacfa222802998d376:
     'The selected Radarr server does not match the requested quality tier.',
+  m2fc7be357d32ab5eb270:
+    'BookOrbit could not verify the API key. Check that API keys are enabled and that this key is valid.',
   m2fed7b1ffd4626d82cdc: 'Could not leave the watch session.',
   m3036e36626bbf2935df0:
     'Sonarr no longer confirms every selected season is complete.',
@@ -727,6 +730,8 @@ export const apiMessages: Record<
     'Public magazine search requires a Google Books API key. Configure it in Settings > Main.',
   m3170f68b7da197ae801d: 'Request dispatch outbox {value0} remains pending.',
   m31ef3b48130f0d2a98c8: 'TorrentNG health check returned HTTP {value0}.',
+  m3206fadcab46f7b89f8f:
+    'defaultInterfaceTheme must be a built-in interface theme.',
   m320905b05ddf086673d8:
     'No default LazyLibrarian server is configured for magazine requests.',
   m32195bc8f23a1e7efb84:
@@ -772,6 +777,8 @@ export const apiMessages: Record<
   m34aeef6bcf5e31818a1e: 'Plex is not configured!',
   m34c9723cb89960906a63: '{value0} {value1} must be a string.',
   m34dc7cabe1b6c0cab867: '[TMDB] Failed to fetch TV genres: {value0}',
+  m34de600cf55613eaa3c7:
+    'BookOrbit could not find the managed Kobo shelf. Check the saved shelf in BookOrbit.',
   m34fc2ad115ae06832eb3:
     'This Tunerr version cannot record SeerrNG requests (missing: {value0}). Update Tunerr.',
   m3505233b8afef381e778: 'Request up to {value0} tracks at once.',
@@ -855,11 +862,10 @@ export const apiMessages: Record<
   m3a2060bddc6c7c38c3ec:
     'Steam could not return your game library. Try again later.',
   m3a3bebfe6ff8b7ceb2fa: '[Readarr] Failed to retrieve book {value0}: {value1}',
-  m3a3c19b21d003f376119:
-    'BookOrbit could not find the managed Kobo Collection. SeerrNG will try to recreate it on the next sync.',
   m3a6b2cf84156fb6b9625:
     'A valid service ID is required for service admission.',
   m3a869f82af3294e3b3be: 'Unable to retrieve movie watch providers.',
+  m3a871ad796606381cdbe: '{value0} did not answer in time.',
   m3a88700c18ea37a62b14:
     '{value0} must use one of the supported shadow values.',
   m3a8a8df9111bce9e1ca1: 'Bookshelf ebook server not configured',
@@ -877,6 +883,7 @@ export const apiMessages: Record<
   m3b5acef1f22df495b7be: 'Search text must contain 2 to 256 characters.',
   m3b9230ba50f7e472b048: 'requestTargetOptions.tags must be an array or null.',
   m3bc2305cc2a76399aa5a: 'Invalid profile picture path.',
+  m3bcae1e8182a36ac4285: 'This BookOrbit route requires the official app.',
   m3bccf7eda247384a5023: 'Invalid matched work.',
   m3bd505f5648e5f84efef: 'Enter a supported Spotify or YouTube playlist URL.',
   m3bd6b452f0db4ad96520: 'Invalid collection ID.',
@@ -1192,7 +1199,10 @@ export const apiMessages: Record<
   m50c6c04a9ea4e7b77320: 'A subject and label are required.',
   m50e865338c7eba64c72a: 'Invalid advanced request media type.',
   m50eebc2adabfa2c72f0f: 'Provider hostname is invalid.',
+  m50f6163513bc25bab405: 'Enter a valid BookOrbit API key.',
   m50fc2bab6fb0339af247: 'Plex returned an invalid library entry.',
+  m50fd627d8e0b0cd44b5a:
+    'Grimmory rejected these credentials or the account cannot manage groupings. Check the configured credentials and permissions.',
   m510069a98b8766b704b0: 'preferredLanguages must be an object.',
   m5101d421f9eda81d071b:
     'Episode keys must be an array of 1 to {value0} items.',
@@ -1204,9 +1214,12 @@ export const apiMessages: Record<
   m517d16ce089015aa8f63: 'Media server authority changed during user import.',
   m51a4dc16d9100dbade69: 'Choose a team to follow.',
   m51b027a8f298149feceb: 'Unsafe Simkl catalog path.',
+  m51d680e8574b67d961cf:
+    'BookOrbit returned an unexpected request availability response.',
   m51dc434412d69cae392b: 'Stored webhook payload is too large.',
   m51df5f63a9b34fc9634f: 'Invalid offset catalog pagination options.',
   m5217bf0a902e03aa2d7c: 'Sportarr returned an invalid XMLTV sync result.',
+  m522bcb1400ca361ebfdd: 'Unexpected query: {value0}',
   m522d26c8409da145612c: 'Unknown email error',
   m523ba2cbb954a7f75018: 'Request body contains invalid fields.',
   m5244708ddcb9a078908b:
@@ -1372,6 +1385,8 @@ export const apiMessages: Record<
   m5c746affbfb955a248d1: 'invalid pack',
   m5c74f0e21882e0413508:
     'requestTargetOptions.profileId must be a non-negative integer or null.',
+  m5c752d6d66a5d6aafac2:
+    'Add a BookOrbit API key or an account username and password in Settings > Services > Reader Apps first.',
   m5c8b80f989b439f0ee8b:
     'downloadPathMappings[{value0}].serviceId must be a positive integer.',
   m5c97384538762a6eaa9d: 'Settings structure must not contain circular values.',
@@ -1543,6 +1558,8 @@ export const apiMessages: Record<
     'Whisparr could not accept this scene request. Check the connection and scene metadata, then retry.',
   m67ea8315c6c80f866e1c: 'hostname is invalid.',
   m6806f4353eebedc3c04d: 'Your account authority changed. Sign in again.',
+  m681ccdf88136eee74c49:
+    'BookOrbit rejected the credentials or denied Kobo shelf management. Check the account or API key permissions.',
   m68417011363c9149046d:
     'BookOrbit cannot verify the selected edition language under the current book language policy.',
   m684b0b2707be9c60642f: '[Lidarr] Failed to remove artist: {value0}',
@@ -1726,6 +1743,8 @@ export const apiMessages: Record<
   m7410db4241275e85520e: 'Prowlarr search failed.',
   m74164c4b9ac122c4d761: 'AI base URL is invalid.',
   m741d880ed024c2c03043: 'Unknown default media category: {value0}.',
+  m74225836c70d61ba6671:
+    'BookOrbit requires a read and write API key for this action.',
   m7424958497fd8e22e062: 'The release calendar could not be loaded.',
   m74288be31884bc91be49: 'Invalid Plex pagination offset.',
   m7435c17bb2ebd0c33327: 'The request owner changed. Reload and try again.',
@@ -1746,8 +1765,6 @@ export const apiMessages: Record<
   m74e636be9f8b5fbce73b: 'No media server is configured.',
   m750c1c89dd59aef10d85: 'Invalid book format.',
   m750f585fb7c055179212: 'Hardcover returned no data.',
-  m75119e0e6a22c982c870:
-    'Grimmory rejected these credentials or the account cannot manage groupings. Check the username, password, and account permissions.',
   m75141612bed662816a35: 'Navidrome returned HTTP {value0}.',
   m75245b8d2463ca2ed1be:
     'The catalog could not confirm this game. Search again.',
@@ -1974,6 +1991,7 @@ export const apiMessages: Record<
     'The selected AniList manga does not match this ComicVine edition.',
   m82f26c41cf37e3e0916d:
     'This magazine is already available or being processed at the selected destination.',
+  m83231fd71fb73101bbf0: 'This BookOrbit route does not accept API keys.',
   m8365c089f1d91d691e4d: 'A valid media item is required.',
   m8380c6b45a013414bb73: 'Whisparr scene details are unavailable right now.',
   m83ad48d7342f0798f7b2: 'Webhook custom headers must be an array.',
@@ -2084,6 +2102,7 @@ export const apiMessages: Record<
   m8b6b0d42f0707af0f39f: 'A request for this magazine already exists.',
   m8b7741e1aac03b859db0: '{value0} must be at most {value1} characters.',
   m8b83363faf5540e7fb69: 'Sportarr returned an invalid {value0} list.',
+  m8b930328dd402c0300db: 'Search failed.',
   m8ba020c75e047a8ef847: 'Unable to retrieve book details.',
   m8babbcacd4584f331250: 'You do not have permission to make comic requests.',
   m8bbbcb298e40333bd9ad: 'Library lookup failed.',
@@ -2106,8 +2125,6 @@ export const apiMessages: Record<
   m8ce20597ec65dda03c5b: 'Unable to add slider.',
   m8cf1c18bcc58cefa4026: 'Image cache files must not be hard-linked.',
   m8cf43b53781198f0a645: 'Hardcover rejected the book recommendation query.',
-  m8cf809c8238b4c3511fd:
-    'BookOrbit rejected these credentials or the account cannot manage groupings. Check the username, password, and account permissions.',
   m8cfef4418cdc5374305c: 'Invalid podcast ID.',
   m8d012cef08494352f891: 'Failed to connect to Sportarr',
   m8d1d794fd3be9ba2d690: 'TVDB ID not found',
@@ -2208,6 +2225,8 @@ export const apiMessages: Record<
   m94dfa6645daf68d8a200:
     '[Tautulli] Failed to fetch Tautulli server info: {value0}',
   m94e0489458b98baa4ba6: 'Similar tone and audience',
+  m94e9a081a068143ea46f:
+    'BookOrbit connection needs an API key or an account and password.',
   m94ed1be14df3456f422a: 'Invalid association media id.',
   m94f483afbe0482fdf458: 'Invalid client token settings.',
   m9516cadbc061cc7f94e0: 'Lidarr album ID not found',
@@ -2393,8 +2412,6 @@ export const apiMessages: Record<
   ma1edeef49e116689780e: 'rTorrent rejected the username or password.',
   ma22dee46bde298d77a3a: 'Theme "{value0}" is not installed.',
   ma257b88b5fffba6bb986: 'Unconfirmed action',
-  ma25f73e98da1f005a6cc:
-    'BookOrbit rejected the account or it cannot manage Collections. Check the account credentials and permissions.',
   ma296111d2974acf6fa9f:
     '{value0} must be a positive integer no greater than {value1}.',
   ma2b796059b34ba0aa0e9: 'The Plex server identifier is unavailable.',
@@ -2467,6 +2484,8 @@ export const apiMessages: Record<
     'Trakt API request failed: {value0} {value1} returned {value2}',
   ma81c93a141fa6cdf534f: 'Kind must be albums or artists.',
   ma842fb261abd76baed82: '{value0} does not match its certificate.',
+  ma8513304f75fe489270f:
+    'BookOrbit has disabled API keys. Check its server settings.',
   ma856bf13473674a9d243: 'Choose a system assigned to this emulation category.',
   ma86f986da6ecd7ae2d47: 'Tunerr settings could not be saved.',
   ma89d4f0541126cfb4aea:
@@ -2525,6 +2544,8 @@ export const apiMessages: Record<
   mab7559e1c560ecd7b009:
     "You do not have permission to view this user''s settings.",
   mab863b4a7248c1eed6bb: 'requestRootFolders contains an invalid service key.',
+  maba3bf4cbf265fc2216b:
+    'BookOrbit could not read the library. Check library access for this credential.',
   mabc5dd81a65b53c1d72d: 'Comic media data not found',
   mabce08cf288564421b45:
     'This sign-in link is invalid, expired, or already used.',
@@ -2590,8 +2611,6 @@ export const apiMessages: Record<
   maf27199b42bbef4d2b2d: 'Use the category catalog to load this deck.',
   maf3728ba9cd2d8f06889:
     'The download client could not be reached. Check its address.',
-  maf4be493b617228e1d85:
-    'Add the BookOrbit address and an account with Collection management access in Settings > Services > Reader Apps.',
   maf65c6ee935ba49bd40d:
     'Provider did not finish before the global search deadline.',
   maf684700eb93d19d7629:
@@ -2680,6 +2699,8 @@ export const apiMessages: Record<
     'You do not have permission to change podcast cleanup.',
   mb5537119d2737efd16c3: 'Aurral album MBID must be a valid UUID.',
   mb560f6de2669f0577d89: 'Issue unsubscribing to push notifications: {value0}',
+  mb56835576b00bfd54d8e:
+    'BookOrbit could not verify request access for this API key.',
   mb59d1734fd1b0b70f8ae:
     'Steam returned an invalid game record. No library changes were saved.',
   mb5a288040b9bc966da8e: 'Kapowarr server not configured.',
@@ -2690,6 +2711,7 @@ export const apiMessages: Record<
   mb5c5389158f56716cc35: 'Aurral preview URL is invalid.',
   mb60aaab351246847b108: 'Download client name must be 1–80 characters.',
   mb611371ba0a1797c99c7: '{value0} contains an invalid id.',
+  mb61141d3f471dc6d4ec2: 'Query runner already released.',
   mb635c9db65fa6e0f928b: '[Readarr] Invalid author ID for cover lookup.',
   mb644e21b05fec333bd16: '[TMDB] Failed to search keyword: {value0}',
   mb65932368e3da6e6270d:
@@ -2753,6 +2775,8 @@ export const apiMessages: Record<
   mbaaf21ef789650cff8ff: 'Cache byte limit must be a positive integer.',
   mbaca39e48cc03486782b: 'BookOrbit returned a book without a valid ID.',
   mbad5d38277dcbeaa1296: 'Unable to compare narrators.',
+  mbafb0393851745137e79:
+    'BookOrbit rejected these credentials or the account cannot manage groupings. Check the configured credentials and permissions.',
   mbafcb34aeb4a0df68d5a: 'Tunerr sports schedules could not be loaded.',
   mbb1b67482a9304472ad3: 'Navidrome rejected the username or password.',
   mbb2b74fc1d635b73dace: 'Invalid hostname provided.',
@@ -2928,8 +2952,8 @@ export const apiMessages: Record<
   mc7114dc5829c1face927:
     'ChaptarrNG is preparing the requested ebook while it imports the author.',
   mc72069ca3d442af8ac8f: 'Settings path must be a regular file.',
-  mc73fee6c5396519dd225: 'BookOrbit connection needs an account and password.',
   mc74896863adb52dfa21b: 'User settings body must be an object.',
+  mc76e7bca13022526f579: '503 Service Unavailable',
   mc7736058413ee241e5c4: 'Unable to submit request.',
   mc7a46d91ce09d577f6c1: 'Aurral artist MBID must be a valid UUID.',
   mc7c17d51f450414ddbc9: 'Kavita returned an unexpectedly large library.',
@@ -3399,6 +3423,7 @@ export const apiMessages: Record<
   me53d4f443426ec9882fc: 'Enter the ReadMeABook hostname before enabling it.',
   me540bd10407968f2b7a4: 'Connect Spotify before importing a Spotify playlist.',
   me5520d8bf66899c2e452: 'Choose at least one piece of content.',
+  me559fb2baa5583dc125a: 'Podcast search failed.',
   me55b992f78aa287b2d60: 'Bookshelf returned an invalid book response.',
   me56526b952882135d419: 'Only pending requests can be edited.',
   me58c922b59a1684f4203: 'Choose a valid catalog game.',
@@ -3558,6 +3583,7 @@ export const apiMessages: Record<
   mf06b842795aa00eaa29b: 'Choose each favorite once.',
   mf06e14d122616a8555c0: 'Enter up to 50 valid book language codes.',
   mf0815638927c0fce5404: 'The download or import failed.',
+  mf08d045c63bb2590d627: 'Aurral returned an invalid catalog search response.',
   mf0b520748c769edc7348: 'BackIssue returned an invalid add response.',
   mf0bb67d4b7187b3b1f5f: 'Unable to find TMDb ID',
   mf0beec68be593abb724b:

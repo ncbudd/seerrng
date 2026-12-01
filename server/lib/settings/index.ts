@@ -157,6 +157,7 @@ export interface ReaderDeliverySettings {
   bookorbitUrl: string;
   bookorbitUsername: string;
   bookorbitPassword: string;
+  bookorbitApiKey?: string;
   preferredProvider: ReaderDeliveryProvider;
 }
 
@@ -167,6 +168,7 @@ export const defaultReaderDeliverySettings = (): ReaderDeliverySettings => ({
   bookorbitUrl: '',
   bookorbitUsername: '',
   bookorbitPassword: '',
+  bookorbitApiKey: '',
   preferredProvider: 'grimmory',
 });
 
@@ -601,6 +603,7 @@ export interface MainSettings {
   applicationTitle: string;
   applicationUrl: string;
   defaultFrontend: 'native' | 'lumen' | 'external';
+  defaultInterfaceTheme?: 'seerrOrig' | 'seerrNGJ' | 'persiusNG';
   enforceDefaultFrontend?: boolean;
   lockLumenForNonAdmins?: boolean;
   lumenPublicUrl: string;
@@ -699,6 +702,7 @@ interface PublicSettings {
 interface FullPublicSettings extends PublicSettings {
   applicationTitle: string;
   applicationUrl: string;
+  defaultInterfaceTheme: 'seerrOrig' | 'seerrNGJ' | 'persiusNG';
   hideAvailable: boolean;
   lockLumenForNonAdmins: boolean;
   hideBlocklisted: boolean;
@@ -1046,6 +1050,7 @@ class Settings {
         applicationTitle: 'Seerr',
         applicationUrl: '',
         defaultFrontend: 'lumen',
+        defaultInterfaceTheme: 'seerrOrig',
         enforceDefaultFrontend: false,
         lockLumenForNonAdmins: false,
         lumenPublicUrl: '',
@@ -1433,6 +1438,7 @@ class Settings {
           caFile: '',
           redirectHttpToHttps: false,
           showProvidedCertificateNotice: true,
+          showLoginTransportWarning: true,
           allowHttpAuth: true,
           httpAuthAcknowledged: true,
         },
@@ -1914,6 +1920,8 @@ class Settings {
       ...this.data.public,
       applicationTitle: this.data.main.applicationTitle,
       applicationUrl: this.data.main.applicationUrl,
+      defaultInterfaceTheme:
+        this.data.main.defaultInterfaceTheme ?? 'seerrOrig',
       hideAvailable: this.data.main.hideAvailable,
       lockLumenForNonAdmins:
         this.data.main.defaultFrontend === 'lumen' &&
@@ -2207,6 +2215,7 @@ class Settings {
         applicationTitle: 'Seerr',
         applicationUrl: '',
         defaultFrontend: 'lumen',
+        defaultInterfaceTheme: 'seerrOrig',
         enforceDefaultFrontend: false,
         lockLumenForNonAdmins: false,
         lumenPublicUrl: '',
@@ -2587,6 +2596,7 @@ class Settings {
           caFile: '',
           redirectHttpToHttps: false,
           showProvidedCertificateNotice: true,
+          showLoginTransportWarning: true,
           allowHttpAuth: true,
           httpAuthAcknowledged: true,
         },

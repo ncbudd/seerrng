@@ -73,6 +73,7 @@ import {
   Permission,
   isValidPermissionValue,
 } from '@server/lib/permissions';
+import requestAdmissionCoordinator from '@server/lib/requestAdmission';
 import { jellyfinFullScanner } from '@server/lib/scanners/jellyfin';
 import { plexFullScanner } from '@server/lib/scanners/plex';
 import type {
@@ -852,6 +853,7 @@ export const parseTlsSettingsBody = (
   for (const [key, fieldName] of [
     ['redirectHttpToHttps', 'tls.redirectHttpToHttps'],
     ['showProvidedCertificateNotice', 'tls.showProvidedCertificateNotice'],
+    ['showLoginTransportWarning', 'tls.showLoginTransportWarning'],
     ['allowHttpAuth', 'tls.allowHttpAuth'],
     ['httpAuthAcknowledged', 'tls.httpAuthAcknowledged'],
   ] as const) {
@@ -1466,6 +1468,19 @@ const parseMainSettingsBody = (
     }
     value.defaultFrontend =
       body.defaultFrontend as MainSettings['defaultFrontend'];
+  }
+  if (body.defaultInterfaceTheme !== undefined) {
+    if (
+      !['seerrOrig', 'seerrNGJ', 'persiusNG'].includes(
+        body.defaultInterfaceTheme as string
+      )
+    ) {
+      return {
+        error: 'defaultInterfaceTheme must be a built-in interface theme.',
+      };
+    }
+    value.defaultInterfaceTheme =
+      body.defaultInterfaceTheme as MainSettings['defaultInterfaceTheme'];
   }
   if (body.enforceDefaultFrontend !== undefined) {
     const parsed = parseOptionalBooleanSetting(
@@ -3037,7 +3052,11 @@ settingsRoutes.post<{ jobId: string }>(
         return next({ status: 409, message: 'Job is already running.' });
       }
 
-      scheduledJob.job.invoke();
+      // Also detach jobs whose scheduler callback starts its own lifecycle
+      // instead of using runTrackedJob (for example Download Recovery).
+      requestAdmissionCoordinator.runOutsideContext(() =>
+        scheduledJob.job.invoke()
+      );
 
       return res
         .status(200)

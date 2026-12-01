@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { openPhoneSections } from './phoneSections';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { openPhoneSections } from './phoneSections';
 
 const mount = process.env.LUMEN_TEST_MOUNT === '/lumen' ? '/lumen' : '';
 const appPath = (path: string) => `${mount}${path}`;

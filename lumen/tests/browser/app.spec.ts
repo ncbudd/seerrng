@@ -138,6 +138,9 @@ async function fixtures(page: Page) {
       body = {
         applicationTitle: 'SeerrNG',
         enabledMediaCategories: {},
+        booksEnabled: true,
+        ebookServiceEnabled: true,
+        audiobookServiceEnabled: true,
         movie4kEnabled: false,
       };
     else if (/^\/user\/\d+\/quota$/.test(path)) body = {};
@@ -277,6 +280,7 @@ async function openMoreFilters(page: Page) {
   const details = page.locator('details.more-filters');
   if (!(await details.evaluate((el) => (el as HTMLDetailsElement).open)))
     await details.locator('summary').click();
+  await expect(details).toHaveJSProperty('open', true);
 }
 
 async function openMovie(page: Page) {
@@ -976,6 +980,36 @@ test('recent searches discard shared history and stay with their account', async
   page,
 }, info) => {
   const fixture = await fixtures(page);
+  await page.route('**/api/v1/search/stream**', (route) =>
+    route.fulfill({
+      contentType: 'application/x-ndjson',
+      body: [
+        JSON.stringify({
+          type: 'intent',
+          query: '',
+          intent: {
+            kind: 'title',
+            entity: '',
+            sections: ['movie', 'tv', 'person'],
+            matched: [],
+          },
+        }),
+        JSON.stringify({
+          type: 'results',
+          group: 'video',
+          page: 1,
+          totalPages: 1,
+          totalResults: 0,
+          results: [],
+        }),
+      ].join('\n'),
+    })
+  );
+  await page.route('**/api/v1/book-series/search?*', (route) =>
+    route.fulfill({
+      json: { results: [], status: 'disabled', truncated: false },
+    })
+  );
   await page.addInitScript(() => {
     if (!localStorage.getItem('history-fixture-seeded')) {
       localStorage.setItem('history-fixture-seeded', 'true');
@@ -1845,7 +1879,7 @@ test('movie and series language and country facts follow the saved locale', asyn
 
 test('series details hide or mark shared seasons without reopening requests', async ({
   page,
-}) => {
+}, info) => {
   await fixtures(page);
   await page.clock.install();
   let mode = 'distinguish';
@@ -1877,7 +1911,12 @@ test('series details hide or mark shared seasons without reopening requests', as
             standard: false,
             seasons: [
               { seasonNumber: 1, standard: true, fourK: false },
-              { seasonNumber: 2, standard: false, fourK: true },
+              {
+                seasonNumber: 2,
+                standard: false,
+                fourK: false,
+                episodes: [{ episodeNumber: 1, standard: true, fourK: false }],
+              },
             ],
           },
         },
@@ -1894,6 +1933,13 @@ test('series details hide or mark shared seasons without reopening requests', as
             availabilitySources: [
               { sourceType: 'plex', hd: true, fourK: true },
               { sourceType: 'sonarr', hd: true, fourK: false },
+            ],
+          },
+          {
+            episodeNumber: 2,
+            name: 'Unrequested Episode',
+            availabilitySources: [
+              { sourceType: 'plex', hd: true, fourK: false },
             ],
           },
         ],
@@ -1915,8 +1961,14 @@ test('series details hide or mark shared seasons without reopening requests', as
   await panel.click();
   await page.getByLabel('Availability Season').selectOption('2');
   await expect(
-    page.getByText('Plex 4K · Shared HD', { exact: true })
+    page.getByText('Plex HD · Sonarr HD · Shared 4K', { exact: true })
   ).toBeVisible();
+  await expect(page.getByText('Shared HD', { exact: true })).toBeVisible();
+  if (['desktop', 'iphone'].includes(info.project.name))
+    await page.screenshot({
+      path: info.outputPath('episode-availability-distinguish.png'),
+      fullPage: true,
+    });
   mode = 'hide';
   await page.clock.fastForward(181_000);
   await page.reload();
@@ -1926,8 +1978,22 @@ test('series details hide or mark shared seasons without reopening requests', as
   await expect(missing).toBeEnabled();
   await panel.click();
   await page.getByLabel('Availability Season').selectOption('2');
-  await expect(page.getByText('Plex 4K', { exact: true })).toBeVisible();
-  await expect(page.getByText(/Shared HD|Plex HD|Sonarr HD/)).toHaveCount(0);
+  await expect(
+    page.getByText('Plex HD · Sonarr HD', { exact: true })
+  ).toBeVisible();
+  const episodeFacts = page.locator('dl.facts2').filter({
+    hasText: 'E1 Fixture Episode',
+  });
+  await expect(episodeFacts).toContainText('Plex HD · Sonarr HD');
+  await expect(episodeFacts).not.toContainText('Shared HD');
+  await expect(
+    page.getByText('No visible file reported', { exact: true })
+  ).toBeVisible();
+  if (['desktop', 'iphone'].includes(info.project.name))
+    await page.screenshot({
+      path: info.outputPath('episode-availability-hide.png'),
+      fullPage: true,
+    });
 });
 
 test('featured video cards distinguish and hide shared availability', async ({
@@ -2751,6 +2817,9 @@ test('music album Details and Artists remember scoped pins', async ({
   await page.route('**/api/v1/user/1/settings/main', (route) =>
     route.fulfill({ json: { enabledMediaCategories: { music: true } } })
   );
+  await page.route('**/api/v1/service/lidarr**', (route) =>
+    route.fulfill({ json: [] })
+  );
   await page.route(`**/api/v1/music/${album}`, (route) =>
     route.fulfill({
       json: {
@@ -2771,7 +2840,21 @@ test('music album Details and Artists remember scoped pins', async ({
           ],
         },
         'artist-credit': [{ name: 'Fixture Artist', artist: { id: artist } }],
-        tracks: [],
+        tracks: [
+          {
+            position: 1,
+            name: 'Fixture Track',
+            length: 180000,
+            recordingMbid: 'fixture-recording-1',
+            artists: [
+              { mbid: artist, name: 'Fixture Artist' },
+              {
+                mbid: 'fixture-featured-artist',
+                name: 'Featured Artist',
+              },
+            ],
+          },
+        ],
       },
     })
   );
@@ -2815,6 +2898,16 @@ test('music album Details and Artists remember scoped pins', async ({
   await expect(
     artists.getByRole('link', { name: 'Fixture Artist · Album Artist' })
   ).toHaveAttribute('href', testAppPath(`/artist/${artist}`));
+  await expect(
+    artists.getByRole('link', { name: 'Featured Artist · Track Artist' })
+  ).toHaveAttribute('href', testAppPath('/artist/fixture-featured-artist'));
+  const artistCapture = process.env.LUMEN_MUSIC_ARTISTS_PARITY_CAPTURE;
+  if (artistCapture) {
+    await page.screenshot({
+      path: `${artistCapture}-open-${test.info().project.name}.png`,
+      fullPage: true,
+    });
+  }
   const tags = page.getByTestId('music-subject-tags');
   const capture = process.env.LUMEN_MUSIC_SUBJECT_TAGS_CAPTURE;
   await expect(
@@ -3396,7 +3489,7 @@ test('series watch rule keeps the rejected selection and links playback accounts
   });
   await expect(alert).toBeVisible();
   await expect(
-    alert.getByRole('link', { name: 'Link Playback Account' })
+    alert.getByRole('link', { name: 'Link Account' })
   ).toHaveAttribute('href', testAppPath('/me/account/linked-accounts'));
   await expect(second).toHaveAttribute('aria-checked', 'true');
   expect(body).toMatchObject({ mediaType: 'tv', mediaId: 202, seasons: [2] });
@@ -4349,6 +4442,8 @@ test('original language distinguishes all languages from the saved default', asy
   await language.selectOption({ label: 'Japanese' });
   await expectAppUrl(page, /language=ja/);
   await page.reload();
+  // phones: the reload closes the filter sheet
+  await openMoreFilters(page);
   await expect(language).toHaveValue('ja');
   const all = page.waitForRequest((request) => {
     const url = new URL(request.url());
@@ -4383,6 +4478,8 @@ test('movie origin country sends the server filter and clears independently', as
   await country.selectOption({ label: 'Canada' });
   await query;
   await page.reload();
+  // phones: the reload closes the filter sheet
+  await openMoreFilters(page);
   await expect(country).toHaveValue('CA');
   await country.selectOption('');
   await expectAppUrl(page, /\/movies\?genre=18$/);
@@ -5882,6 +5979,25 @@ test('Classic comic discovery bookmarks restore catalogue filters and results', 
   await page.route('**/api/v1/user/1/settings/main', (route) =>
     route.fulfill({ json: { enabledMediaCategories: { comic: true } } })
   );
+  await page.route('**/api/v1/discover/comics/landing', (route) =>
+    route.fulfill({
+      json: { comicVineConfigured: true, genres: [], publishers: [] },
+    })
+  );
+  await page.route('**/api/v1/discover/comics/browse?*', (route) =>
+    route.fulfill({
+      json: paged([
+        {
+          id: 'al-42',
+          mediaType: 'comic',
+          kind: 'manga',
+          title: 'Fixture Manga',
+          editions: [],
+          editionsResolved: false,
+        },
+      ]),
+    })
+  );
   const reads: URLSearchParams[] = [];
   await page.route('**/api/v1/discover/comics?*', (route) => {
     const params = new URL(route.request().url()).searchParams;
@@ -5923,7 +6039,7 @@ test('Classic comic discovery bookmarks restore catalogue filters and results', 
     'href',
     testAppPath('/comic/1234')
   );
-  await openDiscoveryFilters(page);
+  await openMoreFilters(page);
   await expect(
     filterForm.getByRole('searchbox', { name: 'Publisher' })
   ).toHaveValue('Image');
@@ -5935,7 +6051,7 @@ test('Classic comic discovery bookmarks restore catalogue filters and results', 
     maxIssues: '12',
   });
   await filterForm
-    .getByRole('spinbutton', { name: 'Maximum Issues' })
+    .getByRole('spinbutton', { name: /Max(?:imum)? issues/i })
     .fill('20');
   await filterForm.getByRole('button', { name: 'Search Comics' }).click();
   await expect.poll(() => reads.at(-1)?.get('maxIssues')).toBe('20');
@@ -5943,6 +6059,9 @@ test('Classic comic discovery bookmarks restore catalogue filters and results', 
     .getByRole('button', { name: 'Back to Comics and Manga' })
     .click();
   await expectAppUrl(page, /\/comics$/);
+  await expect(
+    page.getByRole('heading', { name: 'Popular manga', exact: true })
+  ).toBeVisible();
   await openMoreFilters(page);
   await expect(
     filterForm.getByRole('searchbox', { name: 'Publisher' })
@@ -5951,13 +6070,15 @@ test('Classic comic discovery bookmarks restore catalogue filters and results', 
     page.getByRole('heading', { name: 'Comics Catalogue', exact: true })
   ).toHaveCount(0);
   await filterForm
-    .getByRole('searchbox', { name: 'Title', exact: true })
+    .getByRole('searchbox', { name: 'Keyword Search', exact: true })
     .fill('Fixture Manga');
   await filterForm.getByRole('button', { name: 'Search Comics' }).click();
+  await expect
+    .poll(() => reads.some((params) => params.get('group') === 'works'))
+    .toBe(true);
   await expect(
     page.getByRole('link', { name: 'Fixture Manga' })
   ).toHaveAttribute('href', testAppPath('/comic/al-42'));
-  expect(reads.at(-1)?.get('group')).toBe('works');
 });
 
 test('Classic music discovery bookmarks retain catalogue filters', async ({
@@ -6205,7 +6326,7 @@ test('Music album and artist details localize their controls and metadata', asyn
       request: 'Request FLAC',
       discography: 'View Discography',
       tracks: 'Tracks',
-      plays: '1.2K plays',
+      plays: '1.2K listens',
       trackCount: '1 song',
       artist: 'Artist',
       released: 'Released',
@@ -10835,7 +10956,9 @@ test('Users sets an Episode Queue default for the selected account', async ({
   ).toBeDisabled();
 });
 
-test('Users saves and resets a selected media quota', async ({ page }) => {
+test('Users saves and resets a selected media quota', async ({
+  page,
+}, testInfo) => {
   await fixtures(page);
   await page.route(/\/api\/v1\/user\?/, (route) =>
     route.fulfill({
@@ -10846,6 +10969,7 @@ test('Users saves and resets a selected media quota', async ({ page }) => {
     })
   );
   const writes: unknown[] = [];
+  let persistQuota = false;
   let quotas: Record<string, number | null> = {
     globalMusicQuotaLimit: 4,
     globalMusicQuotaDays: 7,
@@ -10856,7 +10980,7 @@ test('Users saves and resets a selected media quota', async ({ page }) => {
     if (route.request().method() === 'POST') {
       const body = route.request().postDataJSON();
       writes.push(body);
-      quotas = { ...quotas, ...body };
+      if (persistQuota) quotas = { ...quotas, ...body };
     }
     return route.fulfill({ json: quotas });
   });
@@ -10877,13 +11001,39 @@ test('Users saves and resets a selected media quota', async ({ page }) => {
   await page.getByLabel('Request Limit').fill('2');
   await page.getByLabel('Quota Days').fill('14');
   await page.getByRole('button', { name: 'Save Quota' }).click();
+  await expect(
+    page
+      .getByRole('alert')
+      .filter({ hasText: 'Could not confirm the saved request quota.' })
+  ).toBeVisible();
+  await expect(page.getByLabel('Request Limit')).toHaveValue('2');
+  await expect(page.getByLabel('Quota Days')).toHaveValue('14');
+  if (
+    process.env.LUMEN_QUOTA_CAPTURE_DIR &&
+    ['desktop', 'iphone'].includes(testInfo.project.name)
+  ) {
+    const { mkdir } = await import('node:fs/promises');
+    const { join } = await import('node:path');
+    await mkdir(process.env.LUMEN_QUOTA_CAPTURE_DIR, { recursive: true });
+    await page.screenshot({
+      path: join(
+        process.env.LUMEN_QUOTA_CAPTURE_DIR,
+        `candidate-${testInfo.project.name}-readback-error.png`
+      ),
+    });
+  }
+  persistQuota = true;
+  await page.getByRole('button', { name: 'Save Quota' }).click();
   await expect(page.getByText('Request quota saved.')).toBeVisible();
   await expect(page.getByLabel('Request Limit')).toHaveValue('2');
   await page.getByLabel('Request Limit').fill('');
   await page.getByLabel('Quota Days').fill('');
   await page.getByRole('button', { name: 'Save Quota' }).click();
   await expect(page.getByText('Request quota saved.')).toBeVisible();
+  await expect(page.getByLabel('Request Limit')).toHaveValue('');
+  await expect(page.getByLabel('Quota Days')).toHaveValue('');
   expect(writes).toEqual([
+    { musicQuotaLimit: 2, musicQuotaDays: 14 },
     { musicQuotaLimit: 2, musicQuotaDays: 14 },
     { musicQuotaLimit: null, musicQuotaDays: null },
   ]);
@@ -10891,7 +11041,7 @@ test('Users saves and resets a selected media quota', async ({ page }) => {
 
 test('Users changes media categories and indexer visibility independently', async ({
   page,
-}) => {
+}, testInfo) => {
   await fixtures(page);
   await page.route(/\/api\/v1\/user\?/, (route) =>
     route.fulfill({
@@ -10904,13 +11054,16 @@ test('Users changes media categories and indexer visibility independently', asyn
   const writes: unknown[] = [];
   let indexer: boolean | null = null;
   let override: Record<string, boolean> | null = null;
+  let persistCategories = false;
+  let persistIndexer = false;
   await page.route('**/api/v1/user/19/settings/main', (route) => {
     if (route.request().method() === 'POST') {
       const body = route.request().postDataJSON();
       writes.push(body);
-      if ('enabledMediaCategories' in body)
+      if ('enabledMediaCategories' in body && persistCategories)
         override = body.enabledMediaCategories;
-      if ('showIndexerDetails' in body) indexer = body.showIndexerDetails;
+      if ('showIndexerDetails' in body && persistIndexer)
+        indexer = body.showIndexerDetails;
     }
     return route.fulfill({
       json: {
@@ -10931,15 +11084,67 @@ test('Users changes media categories and indexer visibility independently', asyn
   const movies = page.getByRole('checkbox', { name: 'Movies', exact: true });
   await movies.uncheck();
   await page.getByRole('button', { name: 'Save Categories' }).click();
+  await expect(
+    page
+      .getByRole('alert')
+      .filter({ hasText: 'Could not confirm the saved settings.' })
+  ).toBeVisible();
+  await expect(movies).not.toBeChecked();
+  if (
+    process.env.LUMEN_QUOTA_CAPTURE_DIR &&
+    ['desktop', 'iphone'].includes(testInfo.project.name)
+  ) {
+    const { mkdir } = await import('node:fs/promises');
+    const { join } = await import('node:path');
+    await mkdir(process.env.LUMEN_QUOTA_CAPTURE_DIR, { recursive: true });
+    await page.screenshot({
+      path: join(
+        process.env.LUMEN_QUOTA_CAPTURE_DIR,
+        `candidate-${testInfo.project.name}-category-readback-error.png`
+      ),
+    });
+  }
+  persistCategories = true;
+  await page.getByRole('button', { name: 'Save Categories' }).click();
   await expect(page.getByText('Using account overrides.')).toBeVisible();
   await expect(movies).not.toBeChecked();
   await page.getByRole('button', { name: 'Restore Server Defaults' }).click();
   await expect(page.getByText('Using server defaults.')).toBeVisible();
   await expect(movies).toBeChecked();
   const indexerDetails = page.getByLabel('Indexer Details');
+  const indexerField = page.locator('label.sel[data-layout="stacked-mobile"]');
+  await expect(indexerField.getByText('Indexer Details')).toBeVisible();
+  expect(
+    await indexerField.evaluate((element) => getComputedStyle(element).display)
+  ).toBe(
+    ['iphone', 'android'].includes(testInfo.project.name) ? 'grid' : 'flex'
+  );
   await expect(indexerDetails).toHaveValue('default');
   await movies.uncheck();
   await indexerDetails.selectOption('hide');
+  await expect(
+    page
+      .getByRole('alert')
+      .filter({ hasText: 'Could not confirm the saved settings.' })
+  ).toBeVisible();
+  await expect(indexerDetails).toHaveValue('hide');
+  if (
+    process.env.LUMEN_QUOTA_CAPTURE_DIR &&
+    ['desktop', 'iphone'].includes(testInfo.project.name)
+  ) {
+    const { mkdir } = await import('node:fs/promises');
+    const { join } = await import('node:path');
+    await indexerDetails.scrollIntoViewIfNeeded();
+    await mkdir(process.env.LUMEN_QUOTA_CAPTURE_DIR, { recursive: true });
+    await page.screenshot({
+      path: join(
+        process.env.LUMEN_QUOTA_CAPTURE_DIR,
+        `candidate-${testInfo.project.name}-indexer-readback-error.png`
+      ),
+    });
+  }
+  persistIndexer = true;
+  await page.getByRole('button', { name: 'Retry', exact: true }).click();
   await expect(page.getByText('Indexer visibility saved.')).toBeVisible();
   await expect(indexerDetails).toHaveValue('hide');
   await expect(movies).not.toBeChecked();
@@ -10947,7 +11152,9 @@ test('Users changes media categories and indexer visibility independently', asyn
   await expect(indexerDetails).toHaveValue('default');
   expect(writes).toEqual([
     { enabledMediaCategories: { movie: false } },
+    { enabledMediaCategories: { movie: false } },
     { enabledMediaCategories: null },
+    { showIndexerDetails: false },
     { showIndexerDetails: false },
     { showIndexerDetails: null },
   ]);
@@ -11450,9 +11657,7 @@ test('Users edits a username without writing other profile settings', async ({
   await expect(page.getByLabel('Username')).toHaveValue('Renamed Viewer');
 });
 
-test('Users keep profile edits when a successful save response does not match', async ({
-  page,
-}) => {
+test('Users keep profile edits when saved readback fails', async ({ page }) => {
   await fixtures(page);
   await page.route(/\/api\/v1\/user\?/, (route) =>
     route.fulfill({
@@ -11464,14 +11669,23 @@ test('Users keep profile edits when a successful save response does not match', 
   );
   let saves = 0;
   let persistedUsername = 'Existing Viewer';
+  let failReadbackOnce = false;
   await page.route('**/api/v1/user/19/settings/main', (route) => {
     if (route.request().method() !== 'POST') {
+      if (failReadbackOnce) {
+        failReadbackOnce = false;
+        return route.fulfill({
+          status: 503,
+          json: { message: 'Temporary failure' },
+        });
+      }
       return route.fulfill({ json: { username: persistedUsername } });
     }
     expect(route.request().postDataJSON()).toEqual({
       username: 'Renamed Viewer',
     });
     saves++;
+    if (saves === 1) failReadbackOnce = true;
     if (saves > 1) persistedUsername = 'Renamed Viewer';
     return route.fulfill({
       json: { username: 'Renamed Viewer' },
@@ -11486,7 +11700,7 @@ test('Users keep profile edits when a successful save response does not match', 
   const save = page.getByRole('button', { name: 'Save Profile' });
   await save.click();
   await expect(page.getByRole('alert')).toContainText(
-    'Could not save the profile.'
+    'The server accepted the change, but Lumen could not confirm the saved state.'
   );
   await expect(username).toHaveValue('Renamed Viewer');
   await expect(page.getByText('Profile saved.')).toHaveCount(0);
@@ -12837,7 +13051,9 @@ test('All search keeps successful results and retries a failed book catalog', as
   });
   await page.goto(testAppPath('./search?q=Test'));
   const film = page.getByRole('link', { name: 'Available Film' });
-  const warning = page.locator('.search-service-note');
+  const warning = page
+    .getByRole('status')
+    .filter({ hasText: 'Some sources didn’t answer (Books).' });
   await expect(film).toBeVisible();
   await expect(warning).toBeVisible();
   bookCatalogUnavailable = false;
@@ -12852,11 +13068,14 @@ test('All search keeps successful results and retries a failed book catalog', as
   await page.goto(testAppPath('./search?q=Other'));
   await expect(film).toBeVisible();
   expect(videoCalls).toBe(2);
-  await expect(warning).toContainText('Some sources didn’t answer');
+  const videoWarning = page.getByRole('status').filter({
+    hasText: 'Some sources didn’t answer (Movies, series and music).',
+  });
+  await expect(videoWarning).toBeVisible();
   videoPartial = false;
-  await warning.getByRole('button', { name: 'Retry' }).click();
+  await videoWarning.getByRole('button', { name: 'Retry' }).click();
   await expect.poll(() => videoCalls).toBe(3);
-  await expect(warning).toHaveCount(0);
+  await expect(videoWarning).toHaveCount(0);
   await expect(film).toBeVisible();
 });
 

@@ -40,6 +40,7 @@ import {
   AdvancedOptions,
   canChooseRequestOptions,
   canRequestMusic,
+  canUseRequestAccess,
   DetailTop,
   Facts,
   Pill,
@@ -123,8 +124,9 @@ import {
   type AurralTrendingResponse,
   type TrackRequestStatus,
 } from '../extras';
+import { canViewFollowing } from '../followPermissions';
 import { useApi, usePaged, usePublicSettings } from '../hooks';
-import { useLumenLocale } from '../i18n';
+import { pluralMessage, useLumenLocale } from '../i18n';
 import { Icon } from '../icons';
 import { openPlayer } from '../musicPlayback';
 import {
@@ -1559,6 +1561,16 @@ export function Music() {
           {t('lumen.music.importPlaylist', 'Import Playlist')}
         </Link>
       )}
+      {canUseRequestAccess(user?.permissions) && (
+        <Link className="chip" to="/share">
+          {t('components.Layout.Sidebar.share', 'Share & Identify')}
+        </Link>
+      )}
+      {canViewFollowing(user?.permissions) && (
+        <Link className="chip" to="/following">
+          {t('components.Layout.Sidebar.following', 'Following')}
+        </Link>
+      )}
       {collectorPicks && (
         <Link className="chip" to="/music/collectors">
           <Icon name="star" size="sm" />
@@ -2715,9 +2727,15 @@ function AlbumDetailPage() {
                 })
               : '',
             a.stats?.totalListenCount
-              ? t('lumen.music.playCount', '{count} plays', {
-                  count: big(a.stats.totalListenCount, locale),
-                })
+              ? pluralMessage(
+                  t,
+                  locale,
+                  'lumen.music.playCount',
+                  a.stats.totalListenCount,
+                  '{count} listen',
+                  '{count} listens',
+                  big(a.stats.totalListenCount, locale)
+                )
               : '',
             tags.join(', '),
           ]}
@@ -2933,9 +2951,15 @@ function AlbumDetailPage() {
                             <b>{track.name}</b>
                             {!!track.totalListenCount && (
                               <small>
-                                {t('lumen.music.playCount', '{count} plays', {
-                                  count: big(track.totalListenCount, locale),
-                                })}
+                                {pluralMessage(
+                                  t,
+                                  locale,
+                                  'lumen.music.playCount',
+                                  track.totalListenCount,
+                                  '{count} listen',
+                                  '{count} listens',
+                                  big(track.totalListenCount, locale)
+                                )}
                               </small>
                             )}
                           </span>

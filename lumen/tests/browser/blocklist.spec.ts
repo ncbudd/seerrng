@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { openPhoneSections } from './phoneSections';
 import { openMoreActions } from './discoveryFilters';
+import { openPhoneSections } from './phoneSections';
 
 const testMount = process.env.LUMEN_TEST_MOUNT === '/lumen' ? '/lumen' : '';
 const testAppPath = (path: string) => `${testMount}${path}`;

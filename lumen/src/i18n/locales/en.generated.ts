@@ -1820,6 +1820,47 @@ export const messages = {
   'components.Setup.categoryRetro': 'Retro games',
   'components.Setup.categoryModern': 'Modern games',
   'components.Setup.categoryGame': 'PC games',
+  'components.BookDetails.Layout.firstPublished': 'First Published',
+  'components.Common.PaginationFooter.pagination': 'Pagination',
+  'components.Discover.DiscoverComics.applyFilters': 'Apply filters',
+  'components.Discover.DiscoverComics.comics': 'Comics',
+  'components.Discover.DiscoverComics.indexing': 'Building comic index',
+  'components.Discover.DiscoverComics.indexingRetry':
+    'The index is retrying after a provider response. Already indexed volumes are saved.',
+  'components.Discover.DiscoverComics.maxIssues': 'Max issues',
+  'components.Discover.DiscoverComics.minIssues': 'Min issues',
+  'components.Discover.DiscoverComics.noComicVineKey':
+    'Comic discovery requires a ComicVine API key configured in settings.',
+  'components.Discover.DiscoverComics.publisher': 'Publisher',
+  'components.Discover.DiscoverComics.search': 'Keyword Search',
+  'components.Discover.DiscoverComics.searchComics': 'Search Comics',
+  'components.Discover.DiscoverComics.startYear': 'Start year',
+  'components.Discover.DiscoverMusic.album': 'Album',
+  'components.Discover.DiscoverMusic.music': 'Music',
+  'components.Discover.upcomingtv': 'Upcoming Series',
+  'components.Layout.Sidebar.browsesoftware': 'Software',
+  'components.Layout.Sidebar.patches': 'Translations & Hacks',
+  'components.LiveTv.RecordingList.actionFailed':
+    'The recording could not be updated.',
+  'components.RequestModal.Music.albumType': 'Album Type',
+  'components.RequestModal.Music.artist': 'Artist',
+  'components.RequestModal.Music.entireAlbum':
+    'This request includes the entire album.',
+  'components.RequestModal.Music.mediaAndFormat': 'Media & Format',
+  'components.RequestModal.Music.notAvailable': 'Not Available',
+  'components.RequestModal.Music.readyToRequest': 'Ready to Request',
+  'components.RequestModal.Music.releaseDate': 'Release Date',
+  'components.RequestModal.Music.requested': 'Requested',
+  'components.RequestModal.Music.service': 'Service',
+  'components.RequestModal.Music.status': 'Status',
+  'components.RequestModal.Music.trackCount': 'Track Count',
+  'components.TrackingControls.loadingSeasons': 'Loading seasons…',
+  'components.UserProfile.UserSettings.menuMaturityControls':
+    'Maturity Controls',
+  'i18n.loading': 'Loading…',
+  'i18n.saving': 'Saving…',
+  'library.episodes': '{count} episodes watched',
+  'library.library': 'Media server library',
   'lumen.account.administratorAccess': 'This account has administrator access.',
   'lumen.account.backToSettings': 'Back to Account Settings',
   'lumen.account.backToYou': 'Back to You',
@@ -8073,4 +8114,80 @@ export const messages = {
   'lumen.requests.row.nextEpisode': 'Next episode, as you watch',
   'lumen.requests.row.episodesAhead':
     'Keeps {count} episodes ahead as you watch',
+  'lumen.adminDiscovery.confirmFailure':
+    'Could not confirm the saved discovery credentials. Try again.',
+  'lumen.adminDownloadClients.confirmFailure':
+    'Could not confirm the saved download client settings.',
+  'lumen.adminNotifications.confirmFailure':
+    'Could not confirm the saved notification settings. Try again.',
+  'lumen.adminReaderDelivery.bookorbitApiKey': 'BookOrbit API Key',
+  'lumen.adminReaderDelivery.clearBookorbitApiKey': 'Clear BookOrbit API Key',
+  'lumen.adminReaderDelivery.koboShelf': 'Kobo Shelf',
+  'lumen.adminRecognition.confirmFailure':
+    'Could not confirm the saved recognition settings.',
+  'lumen.adminUsers.requestCount.one': '{count} request',
+  'lumen.adminUsers.requestCount.other': '{count} requests',
+  'lumen.followButton.confirmFailure':
+    'Could not confirm the Following change. Reload and retry.',
+  'lumen.followButton.statusRefreshed':
+    'Following status refreshed. Review the current action.',
+  'lumen.following.empty': 'No updates from what you follow yet.',
+  'lumen.managedMediaCategories.confirmFailure':
+    'Could not confirm the saved settings. Review the current values and retry.',
+  'lumen.managedMediaCategories.retry': 'Retry',
+  'lumen.managedQuotas.confirmFailure':
+    'Could not confirm the saved request quota. Review the current values and retry.',
+  'lumen.music.playCount.one': '{count} listen',
+  'lumen.music.playCount.other': '{count} listens',
+  'lumen.manageVideo.playCount.one': '{count} play',
+  'lumen.manageVideo.playCount.other': '{count} plays',
+  'lumen.servarr.bookorbitPasswordOrKey': 'BookOrbit Password or API Key',
+  'lumen.servarr.bookorbitUsernameOptional':
+    'BookOrbit Username (leave blank for an API key)',
+  'lumen.watchlist.empty': 'Your Watchlist is empty.',
+  'lumen.mediaServerSavedItem.addButton': 'Add to {server} {list}',
+  'lumen.mediaServerSavedItem.addLabel': 'Add {title} to {server} {list}',
+  'lumen.mediaServerSavedItem.added': 'Added to {server} {list}',
+  'lumen.mediaServerSavedItem.changeNotConfirmed':
+    'The saved change could not be confirmed.',
+  'lumen.mediaServerSavedItem.favorites': 'Favorites',
+  'lumen.mediaServerSavedItem.linkAccount': 'Link {server} account',
+  'lumen.mediaServerSavedItem.linkHelp':
+    'Link your own {server} account before saving this series.',
+  'lumen.mediaServerSavedItem.loadFailed':
+    '{server} saved state could not load.',
+  'lumen.mediaServerSavedItem.loadingButton': 'Loading {list}…',
+  'lumen.mediaServerSavedItem.loadingLabel': 'Loading {server} {list}',
+  'lumen.mediaServerSavedItem.missingHelp':
+    'This series is not in your accessible {server} catalog.',
+  'lumen.mediaServerSavedItem.notInCatalog':
+    'Not in your accessible {server} catalog.',
+  'lumen.mediaServerSavedItem.removeButton': 'Remove from {server} {list}',
+  'lumen.mediaServerSavedItem.removeLabel':
+    'Remove {title} from {server} {list}',
+  'lumen.mediaServerSavedItem.removed': 'Removed from {server} {list}',
+  'lumen.mediaServerSavedItem.retryBeforeChange':
+    '{server} saved state could not be confirmed. Retry before changing it.',
+  'lumen.mediaServerSavedItem.retryButton': 'Retry saved state',
+  'lumen.mediaServerSavedItem.retryHelp':
+    'Retry reads the current saved state. It does not repeat an add or remove action.',
+  'lumen.mediaServerSavedItem.retryLabel': 'Retry {server} {list} status',
+  'lumen.mediaServerSavedItem.saveHelp':
+    'Save this entire series in your {server} {list}. This does not change your SeerrNG Watchlist or request state.',
+  'lumen.mediaServerSavedItem.unavailableButton': '{list} unavailable',
+  'lumen.mediaServerSavedItem.unavailableLabel': '{server} {list} unavailable',
+  'lumen.mediaServerSavedItem.updateFailed':
+    '{server} saved state could not update.',
+  'lumen.mediaServerSavedItem.verifyFailed':
+    'The saved state could not be verified.',
+  'lumen.mediaServerSavedItem.watchlist': 'Watchlist',
+  'lumen.readerDelivery.browseIn': 'Browse {library} in {service}',
+  'lumen.readerDelivery.ebooks': 'Ebooks',
+  'lumen.readerDelivery.audiobooks': 'Audiobooks',
+  'lumen.readerDelivery.comics': 'Comics',
+  'lumen.readerDelivery.magazinePdfs': 'Magazine PDFs',
+  'lumen.category.disabledForServer':
+    '{category} is turned off on this server.',
+  'lumen.settings.confirmFailed':
+    'The server accepted the change, but Lumen could not confirm the saved state. Keep this form open and retry.',
 } as const;

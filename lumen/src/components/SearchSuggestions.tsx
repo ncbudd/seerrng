@@ -338,8 +338,8 @@ export function useSuggestionCombobox({
         {members.map(({ option, position }) => {
           const shape = option.shape ?? '';
           return (
-            // the box keeps focus and handles the keys (aria-activedescendant), so an
-            // option takes no focus or keys of its own
+            // a combobox option: focus stays in the search box, which handles the arrow keys,
+            // Enter and Escape (aria-activedescendant points here), so the option takes none
             // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus
             <div
               key={option.key}

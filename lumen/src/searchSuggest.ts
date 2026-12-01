@@ -189,6 +189,7 @@ export function useSearchSuggestions(
   const [reply, setReply] = useState<SuggestionReply | null>(null);
   const trimmed = term.trim();
   const path = suggestPath(trimmed, kinds);
+  const narrowed = !!kinds?.length;
   useEffect(() => {
     if (!enabled || trimmed.length < 2) {
       setReply(null);
@@ -205,7 +206,7 @@ export function useSearchSuggestions(
         // nothing of the section's own kinds (the index may not know them yet): the
         // unnarrowed list beats an empty one
         .then((next) =>
-          kinds?.length && !next.people.length && !next.titles.length
+          narrowed && !next.people.length && !next.titles.length
             ? ask(suggestPath(trimmed))
             : next
         )
@@ -221,7 +222,7 @@ export function useSearchSuggestions(
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [path, trimmed, enabled]);
+  }, [path, trimmed, enabled, narrowed]);
   // an answer for an older term is not shown under a newer one
   return reply && reply.query === trimmed ? reply : null;
 }

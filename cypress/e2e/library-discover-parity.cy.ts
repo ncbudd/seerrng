@@ -496,24 +496,29 @@ describe('Books and Music discover parity', () => {
         },
       ],
     }).as('getRequestMusic');
-    cy.intercept('GET', '/api/v1/service/lidarr', [
+    cy.intercept('GET', '**/api/v1/service/music*', [
       {
         id: 1,
         name: 'Lidarr MP3',
-        is4k: false,
         isDefault: true,
-        activeProfileId: 1,
-        activeMetadataProfileId: 1,
-        activeDirectory: '/music',
-        activeTags: [],
+        backendType: 'lidarr',
+        musicQuality: 'mp3',
       },
-    ]);
-    cy.intercept('GET', '/api/v1/service/lidarr/1', {
-      ...serviceDetails('Lidarr MP3', '/music'),
-    });
+    ]).as('getRequestMusicServices');
 
     cy.visit('/music/33333333-3333-3333-3333-333333333333');
     cy.wait('@getRequestMusic');
+    cy.wait('@getRequestMusicServices')
+      .its('response.body')
+      .should('deep.equal', [
+        {
+          id: 1,
+          name: 'Lidarr MP3',
+          isDefault: true,
+          backendType: 'lidarr',
+          musicQuality: 'mp3',
+        },
+      ]);
     cy.contains('[data-testid=media-title]', 'Requestable Album').should(
       'be.visible'
     );
@@ -521,6 +526,7 @@ describe('Books and Music discover parity', () => {
       .filter(':has([data-testid="format-request-option-mp3"])')
       .last()
       .find('[data-testid=format-request-option-mp3]')
+      .should('be.enabled')
       .click();
     cy.contains('[data-testid=modal-title]', 'Request Music').should(
       'be.visible'

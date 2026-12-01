@@ -43,7 +43,12 @@ export default function MusicRatings({ albumId }: { albumId: string }) {
   }, [data?.failedSources?.length, revalidate]);
   if (!data || error) return null;
   const failed = new Set(data.failedSources ?? []);
-  type Shown = { id: RatingSource; full: string; short?: string; href?: string };
+  type Shown = {
+    id: RatingSource;
+    full: string;
+    short?: string;
+    href?: string;
+  };
   const shown = SOURCES.flatMap(({ id, label }): Shown[] => {
     const rating = (data.ratings ?? []).find((item) => item.source === id);
     if (failed.has(id))

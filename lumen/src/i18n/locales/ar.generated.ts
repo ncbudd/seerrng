@@ -1778,6 +1778,46 @@ export const messages = {
   'components.Setup.categoryRetro': 'ألعاب كلاسيكية',
   'components.Setup.categoryModern': 'ألعاب حديثة',
   'components.Setup.categoryGame': 'ألعاب الحاسوب',
+  'components.BookDetails.Layout.firstPublished': 'النشر الأول',
+  'components.Common.PaginationFooter.pagination': 'الهجرات',
+  'components.Discover.DiscoverComics.applyFilters': 'تطبيق عوامل التصفية',
+  'components.Discover.DiscoverComics.comics': 'قصص مصورة',
+  'components.Discover.DiscoverComics.indexing':
+    'جارٍ إنشاء فهرس القصص المصوّرة',
+  'components.Discover.DiscoverComics.indexingRetry':
+    'تُعاد محاولة الفهرسة بعد استجابة المزوّد. تم حفظ المجلدات المفهرسة بالفعل.',
+  'components.Discover.DiscoverComics.maxIssues': 'الحد الأقصى للأعداد',
+  'components.Discover.DiscoverComics.minIssues': 'الحد الأدنى للأعداد',
+  'components.Discover.DiscoverComics.noComicVineKey':
+    'يتطلب استكشاف القصص المصوّرة إعداد مفتاح ComicVine API في الإعدادات.',
+  'components.Discover.DiscoverComics.publisher': 'الناشر',
+  'components.Discover.DiscoverComics.search': 'البحث عن الكلمات الرئيسية',
+  'components.Discover.DiscoverComics.searchComics': 'البحث عن القصص المصوّرة',
+  'components.Discover.DiscoverComics.startYear': 'سنة البدء',
+  'components.Discover.DiscoverMusic.album': 'ألبوم',
+  'components.Discover.DiscoverMusic.music': 'الموسيقى',
+  'components.Discover.upcomingtv': 'مسلسلات قادمة',
+  'components.Layout.Sidebar.browsesoftware': 'البرمجيات',
+  'components.Layout.Sidebar.patches': 'الترجمات والتعديلات',
+  'components.LiveTv.RecordingList.actionFailed': 'تعذّر تحديث التسجيل.',
+  'components.RequestModal.Music.albumType': 'نوع الألبوم',
+  'components.RequestModal.Music.artist': 'الفنان',
+  'components.RequestModal.Music.entireAlbum':
+    'ويشمل هذا الطلب الألبوم بأكمله.',
+  'components.RequestModal.Music.mediaAndFormat': 'الوسائط والتنسيق',
+  'components.RequestModal.Music.notAvailable': 'غير متاحة',
+  'components.RequestModal.Music.readyToRequest': 'جاهز للطلب',
+  'components.RequestModal.Music.releaseDate': 'تاريخ الإصدار',
+  'components.RequestModal.Music.requested': 'تم طلبه',
+  'components.RequestModal.Music.service': 'الخدمة',
+  'components.RequestModal.Music.status': 'الحالة',
+  'components.RequestModal.Music.trackCount': 'عدد المسارات',
+  'components.TrackingControls.loadingSeasons': 'مواسم الحمل',
+  'components.UserProfile.UserSettings.menuMaturityControls': 'التحكم في النضج',
+  'i18n.loading': 'جاري التحميل…',
+  'i18n.saving': 'جاري الحفظ…',
+  'library.episodes': '{count} حلقات شاهدت',
+  'library.library': 'مكتبة خادم وسائط الإعلام',
   'components.IssueDetails.allepisodes': 'جميع الحلقات',
   'components.Layout.Sidebar.comingSoon': 'قريبًا',
   'components.Layout.Sidebar.watchSessions': 'جلسات المشاهدة',
@@ -8158,4 +8198,90 @@ export const messages = {
   'lumen.requests.row.nextEpisode': 'الحلقة التالية، أثناء مشاهدتك',
   'lumen.requests.row.episodesAhead':
     'يبقي {count} حلقات جاهزة مسبقًا أثناء مشاهدتك',
+  'lumen.adminDiscovery.confirmFailure':
+    'تعذر تأكيد حفظ بيانات اعتماد الاستكشاف. حاول مرة أخرى.',
+  'lumen.adminDownloadClients.confirmFailure':
+    'تعذر تأكيد حفظ إعدادات عميل التنزيل.',
+  'lumen.adminNotifications.confirmFailure':
+    'تعذر تأكيد حفظ إعدادات الإشعارات. حاول مرة أخرى.',
+  'lumen.adminReaderDelivery.bookorbitApiKey': 'مفتاح API لـ BookOrbit',
+  'lumen.adminReaderDelivery.clearBookorbitApiKey':
+    'مسح مفتاح API لـ BookOrbit',
+  'lumen.adminReaderDelivery.koboShelf': 'رفّ Kobo',
+  'lumen.adminRecognition.confirmFailure': 'تعذر تأكيد حفظ إعدادات التعرّف.',
+  'lumen.adminUsers.requestCount.zero': 'لا توجد طلبات ({count})',
+  'lumen.adminUsers.requestCount.one': '{count} طلب',
+  'lumen.adminUsers.requestCount.two': 'طلبان ({count})',
+  'lumen.adminUsers.requestCount.few': '{count} طلبات',
+  'lumen.adminUsers.requestCount.many': '{count} طلبًا',
+  'lumen.adminUsers.requestCount.other': '{count} طلب',
+  'lumen.followButton.confirmFailure':
+    'تعذر تأكيد تغيير المتابعة. أعد التحميل وحاول مرة أخرى.',
+  'lumen.followButton.statusRefreshed':
+    'تم تحديث حالة المتابعة. راجع الإجراء الحالي.',
+  'lumen.following.empty': 'لا توجد تحديثات مما تتابعه بعد.',
+  'lumen.managedMediaCategories.confirmFailure':
+    'تعذر تأكيد حفظ الإعدادات. راجع القيم الحالية ثم أعد المحاولة.',
+  'lumen.managedMediaCategories.retry': 'إعادة المحاولة',
+  'lumen.managedQuotas.confirmFailure':
+    'تعذر تأكيد حفظ حصة الطلبات. راجع القيم الحالية ثم أعد المحاولة.',
+  'lumen.music.playCount.zero': 'لا يوجد استماع ({count})',
+  'lumen.music.playCount.one': '{count} استماع',
+  'lumen.music.playCount.two': 'استماعان ({count})',
+  'lumen.music.playCount.few': '{count} مرات استماع',
+  'lumen.music.playCount.many': '{count} استماعًا',
+  'lumen.music.playCount.other': '{count} استماع',
+  'lumen.manageVideo.playCount.zero': 'لا يوجد تشغيل ({count})',
+  'lumen.manageVideo.playCount.one': '{count} مرة تشغيل',
+  'lumen.manageVideo.playCount.two': 'مرتا تشغيل ({count})',
+  'lumen.manageVideo.playCount.few': '{count} مرات تشغيل',
+  'lumen.manageVideo.playCount.many': '{count} مرة تشغيل',
+  'lumen.manageVideo.playCount.other': '{count} مرة تشغيل',
+  'lumen.servarr.bookorbitPasswordOrKey': 'كلمة مرور BookOrbit أو مفتاح API',
+  'lumen.servarr.bookorbitUsernameOptional':
+    'اسم مستخدم BookOrbit (اتركه فارغًا لاستخدام مفتاح API)',
+  'lumen.watchlist.empty': 'قائمة المشاهدة فارغة.',
+  'lumen.mediaServerSavedItem.addButton': 'إضافة إلى {list} في {server}',
+  'lumen.mediaServerSavedItem.addLabel': 'إضافة {title} إلى {list} في {server}',
+  'lumen.mediaServerSavedItem.added': 'أُضيف إلى {list} في {server}.',
+  'lumen.mediaServerSavedItem.changeNotConfirmed': 'تعذّر تأكيد التغيير.',
+  'lumen.mediaServerSavedItem.favorites': 'المفضلة',
+  'lumen.mediaServerSavedItem.linkAccount': 'ربط حساب {server}',
+  'lumen.mediaServerSavedItem.linkHelp':
+    'اربط حسابك في {server} قبل حفظ هذا المسلسل.',
+  'lumen.mediaServerSavedItem.loadFailed':
+    'تعذّر تحميل الحالة المحفوظة في {server}.',
+  'lumen.mediaServerSavedItem.loadingButton': 'جارٍ تحميل {list}…',
+  'lumen.mediaServerSavedItem.loadingLabel': 'جارٍ تحميل {list} في {server}',
+  'lumen.mediaServerSavedItem.missingHelp':
+    'هذا المسلسل غير موجود في فهرس {server} المتاح لك.',
+  'lumen.mediaServerSavedItem.notInCatalog':
+    'هذا المسلسل غير موجود في فهرس {server} المتاح لك.',
+  'lumen.mediaServerSavedItem.removeButton': 'إزالة من {list} في {server}',
+  'lumen.mediaServerSavedItem.removeLabel':
+    'إزالة {title} من {list} في {server}',
+  'lumen.mediaServerSavedItem.removed': 'أُزيل من {list} في {server}.',
+  'lumen.mediaServerSavedItem.retryBeforeChange':
+    'تعذّر تأكيد الحالة المحفوظة في {server}. أعد المحاولة قبل تغييرها.',
+  'lumen.mediaServerSavedItem.retryButton': 'إعادة المحاولة',
+  'lumen.mediaServerSavedItem.retryHelp':
+    'تعيد المحاولة قراءة الحالة الحالية ولا تكرر الإضافة أو الإزالة.',
+  'lumen.mediaServerSavedItem.retryLabel': 'إعادة التحقق من {list} في {server}',
+  'lumen.mediaServerSavedItem.saveHelp':
+    'احفظ المسلسل بالكامل في {list} في {server}. لن يغيّر ذلك قائمة متابعة SeerrNG أو حالة الطلب.',
+  'lumen.mediaServerSavedItem.unavailableButton': '{list} غير متاحة',
+  'lumen.mediaServerSavedItem.unavailableLabel': '{list} غير متاحة في {server}',
+  'lumen.mediaServerSavedItem.updateFailed':
+    'تعذّر تحديث الحالة المحفوظة في {server}.',
+  'lumen.mediaServerSavedItem.verifyFailed': 'تعذّر التحقق من الحالة المحفوظة.',
+  'lumen.mediaServerSavedItem.watchlist': 'قائمة المتابعة',
+  'lumen.readerDelivery.browseIn': 'تصفح {library} في {service}',
+  'lumen.readerDelivery.ebooks': 'الكتب الإلكترونية',
+  'lumen.readerDelivery.audiobooks': 'الكتب الصوتية',
+  'lumen.readerDelivery.comics': 'القصص المصورة',
+  'lumen.readerDelivery.magazinePdfs': 'ملفات المجلات PDF',
+  'lumen.category.disabledForServer': 'تم إيقاف فئة {category} على هذا الخادم.',
+  'lumen.settings.confirmFailed':
+    'قبل الخادم التغيير، لكن تعذّر على Lumen تأكيد الحالة المحفوظة. أبقِ هذا النموذج مفتوحًا وأعد المحاولة.',
+  'components.Common.available': 'متاح',
 } as const;

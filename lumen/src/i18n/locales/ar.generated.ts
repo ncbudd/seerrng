@@ -8098,4 +8098,43 @@ export const messages = {
   'lumen.bookDetail.edition': 'الإصدار',
   'lumen.bookDetail.ebookEpub': 'كتاب إلكتروني · EPUB',
   'lumen.bookDetail.pageCount': '{count} صفحة',
+  'lumen.bulkBooks.inLibrary': 'في المكتبة',
+  'lumen.bulkBooks.requested': 'تم الطلب',
+  'lumen.bulkBooks.failedEarlier': 'لم يكتمل',
+  'lumen.bulkBooks.blocked': 'غير متاح للطلب',
+  'lumen.bulkBooks.outcome.created': 'تم الطلب',
+  'lumen.bulkBooks.outcome.inLibrary': 'موجود في المكتبة بالفعل',
+  'lumen.bulkBooks.outcome.alreadyRequested': 'تم طلبه بالفعل',
+  'lumen.bulkBooks.outcome.failedRequest': 'لم يكتمل طلبك السابق',
+  'lumen.bulkBooks.outcome.blocklisted': 'غير متاح للطلب',
+  'lumen.bulkBooks.outcome.editionUnavailable':
+    'هذا الأداء الصوتي غير متاح. جرّب «أي راوٍ باللغة الإنجليزية».',
+  'lumen.bulkBooks.outcome.quota': 'تجاوزت حد الطلبات',
+  'lumen.bulkBooks.outcome.notAllowed': 'لا يمكن لحسابك طلب هذا الكتاب',
+  'lumen.bulkBooks.outcome.unavailable':
+    'تعذّر طلب هذا الكتاب. حاول مرة أخرى لاحقًا.',
+  'lumen.bulkBooks.retryFailed': 'تعذّرت إعادة المحاولة لهذا الكتاب',
+  'lumen.bulkBooks.retrying': 'جارٍ إعادة المحاولة',
+  'lumen.bulkBooks.retry': 'إعادة المحاولة',
+  'lumen.bulkBooks.narrator': 'الراوي',
+  'lumen.bulkBooks.anyNarrator': 'أي راوٍ باللغة الإنجليزية',
+  'lumen.bulkBooks.sameNarrator': 'الراوي نفسه للسلسلة كاملة',
+  'lumen.bulkBooks.narratorCoverage': '{narrator} · {covered} من {total} كتب',
+  'lumen.bulkBooks.sameNarratorHelp':
+    'الكتب التي لم يسجّلها هذا الراوي ستُطلب براوٍ آخر باللغة الإنجليزية.',
+  'lumen.cards.bookRetrying': 'إعادة محاولة {title} · {format}',
+  'lumen.cards.retryFailed': 'تعذّرت إعادة محاولة هذا الطلب',
+  'lumen.cards.retryInstead':
+    'لم يكتمل طلبك السابق لـ {title}. استخدم «إعادة المحاولة» للمحاولة مجددًا.',
+  'lumen.cards.retryBookLabel': 'إعادة محاولة {title} ({format})',
+  'lumen.cards.retry': 'إعادة المحاولة',
+  'lumen.bookDetail.retryInstead':
+    'لم يكتمل طلبك السابق لهذا الكتاب. استخدم «إعادة المحاولة» للمحاولة مجددًا.',
+  'lumen.bookDetail.retrying': 'إعادة محاولة {title}',
+  'lumen.bookDetail.retryFailed': 'تعذّرت إعادة محاولة هذا الطلب',
+  'lumen.bookDetail.askForBookAccess': 'اطلب من المسؤول إتاحة الكتب لك',
+  'lumen.bookDetail.retryRequest': 'إعادة محاولة الطلب',
+  'lumen.bulkBooks.retryTitle': 'إعادة محاولة {title}',
+  'lumen.bulkBooks.outcome.editionUnavailableEbook':
+    'هذه الطبعة غير متاحة للطلب.',
 } as const;

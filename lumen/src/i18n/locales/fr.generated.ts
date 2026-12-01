@@ -8797,4 +8797,47 @@ export const messages = {
   'lumen.bookDetail.edition': 'Édition',
   'lumen.bookDetail.ebookEpub': 'Livre numérique · EPUB',
   'lumen.bookDetail.pageCount': '{count} pages',
+  'lumen.bulkBooks.inLibrary': 'Dans la bibliothèque',
+  'lumen.bulkBooks.requested': 'Demandé',
+  'lumen.bulkBooks.failedEarlier': 'N’a pas abouti',
+  'lumen.bulkBooks.blocked': 'Impossible à demander',
+  'lumen.bulkBooks.outcome.created': 'Demandé',
+  'lumen.bulkBooks.outcome.inLibrary': 'Déjà dans la bibliothèque',
+  'lumen.bulkBooks.outcome.alreadyRequested': 'Déjà demandé',
+  'lumen.bulkBooks.outcome.failedRequest':
+    'Votre demande précédente n’a pas abouti',
+  'lumen.bulkBooks.outcome.blocklisted': 'Impossible à demander',
+  'lumen.bulkBooks.outcome.editionUnavailable':
+    'Cette narration n’est pas disponible. Essayez « N’importe quel narrateur anglais ».',
+  'lumen.bulkBooks.outcome.quota': 'Limite de demandes dépassée',
+  'lumen.bulkBooks.outcome.notAllowed':
+    'Votre compte ne peut pas demander ce livre',
+  'lumen.bulkBooks.outcome.unavailable':
+    'Impossible de demander ce livre. Réessayez plus tard.',
+  'lumen.bulkBooks.retryFailed': 'Impossible de réessayer ce livre',
+  'lumen.bulkBooks.retrying': 'Nouvel essai en cours',
+  'lumen.bulkBooks.retry': 'Réessayer',
+  'lumen.bulkBooks.narrator': 'Narrateur',
+  'lumen.bulkBooks.anyNarrator': 'N’importe quel narrateur anglais',
+  'lumen.bulkBooks.sameNarrator': 'Même narrateur pour toute la série',
+  'lumen.bulkBooks.narratorCoverage':
+    '{narrator} · {covered} livres sur {total}',
+  'lumen.bulkBooks.sameNarratorHelp':
+    'Les livres que ce narrateur n’a pas enregistrés auront un autre narrateur anglais.',
+  'lumen.cards.bookRetrying': 'Nouvel essai pour {title} · {format}',
+  'lumen.cards.retryFailed': 'Impossible de réessayer cette demande',
+  'lumen.cards.retryInstead':
+    'Votre demande précédente pour {title} n’a pas abouti. Utilisez Réessayer pour la relancer.',
+  'lumen.cards.retryBookLabel': 'Réessayer {title} ({format})',
+  'lumen.cards.retry': 'Réessayer',
+  'lumen.bookDetail.retryInstead':
+    'Votre demande précédente pour ce livre n’a pas abouti. Utilisez Réessayer pour la relancer.',
+  'lumen.bookDetail.retrying': 'Nouvel essai pour {title}',
+  'lumen.bookDetail.retryFailed': 'Impossible de réessayer cette demande',
+  'lumen.bookDetail.askForBookAccess':
+    'Demandez l’accès aux livres à votre administrateur',
+  'lumen.bookDetail.retryRequest': 'Réessayer la demande',
+  'lumen.bulkBooks.retryTitle': 'Réessayer {title}',
+  'lumen.bulkBooks.outcome.editionUnavailableEbook':
+    'Cette édition ne peut pas être demandée.',
 } as const;

@@ -5293,8 +5293,12 @@ export const messages = {
   'lumen.requestHistory.audiobook': 'Audiobook',
   'lumen.requestHistory.changeRequest': 'Change',
   'lumen.requestHistory.currentStatus': 'Current status: {status}',
-  'lumen.requestHistory.downloadCount': '{count} downloads',
   'lumen.requestHistory.downloadedSize': '{complete} of {total} downloaded',
+  'lumen.requestHistory.downloads.one': '{count} download',
+  'lumen.requestHistory.downloads.two': '{count} downloads',
+  'lumen.requestHistory.downloads.few': '{count} downloads',
+  'lumen.requestHistory.downloads.many': '{count} downloads',
+  'lumen.requestHistory.downloads.other': '{count} downloads',
   'lumen.requestHistory.ebook': 'Ebook',
   'lumen.requestHistory.episodes': 'Episodes {episodes}',
   'lumen.requestHistory.estimatedCompletion': 'Estimated completion',
@@ -7581,6 +7585,10 @@ export const messages = {
   'lumen.requestFiles.noAvailableRequests':
     'You have no available requests for this selection.',
   'lumen.requestFiles.none': 'No downloadable files were found.',
+  'lumen.requestFiles.notOffered':
+    'Downloads aren’t offered on this server. You can still watch, read or listen in the library.',
+  'lumen.requestFiles.otherRequest':
+    'This is in the library from someone else’s request. Downloads come with your own requests, so there’s nothing to download here.',
   'lumen.requestFiles.request': 'Request',
   'lumen.requestFiles.requestNumber': 'Request #{id}',
   'lumen.requestFiles.requestsLoadFailure': 'Could not load available requests',
@@ -8108,6 +8116,7 @@ export const messages = {
   'lumen.request.confirmMovieBody': 'It starts downloading right away.',
   'lumen.request.notNow': 'Not now',
   'lumen.detail.thisMovie': 'this movie',
+  'lumen.detail.thisSeries': 'this series',
   'lumen.tv.alsoGetNewSeasons': 'Also get new seasons when they air',
   'lumen.tv.notAiredYet': 'Not aired yet',
   'lumen.tv.nextEpisodes.one': 'Gets the next episode as you watch',
@@ -8191,8 +8200,6 @@ export const messages = {
     '{category} is turned off on this server.',
   'lumen.settings.confirmFailed':
     'The server accepted the change, but Lumen could not confirm the saved state. Keep this form open and retry.',
-  'lumen.requestFiles.notReadyYet':
-    'This isn’t ready to download yet. Your files show up here once your request arrives.',
   'lumen.requests.row.queuedDetail':
     'It’s in line to download and will start soon.',
   'lumen.member.notOnAccount':

@@ -5282,8 +5282,12 @@ export const messages = {
   'lumen.requestHistory.audiobook': 'كتاب صوتي',
   'lumen.requestHistory.changeRequest': 'تغيير',
   'lumen.requestHistory.currentStatus': 'الحالة الحالية: {status}',
-  'lumen.requestHistory.downloadCount': 'عدد التنزيلات: {count}',
   'lumen.requestHistory.downloadedSize': 'تم تنزيل {complete} من أصل {total}',
+  'lumen.requestHistory.downloads.one': 'تنزيل واحد',
+  'lumen.requestHistory.downloads.two': 'تنزيلان',
+  'lumen.requestHistory.downloads.few': '{count} تنزيلات',
+  'lumen.requestHistory.downloads.many': '{count} تنزيلًا',
+  'lumen.requestHistory.downloads.other': '{count} تنزيل',
   'lumen.requestHistory.ebook': 'كتاب إلكتروني',
   'lumen.requestHistory.episodes': 'الحلقات {episodes}',
   'lumen.requestHistory.estimatedCompletion': 'الاكتمال المتوقع',
@@ -7527,6 +7531,10 @@ export const messages = {
   'lumen.requestFiles.noAvailableRequests':
     'لا توجد طلبات متاحة لهذا الاختيار.',
   'lumen.requestFiles.none': 'لم يتم العثور على ملفات قابلة للتنزيل.',
+  'lumen.requestFiles.notOffered':
+    'التنزيلات غير متاحة على هذا الخادم. لا يزال بإمكانك المشاهدة أو القراءة أو الاستماع في المكتبة.',
+  'lumen.requestFiles.otherRequest':
+    'هذا العنوان في المكتبة بطلب من شخص آخر. التنزيلات متاحة لطلباتك أنت فقط، لذلك لا يوجد ما يمكن تنزيله هنا.',
   'lumen.requestFiles.request': 'الطلب',
   'lumen.requestFiles.requestNumber': 'الطلب رقم {id}',
   'lumen.requestFiles.requestsLoadFailure': 'تعذّر تحميل الطلبات المتاحة',
@@ -8191,6 +8199,7 @@ export const messages = {
   'lumen.request.confirmMovieBody': 'يبدأ التنزيل فورًا.',
   'lumen.request.notNow': 'ليس الآن',
   'lumen.detail.thisMovie': 'هذا الفيلم',
+  'lumen.detail.thisSeries': 'هذا المسلسل',
   'lumen.tv.alsoGetNewSeasons': 'احصل أيضًا على المواسم الجديدة عند عرضها',
   'lumen.tv.notAiredYet': 'لم يُعرض بعد',
   'lumen.tv.nextEpisodes.one': 'يجلب الحلقة التالية أثناء مشاهدتك',
@@ -8284,8 +8293,6 @@ export const messages = {
   'lumen.settings.confirmFailed':
     'قبل الخادم التغيير، لكن تعذّر على Lumen تأكيد الحالة المحفوظة. أبقِ هذا النموذج مفتوحًا وأعد المحاولة.',
   'components.Common.available': 'متاح',
-  'lumen.requestFiles.notReadyYet':
-    'هذا غير جاهز للتنزيل بعد. ستظهر ملفاتك هنا عند وصول طلبك.',
   'lumen.requests.row.queuedDetail':
     'إنه في قائمة انتظار التنزيل وسيبدأ قريبًا.',
   'lumen.member.notOnAccount': 'هذا غير متاح في حسابك. اسأل المسؤول.',

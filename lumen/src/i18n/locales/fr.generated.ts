@@ -5748,8 +5748,12 @@ export const messages = {
   'lumen.requestHistory.audiobook': 'Livre audio',
   'lumen.requestHistory.changeRequest': 'Modifier',
   'lumen.requestHistory.currentStatus': 'État actuel : {status}',
-  'lumen.requestHistory.downloadCount': '{count} téléchargements',
   'lumen.requestHistory.downloadedSize': '{complete} sur {total} téléchargés',
+  'lumen.requestHistory.downloads.one': '{count} téléchargement',
+  'lumen.requestHistory.downloads.two': '{count} téléchargements',
+  'lumen.requestHistory.downloads.few': '{count} téléchargements',
+  'lumen.requestHistory.downloads.many': '{count} téléchargements',
+  'lumen.requestHistory.downloads.other': '{count} téléchargements',
   'lumen.requestHistory.ebook': 'Livre numérique',
   'lumen.requestHistory.episodes': 'Épisodes {episodes}',
   'lumen.requestHistory.estimatedCompletion': 'Fin estimée',
@@ -8197,6 +8201,10 @@ export const messages = {
   'lumen.requestFiles.noAvailableRequests':
     'Aucune demande disponible pour cette sélection.',
   'lumen.requestFiles.none': 'Aucun fichier téléchargeable trouvé.',
+  'lumen.requestFiles.notOffered':
+    'Les téléchargements ne sont pas proposés sur ce serveur. Vous pouvez toujours regarder, lire ou écouter dans la bibliothèque.',
+  'lumen.requestFiles.otherRequest':
+    'Ce titre est dans la bibliothèque grâce à la demande de quelqu’un d’autre. Les téléchargements accompagnent vos propres demandes : il n’y a rien à télécharger ici.',
   'lumen.requestFiles.request': 'Demande',
   'lumen.requestFiles.requestNumber': 'Demande nº {id}',
   'lumen.requestFiles.requestsLoadFailure':
@@ -8900,6 +8908,7 @@ export const messages = {
   'lumen.request.confirmMovieBody': 'Le téléchargement commence tout de suite.',
   'lumen.request.notNow': 'Pas maintenant',
   'lumen.detail.thisMovie': 'ce film',
+  'lumen.detail.thisSeries': 'cette série',
   'lumen.tv.alsoGetNewSeasons':
     'Obtenir aussi les nouvelles saisons à leur diffusion',
   'lumen.tv.notAiredYet': 'Pas encore diffusée',
@@ -8993,8 +9002,6 @@ export const messages = {
   'lumen.settings.confirmFailed':
     'Le serveur a accepté la modification, mais Lumen n’a pas pu confirmer l’enregistrement. Gardez ce formulaire ouvert et réessayez.',
   'components.Common.available': 'Disponible',
-  'lumen.requestFiles.notReadyYet':
-    'Ce n’est pas encore prêt à télécharger. Vos fichiers apparaîtront ici dès que votre demande sera arrivée.',
   'lumen.requests.row.queuedDetail':
     'C’est dans la file de téléchargement et commencera bientôt.',
   'lumen.member.notOnAccount':

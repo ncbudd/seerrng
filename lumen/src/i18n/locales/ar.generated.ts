@@ -8158,4 +8158,6 @@ export const messages = {
     'يبقي {count} حلقات جاهزة مسبقًا أثناء مشاهدتك',
   'lumen.requestFiles.notReadyYet':
     'هذا غير جاهز للتنزيل بعد. ستظهر ملفاتك هنا عند وصول طلبك.',
+  'lumen.requests.row.queuedDetail':
+    'إنه في قائمة انتظار التنزيل وسيبدأ قريبًا.',
 } as const;

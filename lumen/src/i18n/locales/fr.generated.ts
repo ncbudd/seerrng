@@ -8867,4 +8867,6 @@ export const messages = {
     'Garde {count} épisodes d’avance au fil du visionnage',
   'lumen.requestFiles.notReadyYet':
     'Ce n’est pas encore prêt à télécharger. Vos fichiers apparaîtront ici dès que votre demande sera arrivée.',
+  'lumen.requests.row.queuedDetail':
+    'C’est dans la file de téléchargement et commencera bientôt.',
 } as const;

@@ -6948,5 +6948,6 @@
   "lumen.tv.nextEpisodes.many",
   "lumen.requests.row.nextEpisode",
   "lumen.requests.row.episodesAhead",
-  "lumen.requestFiles.notReadyYet"
+  "lumen.requestFiles.notReadyYet",
+  "lumen.requests.row.queuedDetail"
 ]

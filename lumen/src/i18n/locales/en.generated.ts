@@ -8073,4 +8073,6 @@ export const messages = {
     'Keeps {count} episodes ahead as you watch',
   'lumen.requestFiles.notReadyYet':
     'This isn’t ready to download yet. Your files show up here once your request arrives.',
+  'lumen.requests.row.queuedDetail':
+    'It’s in line to download and will start soon.',
 } as const;

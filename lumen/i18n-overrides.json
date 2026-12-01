@@ -5576,7 +5576,8 @@
     "lumen.tv.nextEpisodes.many": "Gets the next {count} episodes as you watch",
     "lumen.requests.row.nextEpisode": "Next episode, as you watch",
     "lumen.requests.row.episodesAhead": "Keeps {count} episodes ahead as you watch",
-    "lumen.requestFiles.notReadyYet": "This isn’t ready to download yet. Your files show up here once your request arrives."
+    "lumen.requestFiles.notReadyYet": "This isn’t ready to download yet. Your files show up here once your request arrives.",
+    "lumen.requests.row.queuedDetail": "It’s in line to download and will start soon."
   },
   "fr": {
     "components.IssueDetails.allepisodes": "Tous les épisodes",
@@ -11442,7 +11443,8 @@
     "lumen.tv.nextEpisodes.many": "Récupère les {count} épisodes suivants au fil de votre visionnage",
     "lumen.requests.row.nextEpisode": "Épisode suivant, au fil du visionnage",
     "lumen.requests.row.episodesAhead": "Garde {count} épisodes d’avance au fil du visionnage",
-    "lumen.requestFiles.notReadyYet": "Ce n’est pas encore prêt à télécharger. Vos fichiers apparaîtront ici dès que votre demande sera arrivée."
+    "lumen.requestFiles.notReadyYet": "Ce n’est pas encore prêt à télécharger. Vos fichiers apparaîtront ici dès que votre demande sera arrivée.",
+    "lumen.requests.row.queuedDetail": "C’est dans la file de téléchargement et commencera bientôt."
   },
   "ar": {
     "components.IssueDetails.allepisodes": "جميع الحلقات",
@@ -17312,6 +17314,7 @@
     "lumen.tv.nextEpisodes.many": "يجلب الحلقات الـ{count} التالية أثناء مشاهدتك",
     "lumen.requests.row.nextEpisode": "الحلقة التالية، أثناء مشاهدتك",
     "lumen.requests.row.episodesAhead": "يبقي {count} حلقات جاهزة مسبقًا أثناء مشاهدتك",
-    "lumen.requestFiles.notReadyYet": "هذا غير جاهز للتنزيل بعد. ستظهر ملفاتك هنا عند وصول طلبك."
+    "lumen.requestFiles.notReadyYet": "هذا غير جاهز للتنزيل بعد. ستظهر ملفاتك هنا عند وصول طلبك.",
+    "lumen.requests.row.queuedDetail": "إنه في قائمة انتظار التنزيل وسيبدأ قريبًا."
   }
 }

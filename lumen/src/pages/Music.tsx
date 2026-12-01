@@ -40,10 +40,10 @@ import {
   AdvancedOptions,
   canChooseRequestOptions,
   canRequestMusic,
-  canUseRequestAccess,
   DetailTop,
   Facts,
   Pill,
+  useCollectorPicksAvailable,
   VideoDisclosure,
 } from '../components/detail';
 import {
@@ -1095,6 +1095,7 @@ export function Music() {
   const canRequestSongs =
     canRequest && Boolean(publicSettings?.trackRequestsEnabled);
   const aurralEnabled = aurralConfigured && canRequest;
+  const collectorPicks = useCollectorPicksAvailable(user?.permissions);
   const aurralSearch = useApi<AurralSearchResponse>(
     aurralEnabled && trimmedQuery && searchable
       ? musicSearchPath(trimmedQuery)
@@ -1547,16 +1548,18 @@ export function Music() {
     </>
   );
 
-  const shortcuts = (
+  const shortcuts = (canRequest || collectorPicks) && (
     <div
       className="chips wrap music-head-chips"
       aria-label={t('lumen.music.shortcuts', 'Music shortcuts')}
     >
-      <Link className="chip" to="/music/playlist-import">
-        <Icon name="plus" size="sm" />
-        {t('lumen.music.importPlaylist', 'Import Playlist')}
-      </Link>
-      {canUseRequestAccess(user?.permissions) && (
+      {canRequest && (
+        <Link className="chip" to="/music/playlist-import">
+          <Icon name="plus" size="sm" />
+          {t('lumen.music.importPlaylist', 'Import Playlist')}
+        </Link>
+      )}
+      {collectorPicks && (
         <Link className="chip" to="/music/collectors">
           <Icon name="star" size="sm" />
           {t('lumen.music.collectorPicks', 'Collector Picks')}
@@ -1571,7 +1574,7 @@ export function Music() {
         <ExtraHeader
           title={t('lumen.music.title', 'Music')}
           sub={
-            aurralAvailable
+            aurralAvailable || !canRequest
               ? undefined
               : t(
                   'lumen.music.subtitle',
@@ -3189,7 +3192,10 @@ function AlbumDetailPage() {
       <SimilarArtists
         path={`/music/${encodeURIComponent(id ?? '')}/artist-similar`}
       />
-      <MusicEditionCompare releaseGroupId={a.id} />
+      {/* comparing editions is for choosing one to request */}
+      {canRequestMusic(user?.permissions) && (
+        <MusicEditionCompare releaseGroupId={a.id} />
+      )}
     </ExtraGate>
   );
 }

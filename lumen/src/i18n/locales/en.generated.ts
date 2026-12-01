@@ -7536,8 +7536,6 @@ export const messages = {
   'lumen.requestFiles.ebook': 'Ebook',
   'lumen.requestFiles.item': 'request files',
   'lumen.requestFiles.loadFailure': 'Could not load request files',
-  'lumen.requestFiles.noAvailableRequests':
-    'You have no available requests for this selection.',
   'lumen.requestFiles.none': 'No downloadable files were found.',
   'lumen.requestFiles.request': 'Request',
   'lumen.requestFiles.requestNumber': 'Request #{id}',
@@ -8073,4 +8071,6 @@ export const messages = {
   'lumen.requests.row.nextEpisode': 'Next episode, as you watch',
   'lumen.requests.row.episodesAhead':
     'Keeps {count} episodes ahead as you watch',
+  'lumen.requestFiles.notReadyYet':
+    'This isn’t ready to download yet. Your files show up here once your request arrives.',
 } as const;

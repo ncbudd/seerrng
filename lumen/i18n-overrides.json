@@ -864,7 +864,6 @@
     "lumen.requestFiles.availableRequests": "available requests",
     "lumen.requestFiles.requestsLoadFailure": "Could not load available requests",
     "lumen.requestFiles.checkingRequests": "Checking your requests…",
-    "lumen.requestFiles.noAvailableRequests": "You have no available requests for this selection.",
     "lumen.requestFiles.request": "Request",
     "lumen.requestFiles.requestNumber": "Request #{id}",
     "lumen.requestFiles.close": "Close",
@@ -5576,7 +5575,8 @@
     "lumen.tv.nextEpisodes.one": "Gets the next episode as you watch",
     "lumen.tv.nextEpisodes.many": "Gets the next {count} episodes as you watch",
     "lumen.requests.row.nextEpisode": "Next episode, as you watch",
-    "lumen.requests.row.episodesAhead": "Keeps {count} episodes ahead as you watch"
+    "lumen.requests.row.episodesAhead": "Keeps {count} episodes ahead as you watch",
+    "lumen.requestFiles.notReadyYet": "This isn’t ready to download yet. Your files show up here once your request arrives."
   },
   "fr": {
     "components.IssueDetails.allepisodes": "Tous les épisodes",
@@ -6516,7 +6516,6 @@
     "lumen.requestFiles.availableRequests": "demandes disponibles",
     "lumen.requestFiles.requestsLoadFailure": "Impossible de charger les demandes disponibles",
     "lumen.requestFiles.checkingRequests": "Vérification de vos demandes…",
-    "lumen.requestFiles.noAvailableRequests": "Aucune demande disponible pour cette sélection.",
     "lumen.requestFiles.request": "Demande",
     "lumen.requestFiles.requestNumber": "Demande nº {id}",
     "lumen.requestFiles.close": "Fermer",
@@ -11442,7 +11441,8 @@
     "lumen.tv.nextEpisodes.one": "Récupère l’épisode suivant au fil de votre visionnage",
     "lumen.tv.nextEpisodes.many": "Récupère les {count} épisodes suivants au fil de votre visionnage",
     "lumen.requests.row.nextEpisode": "Épisode suivant, au fil du visionnage",
-    "lumen.requests.row.episodesAhead": "Garde {count} épisodes d’avance au fil du visionnage"
+    "lumen.requests.row.episodesAhead": "Garde {count} épisodes d’avance au fil du visionnage",
+    "lumen.requestFiles.notReadyYet": "Ce n’est pas encore prêt à télécharger. Vos fichiers apparaîtront ici dès que votre demande sera arrivée."
   },
   "ar": {
     "components.IssueDetails.allepisodes": "جميع الحلقات",
@@ -12382,7 +12382,6 @@
     "lumen.requestFiles.availableRequests": "الطلبات المتاحة",
     "lumen.requestFiles.requestsLoadFailure": "تعذّر تحميل الطلبات المتاحة",
     "lumen.requestFiles.checkingRequests": "جارٍ التحقق من طلباتك…",
-    "lumen.requestFiles.noAvailableRequests": "لا توجد طلبات متاحة لهذا الاختيار.",
     "lumen.requestFiles.request": "الطلب",
     "lumen.requestFiles.requestNumber": "الطلب رقم {id}",
     "lumen.requestFiles.close": "إغلاق",
@@ -17312,6 +17311,7 @@
     "lumen.tv.nextEpisodes.one": "يجلب الحلقة التالية أثناء مشاهدتك",
     "lumen.tv.nextEpisodes.many": "يجلب الحلقات الـ{count} التالية أثناء مشاهدتك",
     "lumen.requests.row.nextEpisode": "الحلقة التالية، أثناء مشاهدتك",
-    "lumen.requests.row.episodesAhead": "يبقي {count} حلقات جاهزة مسبقًا أثناء مشاهدتك"
+    "lumen.requests.row.episodesAhead": "يبقي {count} حلقات جاهزة مسبقًا أثناء مشاهدتك",
+    "lumen.requestFiles.notReadyYet": "هذا غير جاهز للتنزيل بعد. ستظهر ملفاتك هنا عند وصول طلبك."
   }
 }

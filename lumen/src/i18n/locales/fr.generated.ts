@@ -8151,8 +8151,6 @@ export const messages = {
   'lumen.requestFiles.item': 'fichiers de la demande',
   'lumen.requestFiles.loadFailure':
     'Impossible de charger les fichiers de la demande',
-  'lumen.requestFiles.noAvailableRequests':
-    'Aucune demande disponible pour cette sélection.',
   'lumen.requestFiles.none': 'Aucun fichier téléchargeable trouvé.',
   'lumen.requestFiles.request': 'Demande',
   'lumen.requestFiles.requestNumber': 'Demande nº {id}',
@@ -8867,4 +8865,6 @@ export const messages = {
   'lumen.requests.row.nextEpisode': 'Épisode suivant, au fil du visionnage',
   'lumen.requests.row.episodesAhead':
     'Garde {count} épisodes d’avance au fil du visionnage',
+  'lumen.requestFiles.notReadyYet':
+    'Ce n’est pas encore prêt à télécharger. Vos fichiers apparaîtront ici dès que votre demande sera arrivée.',
 } as const;

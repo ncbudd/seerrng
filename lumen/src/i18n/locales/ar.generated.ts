@@ -7484,8 +7484,6 @@ export const messages = {
   'lumen.requestFiles.ebook': 'كتاب إلكتروني',
   'lumen.requestFiles.item': 'ملفات الطلب',
   'lumen.requestFiles.loadFailure': 'تعذّر تحميل ملفات الطلب',
-  'lumen.requestFiles.noAvailableRequests':
-    'لا توجد طلبات متاحة لهذا الاختيار.',
   'lumen.requestFiles.none': 'لم يتم العثور على ملفات قابلة للتنزيل.',
   'lumen.requestFiles.request': 'الطلب',
   'lumen.requestFiles.requestNumber': 'الطلب رقم {id}',
@@ -8158,4 +8156,6 @@ export const messages = {
   'lumen.requests.row.nextEpisode': 'الحلقة التالية، أثناء مشاهدتك',
   'lumen.requests.row.episodesAhead':
     'يبقي {count} حلقات جاهزة مسبقًا أثناء مشاهدتك',
+  'lumen.requestFiles.notReadyYet':
+    'هذا غير جاهز للتنزيل بعد. ستظهر ملفاتك هنا عند وصول طلبك.',
 } as const;

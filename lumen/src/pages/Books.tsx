@@ -10,7 +10,7 @@ import {
   RailSkeleton,
   Section,
 } from '../components/cards';
-import { canUseRequestAccess } from '../components/detail';
+import { useBookRecommendationsAvailable } from '../components/detail';
 import { GenrePicker } from '../components/GenrePicker';
 import {
   PhoneFilterBar,
@@ -135,6 +135,9 @@ export default function Books({ format }: { format: 'ebook' | 'audiobook' }) {
   const { t } = useLumenLocale();
   const [p] = useSearchParams();
   const { user } = useAuth();
+  const bookRecommendations = useBookRecommendationsAvailable(
+    user?.permissions
+  );
   const { prefs } = usePrefs();
   const audio = format === 'audiobook';
   const requestedFormat = p.get('format');
@@ -219,7 +222,7 @@ export default function Books({ format }: { format: 'ebook' | 'audiobook' }) {
           <Avatar className="avatar ph-only-avatar" />
         </div>
         <div className="toolbar books-links">
-          {canUseRequestAccess(user?.permissions) && (
+          {bookRecommendations && (
             <Link className="btn btn-quiet btn-sm" to="/books/recommendations">
               {t('lumen.books.recommendations', 'Book Recommendations')}
             </Link>

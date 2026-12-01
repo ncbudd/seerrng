@@ -1,6 +1,6 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
-import { openPhoneSections } from './phoneSections';
 import { openSections } from './discoveryFilters';
+import { openPhoneSections } from './phoneSections';
 
 // Family-install feedback: plain sign-in form, 4K-only library glyphs, server and
 // folder choice on poster quick requests, custom logo/tab icon, and the admin page
@@ -1067,7 +1067,7 @@ test('late category probes remain scoped to the account that started them', asyn
     account = 2;
     return route.fulfill({ json: {} });
   });
-  await page.route('**/api/v1/discover/comics', async (route) => {
+  await page.route('**/api/v1/discover/comics/status', async (route) => {
     if (!started) {
       started = true;
       await gate;
@@ -1091,14 +1091,14 @@ test('late category probes remain scoped to the account that started them', asyn
     page.evaluate(
       (id) =>
         JSON.parse(sessionStorage.getItem(`lumen-probes:${id}`) || '{}')[
-          '/discover/comics'
+          '/discover/comics/status'
         ]?.[0],
       id
     );
   await expect.poll(() => cached(2)).toBe(true);
   const late = page.waitForResponse(
     (response) =>
-      response.url().includes('/api/v1/discover/comics') &&
+      response.url().includes('/api/v1/discover/comics/status') &&
       response.status() === 403
   );
   release();

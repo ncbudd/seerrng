@@ -26,6 +26,7 @@ import { Cover, shortDate, StatLabel } from '../components/cards';
 import { ConfirmSheet } from '../components/ConfirmSheet';
 import {
   canManageRequests,
+  canRequestMusic,
   canViewAllRequests,
   Pill,
 } from '../components/detail';
@@ -1651,7 +1652,11 @@ export default function Requests() {
   };
 
   const viewAll = canViewAllRequests(user?.permissions);
-  const defaultTab = viewAll ? 'everyone' : 'active';
+  // Requests opens on the viewer's own active requests; only request managers
+  // start on everyone's (seeing others' requests is not a reason to open there)
+  const defaultTab = canManageRequests(user?.permissions)
+    ? 'everyone'
+    : 'active';
   const requestedTab = p.get('tab');
   const tab =
     requestedTab === 'everyone' && !viewAll
@@ -1669,7 +1674,11 @@ export default function Requests() {
   });
   const extras = useExtras();
   const publicSettings = usePublicSettings();
-  const trackRequestsEnabled = Boolean(publicSettings?.trackRequestsEnabled);
+  // song requests come with music access: without it there are none to show
+  const trackRequestsEnabled =
+    Boolean(publicSettings?.trackRequestsEnabled) &&
+    (canRequestMusic(user?.permissions) ||
+      canManageRequests(user?.permissions));
   const musicServices = useApi<MusicServiceSummary[]>(
     user && (trackRequestsEnabled || extras.list.some((e) => e.key === 'music'))
       ? '/service/music'
@@ -3003,7 +3012,10 @@ export default function Requests() {
             allowRawHashes,
             t
           );
-          const detail = requestFailureMessage(x.r) ?? st.detail;
+          // the failure reasons name TVDB and destinations: members get the
+          // server's plain wording instead
+          const detail =
+            (manage ? requestFailureMessage(x.r) : undefined) ?? st.detail;
           const artwork = artUrl(x.art);
           return (
             <div
@@ -3064,15 +3076,26 @@ export default function Requests() {
                   <RequestStatusPills request={x.r} status={st} />
                   {x.r.watchAheadParentRequestId ? (
                     <span className="d">
-                      {t('lumen.requests.row.autoQueued', 'Auto-Queued')}
+                      {manage
+                        ? t('lumen.requests.row.autoQueued', 'Auto-Queued')
+                        : t(
+                            'lumen.requests.row.nextEpisode',
+                            'Next episode, as you watch'
+                          )}
                     </span>
                   ) : (x.r.watchAheadEpisodeCount ?? 0) > 0 ? (
                     <span className="d">
-                      {t(
-                        'lumen.requests.row.episodeQueueAhead',
-                        'Episode Queue · {count} ahead',
-                        { count: x.r.watchAheadEpisodeCount ?? 0 }
-                      )}
+                      {manage
+                        ? t(
+                            'lumen.requests.row.episodeQueueAhead',
+                            'Episode Queue · {count} ahead',
+                            { count: x.r.watchAheadEpisodeCount ?? 0 }
+                          )
+                        : t(
+                            'lumen.requests.row.episodesAhead',
+                            'Keeps {count} episodes ahead as you watch',
+                            { count: x.r.watchAheadEpisodeCount ?? 0 }
+                          )}
                     </span>
                   ) : null}
                   {detail && <span className="d">{detail}</span>}

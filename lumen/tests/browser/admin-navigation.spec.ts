@@ -98,7 +98,7 @@ test('administration is visible in navigation and at the start of You', async ({
   } else {
     await page
       .getByRole('navigation', { name: 'Tabs', exact: true })
-      .getByRole('link', { name: 'Profile', exact: true })
+      .getByRole('link', { name: 'You', exact: true })
       .click();
     await expect(
       page.getByRole('heading', { name: 'Administration', exact: true })
@@ -475,11 +475,14 @@ for (const permissions of [32, 4, '2', [2], -2, 2.5]) {
     await expect(
       page.getByRole('heading', { name: 'Administration', exact: true })
     ).toHaveCount(0);
-    await expect(page.getByText('Full SeerrNG', { exact: true })).toBeVisible();
+    // the full interface is an admin tool: members get no link to it
+    await expect(page.getByText('Full SeerrNG', { exact: true })).toHaveCount(
+      0
+    );
     await page.goto(testAppPath('/admin'));
-    await openPhoneSections(page);
-    await openPhoneSections(page);
-    await expect(page).toHaveURL(/\/me$/);
+    await expect(
+      page.getByRole('heading', { name: 'This page is for admins' })
+    ).toBeVisible();
     await page.goto(testAppPath('/me/lumen'));
     await openSections(page);
     await expect(page.getByText('Admins only', { exact: true })).toBeVisible();

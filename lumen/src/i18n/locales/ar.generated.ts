@@ -8137,4 +8137,25 @@ export const messages = {
   'lumen.bulkBooks.retryTitle': 'إعادة محاولة {title}',
   'lumen.bulkBooks.outcome.editionUnavailableEbook':
     'هذه الطبعة غير متاحة للطلب.',
+  'lumen.member.adminOnlyTitle': 'هذه الصفحة مخصصة للمسؤولين',
+  'lumen.member.adminOnlyBody':
+    'يمكن لمسؤولك فقط فتحها. كل ما يمكنك استخدامه موجود في اكتشف وبحث والطلبات وأنت.',
+  'lumen.member.notAvailable': 'هذا غير متاح على هذا الخادم. اسأل مسؤولك.',
+  'lumen.member.askAdmin': 'اسأل مسؤولك إذا كنت تريده.',
+  'lumen.bookRecommendations.memberUnavailable':
+    'توصيات الكتب غير مُعدّة لحسابك. اسأل مسؤولك.',
+  'lumen.request.undo': 'تراجع',
+  'lumen.request.undone': 'تم إلغاء الطلب.',
+  'lumen.request.undoFailed': 'تعذّر إلغاؤه هنا. يمكنك إلغاؤه من الطلبات.',
+  'lumen.request.confirmMovieTitle': 'طلب {title}؟',
+  'lumen.request.confirmMovieBody': 'يبدأ التنزيل فورًا.',
+  'lumen.request.notNow': 'ليس الآن',
+  'lumen.detail.thisMovie': 'هذا الفيلم',
+  'lumen.tv.alsoGetNewSeasons': 'احصل أيضًا على المواسم الجديدة عند عرضها',
+  'lumen.tv.notAiredYet': 'لم يُعرض بعد',
+  'lumen.tv.nextEpisodes.one': 'يجلب الحلقة التالية أثناء مشاهدتك',
+  'lumen.tv.nextEpisodes.many': 'يجلب الحلقات الـ{count} التالية أثناء مشاهدتك',
+  'lumen.requests.row.nextEpisode': 'الحلقة التالية، أثناء مشاهدتك',
+  'lumen.requests.row.episodesAhead':
+    'يبقي {count} حلقات جاهزة مسبقًا أثناء مشاهدتك',
 } as const;

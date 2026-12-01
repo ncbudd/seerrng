@@ -22,6 +22,10 @@ import {
 import {
   bookLanguageAllowed,
   bookLanguageQuery,
+  bookListingVisible,
+  listingBookLanguages,
+  listingSearchLanguage,
+  localizedBookTitle,
 } from '@server/lib/bookLanguagePolicy';
 import {
   findBookMediaForBookResults,
@@ -64,6 +68,7 @@ import {
   cachedSearchProvider,
 } from '@server/lib/searchProviderCache';
 import {
+  leadingSectionsForResults,
   rankSearchResults,
   textMatchScore,
   type RankableResult,
@@ -379,7 +384,8 @@ const buildTopResult = (
   results: readonly RankedResult[],
   intent: SearchIntent,
   intentTop?: IntentTopResult,
-  query = intent.query
+  query = intent.query,
+  correctedQuery?: string
 ) => {
   const byKey = new Map(
     results.map((result) => [`${result.mediaType}:${result.id}`, result])
@@ -417,9 +423,20 @@ const buildTopResult = (
   }
   let best: { result: RankedResult; fit: number } | undefined;
   for (const result of results) {
+    // the video search's spelling correction only speaks for videos
+    const video =
+      result.mediaType === 'movie' ||
+      result.mediaType === 'tv' ||
+      result.mediaType === 'person' ||
+      result.mediaType === 'collection';
     const fit = Math.max(
-      textMatchScore(query, result.title ?? result.name),
-      textMatchScore(query, result.originalTitle ?? result.originalName)
+      ...[query, ...(video && correctedQuery ? [correctedQuery] : [])].map(
+        (asked) =>
+          Math.max(
+            textMatchScore(asked, result.title ?? result.name),
+            textMatchScore(asked, result.originalTitle ?? result.originalName)
+          )
+      )
     );
     if (fit < 0.9) continue;
     if (!best || result.matchScore > best.result.matchScore) {
@@ -1381,6 +1398,12 @@ const runGlobalSearch = async (
       const authorQuery = bookIntent
         ? (intent.creator ?? intentEntity)
         : queryString;
+      // books in the viewer's languages, each under its translated title
+      const listedBookLanguages = listingBookLanguages(req.locale);
+      const bookEditionLanguage = listingSearchLanguage(
+        listedBookLanguages,
+        req.locale
+      );
       const bookshelfFormat =
         bookIntent &&
         (intent.format === 'audiobook' || intent.format === 'ebook') &&
@@ -1506,12 +1529,13 @@ const runGlobalSearch = async (
               // shared by the streamed search's early and full book answers
               return cachedSearchProvider(
                 'openlibrary-books',
-                [openLibraryQuery, page],
+                [openLibraryQuery, page, bookEditionLanguage ?? ''],
                 () =>
                   openLibrary.searchBooks({
                     query: openLibraryQuery,
                     page,
                     limit: 20,
+                    lang: bookEditionLanguage,
                   })
               );
             })()
@@ -1976,12 +2000,30 @@ const runGlobalSearch = async (
         .map((p) => p.id.toString());
 
       const dedupedAlbumResults = dedupeAlbumSearchResults(albumResults);
-      const dedupedBookDocs = dedupeBookSearchDocs(bookResults.docs).filter(
-        (doc) =>
-          matchesAllSearchTerms(
-            [doc.title, ...(doc.author_name ?? []), ...(doc.subject ?? [])],
-            bookQuery
+      const dedupedBookDocs = dedupeBookSearchDocs(bookResults.docs).flatMap(
+        (doc) => {
+          const candidate = {
+            title: doc.title,
+            languages: doc.language,
+            editionTitle: doc.edition_title,
+            editionLanguages: doc.edition_language,
+          };
+          if (
+            !matchesAllSearchTerms(
+              [
+                doc.title,
+                doc.edition_title ?? '',
+                ...(doc.author_name ?? []),
+                ...(doc.subject ?? []),
+              ],
+              bookQuery
+            ) ||
+            !bookListingVisible(candidate, listedBookLanguages, queryString)
           )
+            return [];
+          const title = localizedBookTitle(candidate, listedBookLanguages);
+          return [title ? { ...doc, title } : doc];
+        }
       );
       const dedupedAuthors = new Map<string, AuthorResult>();
       for (const author of [
@@ -2175,7 +2217,9 @@ const runGlobalSearch = async (
         musicResults.length,
         rawAlbumResults.totalResults + rawArtistResults.totalResults
       );
-      const bookshelfBookResults = rawBookshelfResults;
+      const bookshelfBookResults = rawBookshelfResults.filter((book) =>
+        bookListingVisible(book, listedBookLanguages, queryString)
+      );
       const totalItems =
         tmdbResults.total_results +
         musicTotalResults +
@@ -2414,7 +2458,8 @@ const runGlobalSearch = async (
     const rankedResults = (hasMusicFilters || resultFilter
       ? rankingInput.map((result) => ({ ...result, matchScore: 0 }))
       : rankSearchResults(rankingInput as RankableResult[], {
-          query: correctedQuery ?? queryString,
+          query: queryString,
+          correctedQuery,
           entity: intent.entity,
           mediaTypes: mediaTypesForHint(intent.mediaType),
           genreIds: [
@@ -2430,9 +2475,27 @@ const runGlobalSearch = async (
             rankedResults,
             intent,
             videoIntentTop,
-            correctedQuery ?? queryString
+            queryString,
+            correctedQuery
           )
         : undefined;
+    // a plain name that turned out to be an author or a band leads with
+    // their books or music ("penn cole", "radiohead")
+    const publicIntent = publicSearchIntent(intent);
+    const leading =
+      intent.kind === 'title' &&
+      !intent.mediaType &&
+      !intent.format &&
+      !intent.role &&
+      !hasMusicFilters &&
+      !resultFilter
+        ? leadingSectionsForResults(rankedResults, queryString)
+        : [];
+    if (leading.length)
+      publicIntent.sections = [
+        ...leading,
+        ...publicIntent.sections.filter((type) => !leading.includes(type)),
+      ];
     // what was found becomes suggestable and correctable
     learnSearchResults(rankedResults as unknown as Record<string, unknown>[]);
 
@@ -2449,9 +2512,10 @@ const runGlobalSearch = async (
             : results.total_results),
         results: rankedResults,
         ...(partial && { partial: true, failedSources }),
-        intent: publicSearchIntent(intent),
+        intent: publicIntent,
         ...(topResult && { topResult }),
-        ...(correctedQuery && { correctedQuery }),
+        // the typed name found its author or band: no "showing results for"
+        ...(correctedQuery && !leading.length && { correctedQuery }),
       },
     };
   } catch (e) {

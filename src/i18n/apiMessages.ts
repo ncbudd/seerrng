@@ -1791,7 +1791,6 @@ export const apiMessages: Record<
   m77daa7c9d23678327c1d: 'Missing media identifier',
   m77dbb592bfc8e274c449:
     'Library availability changed or could not be verified. Refresh and review the current status.',
-  m77dbcdabc8a0fd94e92a: 'Missing media ID.',
   m77dbdfeadccab4cf81d8: 'Radarr did not confirm the requester tag update.',
   m77e57b00abe0d6c7d615: 'Playlist ID is invalid.',
   m78035dc8f5b95b89966e:
@@ -2022,6 +2021,7 @@ export const apiMessages: Record<
     'Requester-tag requests cannot be edited. Cancel the request and submit it again if needed.',
   m871c001e8134481fbe99:
     'LazyLibrarian does not support cancelling an individual magazine search through its API.',
+  m8724e07f807e41eb1c78: 'editionPolicy must be only or either.',
   m8735d81092124639ef7b:
     'requestTargetOptions are only valid when editing movie or TV requests.',
   m873acf78d75ecb839372: 'Stored notification outbox intent is invalid.',
@@ -2197,6 +2197,7 @@ export const apiMessages: Record<
   m932b8d70d1b60f9cb6d9: 'TV request access is not enabled.',
   m93628a42fa906cac1cce: 'Confirm the collections to remove.',
   m936fa579ac20f7b17c31: 'Request for this comic already exists.',
+  m9381e5069b7a1cb4f2aa: 'Choose interface or all for the book list languages.',
   m93fdc06f58f2218fe14b: 'BookOrbit returned an invalid request.',
   m94383fcc919648820061:
     'This series cannot be saved to the linked media-server account.',
@@ -2389,7 +2390,6 @@ export const apiMessages: Record<
     'Skipping book metadata lookup while the service recovers.',
   ma1a608f90ceef494e8d6: 'Invalid cancellation confirmation.',
   ma1b1cc7b6179d51d5f03: 'Anthropic returned HTTP error.',
-  ma1ba4521c1e20f76bcae: 'Unable to process item.',
   ma1c313b231ced57dd78c: 'Servarr returned an invalid command',
   ma1dca3e758754d7ae6d8: '[Lidarr] Failed to retrieve artists: {value0}',
   ma1ebb18159bb5be04741: 'Choose a valid SeerrNG setup connections JSON file.',
@@ -2848,6 +2848,8 @@ export const apiMessages: Record<
   mc09f9dc20dee1dca5f23: 'Album language is not available for Lidarr rules.',
   mc0d449f101ccac13f8e3: 'Not allowed.',
   mc0ed5e8f94967897c014: 'Image cache parent path is not a directory',
+  mc0ef858187be125dd87f:
+    'Your earlier request for this book did not go through. Retry it instead.',
   mc1070af7e5413d54ae3c:
     'Collection changed since confirmation. Check again before removing it.',
   mc11382f2dc04a47c8d95:

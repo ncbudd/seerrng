@@ -860,6 +860,7 @@ export const apiMessages: Record<
   m39bfb0a62707c8c021b9:
     'LazyLibrarian returned a different magazine; file absence could not be verified.',
   m39e2ac32dec823ba3b48: 'Invalid association media type.',
+  m3a06d19479ded8697814: "We''re trying this one again. It will start soon.",
   m3a12879d6f8b8aad6aec: 'Bindery download queue exceeded the safe scan limit.',
   m3a2060bddc6c7c38c3ec:
     'Steam could not return your game library. Try again later.',
@@ -3037,6 +3038,7 @@ export const apiMessages: Record<
   mcb116fdee8c92888f9f3: 'Tunerr could not record this airing.',
   mcb5258b8bb27ba6b0e2a: 'Each {value0} must be an object.',
   mcb75b9451e232f209c91: '[ListenBrainz] Invalid MusicBrainz album ID',
+  mcb9bf865ac07272c9ab6: 'Your request was approved. It will start soon.',
   mcb9e107c1301e210b9aa:
     'Spotify playlist integration is not configured by an administrator.',
   mcbac516591508afa2098: 'Unable to search issue reporters.',
@@ -3545,6 +3547,7 @@ export const apiMessages: Record<
   med5ad8fa70abadcfa220: 'Software request could not be cleared.',
   med622e24bfdf8a60462f: 'You do not have permission to modify this user',
   med753e3c554037f1b5b7: 'Invalid Plex collection page.',
+  med850cb1e884cadc3981: 'Open Library returned an invalid trending response.',
   med9946a1d4f05796e12f: 'Sportarr is unavailable. Try again shortly.',
   meda80e95378a02c8fe3c:
     'The existing theme install target is not a directory.',

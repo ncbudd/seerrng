@@ -101,6 +101,7 @@ import {
   projectRequestStatuses,
   recordRequestRetry,
   recordRequestStatus,
+  requestStatusForViewer,
 } from '@server/lib/requestStatus';
 import {
   REQUEST_HISTORY_METADATA_SORT_FIELDS,
@@ -718,10 +719,8 @@ const getRequestDownloadAccess = async (
       }
 
       return (
-        actor.hasPermission(
-          [Permission.MANAGE_REQUESTS, Permission.REQUEST_VIEW],
-          { type: 'or' }
-        ) || request.requestedBy.id === actor.id
+        actor.hasPermission(Permission.MANAGE_REQUESTS) ||
+        request.requestedBy.id === actor.id
       );
     },
     { expectedCredentialVersion: getExpectedCredentialVersion(req) }
@@ -3046,10 +3045,16 @@ requestRoutes.get<
     }
 
     if (includeStatus) {
+      const viewerManagesRequests = !!req.user?.hasPermission(
+        Permission.MANAGE_REQUESTS
+      );
       const statuses = new Map(
         (await projectRequestStatuses(requests)).map(({ request, status }) => [
           request.id,
-          protectRequestStatusDownloadId(status),
+          requestStatusForViewer(
+            protectRequestStatusDownloadId(status),
+            viewerManagesRequests
+          ),
         ])
       );
       mappedRequests = mappedRequests.map((request) => ({
@@ -4098,7 +4103,10 @@ requestRoutes.get<
           ...page,
           results: page.results.map(({ request, status }) => ({
             request: filterEntityResponse(request, actor),
-            status: protectRequestStatusDownloadId(status),
+            status: requestStatusForViewer(
+              protectRequestStatusDownloadId(status),
+              canManageRequests
+            ),
             canRemove:
               canManageRequests &&
               canRemoveRequestFromService(request, settings),
@@ -4263,6 +4271,9 @@ requestRoutes.get<
         if (!current) {
           return next({ status: 404, message: 'Request not found.' });
         }
+        const viewerManagesRequests = actor.hasPermission(
+          Permission.MANAGE_REQUESTS
+        );
         await hydrateMediaSummaryRelations([request.media], actor);
         const history = await getRequestStatusHistory(request.id);
         const bookOrbitOperations =
@@ -4280,7 +4291,10 @@ requestRoutes.get<
             : [];
         return res.status(200).json({
           request: filterEntityResponse(request, actor),
-          current: protectRequestStatusDownloadId(current),
+          current: requestStatusForViewer(
+            protectRequestStatusDownloadId(current),
+            viewerManagesRequests
+          ),
           ...(bookOrbitOperations.length > 0
             ? {
                 bookOrbitRequests: bookOrbitRequestLinks(
@@ -4291,7 +4305,12 @@ requestRoutes.get<
             : {}),
           history: {
             ...history,
-            results: history.results.map(protectRequestStatusDownloadId),
+            results: history.results.map((item) =>
+              requestStatusForViewer(
+                protectRequestStatusDownloadId(item),
+                viewerManagesRequests
+              )
+            ),
           },
         });
       },

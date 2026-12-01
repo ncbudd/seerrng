@@ -6610,7 +6610,7 @@ export const messages = {
   'lumen.swipe.title': 'Swipe',
   'lumen.swipe.toYear': 'إلى السنة',
   'lumen.swipe.trackedMagazines': 'المجلات المتابعة',
-  'lumen.swipe.unavailable': 'ميزة Swipe غير متاحة لهذا الحساب.',
+  'lumen.swipe.unavailable': 'ميزة التمرير غير متاحة في حسابك. اسأل المسؤول.',
   'lumen.swipe.undoDecision': 'التراجع عن القرار الأخير',
   'lumen.swipe.updateError': 'تعذر تحديث Swipe. حاول مجددًا.',
   'lumen.swipe.viewHistory': 'عرض سجل Swipe',
@@ -8284,4 +8284,11 @@ export const messages = {
   'lumen.settings.confirmFailed':
     'قبل الخادم التغيير، لكن تعذّر على Lumen تأكيد الحالة المحفوظة. أبقِ هذا النموذج مفتوحًا وأعد المحاولة.',
   'components.Common.available': 'متاح',
+  'lumen.requestFiles.notReadyYet':
+    'هذا غير جاهز للتنزيل بعد. ستظهر ملفاتك هنا عند وصول طلبك.',
+  'lumen.requests.row.queuedDetail':
+    'إنه في قائمة انتظار التنزيل وسيبدأ قريبًا.',
+  'lumen.member.notOnAccount': 'هذا غير متاح في حسابك. اسأل المسؤول.',
+  'lumen.collectors.unavailableMember': 'اسأل المسؤول إذا كنت تريد تفعيلها.',
+  'lumen.swipe.turnedOff': 'ميزة التمرير معطلة على هذا الخادم. اسأل المسؤول.',
 } as const;

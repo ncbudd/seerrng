@@ -6630,7 +6630,8 @@ export const messages = {
   'lumen.swipe.title': 'Swipe',
   'lumen.swipe.toYear': 'To Year',
   'lumen.swipe.trackedMagazines': 'Tracked Magazines',
-  'lumen.swipe.unavailable': 'Swipe is unavailable for this account.',
+  'lumen.swipe.unavailable':
+    'Swipe isn’t available on your account. Ask your admin.',
   'lumen.swipe.undoDecision': 'Undo Last Decision',
   'lumen.swipe.updateError': 'Could not update Swipe. Try again.',
   'lumen.swipe.viewHistory': 'View Swipe History',
@@ -8190,4 +8191,14 @@ export const messages = {
     '{category} is turned off on this server.',
   'lumen.settings.confirmFailed':
     'The server accepted the change, but Lumen could not confirm the saved state. Keep this form open and retry.',
+  'lumen.requestFiles.notReadyYet':
+    'This isn’t ready to download yet. Your files show up here once your request arrives.',
+  'lumen.requests.row.queuedDetail':
+    'It’s in line to download and will start soon.',
+  'lumen.member.notOnAccount':
+    'This isn’t available on your account. Ask your admin.',
+  'lumen.collectors.unavailableMember':
+    'Ask your admin if you’d like them turned on.',
+  'lumen.swipe.turnedOff':
+    'Swipe is turned off on this server. Ask your admin.',
 } as const;

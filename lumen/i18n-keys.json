@@ -7051,5 +7051,10 @@
   "i18n.loading",
   "i18n.saving",
   "library.episodes",
-  "library.library"
+  "library.library",
+  "lumen.requestFiles.notReadyYet",
+  "lumen.requests.row.queuedDetail",
+  "lumen.member.notOnAccount",
+  "lumen.collectors.unavailableMember",
+  "lumen.swipe.turnedOff"
 ]

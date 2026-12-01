@@ -12,6 +12,8 @@ export type SearchIntentInfo = {
   season?: number;
   episode?: number;
   label?: string;
+  /** author, narrator, actor, artist…: the query asked for a kind of person */
+  role?: string;
   sections: string[];
 };
 
@@ -130,5 +132,6 @@ export function streamPathFor(searchPath: string, groups?: string[]) {
   if (!searchPath.startsWith('/search?')) return null;
   const params = new URLSearchParams(searchPath.slice('/search?'.length));
   if (groups?.length) params.set('groups', groups.join(','));
-  return `/search/stream?${params}`;
+  // %20, not '+': the request validator refuses '+' and the stream would fall back to /search
+  return `/search/stream?${params.toString().replace(/\+/g, '%20')}`;
 }

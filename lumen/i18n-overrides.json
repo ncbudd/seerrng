@@ -4323,7 +4323,7 @@
     "lumen.swipe.undoDecision": "Undo Last Decision",
     "lumen.swipe.loadMore": "Load More Recommendations",
     "lumen.swipe.title": "Swipe",
-    "lumen.swipe.unavailable": "Swipe is unavailable for this account.",
+    "lumen.swipe.unavailable": "Swipe isn’t available on your account. Ask your admin.",
     "lumen.swipe.loading": "Loading Swipe…",
     "lumen.swipe.noCategories": "No recommendation categories are available.",
     "lumen.swipe.requestPreferences": "request preferences",
@@ -5630,7 +5630,12 @@
     "lumen.readerDelivery.comics": "Comics",
     "lumen.readerDelivery.magazinePdfs": "Magazine PDFs",
     "lumen.category.disabledForServer": "{category} is turned off on this server.",
-    "lumen.settings.confirmFailed": "The server accepted the change, but Lumen could not confirm the saved state. Keep this form open and retry."
+    "lumen.settings.confirmFailed": "The server accepted the change, but Lumen could not confirm the saved state. Keep this form open and retry.",
+    "lumen.requestFiles.notReadyYet": "This isn’t ready to download yet. Your files show up here once your request arrives.",
+    "lumen.requests.row.queuedDetail": "It’s in line to download and will start soon.",
+    "lumen.member.notOnAccount": "This isn’t available on your account. Ask your admin.",
+    "lumen.collectors.unavailableMember": "Ask your admin if you’d like them turned on.",
+    "lumen.swipe.turnedOff": "Swipe is turned off on this server. Ask your admin."
   },
   "fr": {
     "components.IssueDetails.allepisodes": "Tous les épisodes",
@@ -10076,7 +10081,7 @@
     "lumen.swipe.undoDecision": "Annuler la dernière décision",
     "lumen.swipe.loadMore": "Charger plus de recommandations",
     "lumen.swipe.title": "Swipe",
-    "lumen.swipe.unavailable": "Swipe n’est pas disponible pour ce compte.",
+    "lumen.swipe.unavailable": "Swipe n’est pas disponible sur votre compte. Demandez à votre administrateur.",
     "lumen.swipe.loading": "Chargement de Swipe…",
     "lumen.swipe.noCategories": "Aucune catégorie de recommandation n’est disponible.",
     "lumen.swipe.requestPreferences": "préférences de demande",
@@ -11555,7 +11560,12 @@
     "lumen.adminReaderDelivery.clearBookorbitApiKey": "Effacer la clé API BookOrbit",
     "lumen.adminReaderDelivery.koboShelf": "Rayon Kobo",
     "lumen.servarr.bookorbitUsernameOptional": "Nom d’utilisateur BookOrbit (laisser vide pour utiliser une clé API)",
-    "lumen.servarr.bookorbitPasswordOrKey": "Mot de passe ou clé API BookOrbit"
+    "lumen.servarr.bookorbitPasswordOrKey": "Mot de passe ou clé API BookOrbit",
+    "lumen.requestFiles.notReadyYet": "Ce n’est pas encore prêt à télécharger. Vos fichiers apparaîtront ici dès que votre demande sera arrivée.",
+    "lumen.requests.row.queuedDetail": "C’est dans la file de téléchargement et commencera bientôt.",
+    "lumen.member.notOnAccount": "Ce n’est pas disponible sur votre compte. Demandez à votre administrateur.",
+    "lumen.collectors.unavailableMember": "Demandez à votre administrateur si vous souhaitez les activer.",
+    "lumen.swipe.turnedOff": "Swipe est désactivé sur ce serveur. Demandez à votre administrateur."
   },
   "ar": {
     "components.IssueDetails.allepisodes": "جميع الحلقات",
@@ -16005,7 +16015,7 @@
     "lumen.swipe.undoDecision": "التراجع عن القرار الأخير",
     "lumen.swipe.loadMore": "تحميل المزيد من التوصيات",
     "lumen.swipe.title": "Swipe",
-    "lumen.swipe.unavailable": "ميزة Swipe غير متاحة لهذا الحساب.",
+    "lumen.swipe.unavailable": "ميزة التمرير غير متاحة في حسابك. اسأل المسؤول.",
     "lumen.swipe.loading": "جارٍ تحميل Swipe…",
     "lumen.swipe.noCategories": "لا تتوفر فئات للتوصيات.",
     "lumen.swipe.requestPreferences": "تفضيلات الطلب",
@@ -17497,6 +17507,11 @@
     "lumen.adminReaderDelivery.clearBookorbitApiKey": "مسح مفتاح API لـ BookOrbit",
     "lumen.adminReaderDelivery.koboShelf": "رفّ Kobo",
     "lumen.servarr.bookorbitUsernameOptional": "اسم مستخدم BookOrbit (اتركه فارغًا لاستخدام مفتاح API)",
-    "lumen.servarr.bookorbitPasswordOrKey": "كلمة مرور BookOrbit أو مفتاح API"
+    "lumen.servarr.bookorbitPasswordOrKey": "كلمة مرور BookOrbit أو مفتاح API",
+    "lumen.requestFiles.notReadyYet": "هذا غير جاهز للتنزيل بعد. ستظهر ملفاتك هنا عند وصول طلبك.",
+    "lumen.requests.row.queuedDetail": "إنه في قائمة انتظار التنزيل وسيبدأ قريبًا.",
+    "lumen.member.notOnAccount": "هذا غير متاح في حسابك. اسأل المسؤول.",
+    "lumen.collectors.unavailableMember": "اسأل المسؤول إذا كنت تريد تفعيلها.",
+    "lumen.swipe.turnedOff": "ميزة التمرير معطلة على هذا الخادم. اسأل المسؤول."
   }
 }

@@ -7170,7 +7170,8 @@ export const messages = {
   'lumen.swipe.title': 'Swipe',
   'lumen.swipe.toYear': 'Jusqu’à l’année',
   'lumen.swipe.trackedMagazines': 'Magazines suivis',
-  'lumen.swipe.unavailable': 'Swipe n’est pas disponible pour ce compte.',
+  'lumen.swipe.unavailable':
+    'Swipe n’est pas disponible sur votre compte. Demandez à votre administrateur.',
   'lumen.swipe.undoDecision': 'Annuler la dernière décision',
   'lumen.swipe.updateError': 'Impossible de mettre à jour Swipe. Réessayez.',
   'lumen.swipe.viewHistory': 'Afficher l’historique Swipe',
@@ -8992,4 +8993,14 @@ export const messages = {
   'lumen.settings.confirmFailed':
     'Le serveur a accepté la modification, mais Lumen n’a pas pu confirmer l’enregistrement. Gardez ce formulaire ouvert et réessayez.',
   'components.Common.available': 'Disponible',
+  'lumen.requestFiles.notReadyYet':
+    'Ce n’est pas encore prêt à télécharger. Vos fichiers apparaîtront ici dès que votre demande sera arrivée.',
+  'lumen.requests.row.queuedDetail':
+    'C’est dans la file de téléchargement et commencera bientôt.',
+  'lumen.member.notOnAccount':
+    'Ce n’est pas disponible sur votre compte. Demandez à votre administrateur.',
+  'lumen.collectors.unavailableMember':
+    'Demandez à votre administrateur si vous souhaitez les activer.',
+  'lumen.swipe.turnedOff':
+    'Swipe est désactivé sur ce serveur. Demandez à votre administrateur.',
 } as const;

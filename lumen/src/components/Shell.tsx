@@ -30,7 +30,10 @@ import {
   canManageRequests,
   canRequestMovies,
   canUseRequestAccess,
+  useBookRecommendationsAvailable,
+  useCollectorPicksAvailable,
   useShareAvailable,
+  useSwipeAvailable,
 } from './detail';
 import { MusicPreviewBar } from './MusicPlayback';
 import { useSuggestionCombobox } from './SearchSuggestions';
@@ -127,6 +130,12 @@ export default function Shell({ children }: { children: ReactNode }) {
     enabledMediaCategories?: Record<string, boolean>;
   }>(user ? `/user/${user.id}/settings/main` : null);
   const swipeEnabled = swipeSettings.data?.swipeEnabled;
+  // menu entries show only when the feature works for this account
+  const swipeAvailable = useSwipeAvailable(user?.permissions, !!swipeEnabled);
+  const collectorPicks = useCollectorPicksAvailable(user?.permissions);
+  const bookRecommendations = useBookRecommendationsAvailable(
+    user?.permissions
+  );
   const refreshPublicSettings = swipeSettings.refresh;
   useEffect(() => {
     window.addEventListener('lumen-settings-updated', refreshPublicSettings);
@@ -763,7 +772,7 @@ export default function Shell({ children }: { children: ReactNode }) {
             </Fragment>
           ))}
           {extras.ready &&
-            canUseRequestAccess(user?.permissions) &&
+            bookRecommendations &&
             (extras.categoryEnabled('ebook') ||
               extras.categoryEnabled('audiobook')) && (
               <NavLink
@@ -780,7 +789,7 @@ export default function Shell({ children }: { children: ReactNode }) {
               </NavLink>
             )}
           {extras.ready &&
-            canUseRequestAccess(user?.permissions) &&
+            collectorPicks &&
             extras.categoryEnabled('music') && (
               <NavLink
                 to="/music/collectors"
@@ -926,7 +935,7 @@ export default function Shell({ children }: { children: ReactNode }) {
               {t('lumen.gameLibrary.myGames', 'My Games')}
             </NavLink>
           )}
-          {swipeEnabled && canUseRequestAccess(user?.permissions) && (
+          {swipeAvailable && (
             <NavLink to="/swipe">
               <Icon name="star" />
               {t('components.Layout.Sidebar.swipe', 'Swipe')}

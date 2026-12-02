@@ -8208,4 +8208,14 @@ export const messages = {
     'Ask your admin if you’d like them turned on.',
   'lumen.swipe.turnedOff':
     'Swipe is turned off on this server. Ask your admin.',
+  'lumen.metadata.hardcoverTrending': 'Hardcover Trending',
+  'lumen.metadata.help.hardcoverToken':
+    'Optional server-wide Hardcover API token for the Books and Audiobooks Trending rows. Leave blank to fall back to the first administrator account’s Hardcover list token or filtered Open Library results.',
+  'lumen.metadata.field.hardcoverToken': 'Hardcover API Token',
+  'lumen.metadata.removeSavedHardcoverToken':
+    'Remove saved Hardcover API Token',
+  'lumen.metadata.saveHardcoverToken': 'Save Hardcover Token',
+  'lumen.metadata.hardcoverTokenSaved': 'Hardcover API token saved.',
+  'lumen.metadata.hardcoverTokenSaveFailed':
+    'Could not save Hardcover API token.',
 } as const;

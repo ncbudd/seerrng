@@ -1070,6 +1070,32 @@ function SearchResults({
           </label>
           {phoneSuggestions.list}
         </div>
+        {!hasSearch && !!recent.length && (
+          <Section
+            title={t('lumen.search.recent', 'Recent searches')}
+            action={
+              <button className="link" onClick={forget}>
+                {t('lumen.search.clear', 'Clear')}
+              </button>
+            }
+          >
+            <div className="recent">
+              {recent.map((r) => (
+                <button
+                  key={r}
+                  className="chip"
+                  onClick={() => {
+                    setQ(r);
+                    setParam('q', r);
+                  }}
+                >
+                  <Icon name="clock" size="sm" />
+                  {r}
+                </button>
+              ))}
+            </div>
+          </Section>
+        )}
         <div
           className="chips"
           role="group"
@@ -1183,32 +1209,6 @@ function SearchResults({
           </div>
         )}
       </header>
-      {!hasSearch && !!recent.length && (
-        <Section
-          title={t('lumen.search.recent', 'Recent searches')}
-          action={
-            <button className="link" onClick={forget}>
-              {t('lumen.search.clear', 'Clear')}
-            </button>
-          }
-        >
-          <div className="recent">
-            {recent.map((r) => (
-              <button
-                key={r}
-                className="chip"
-                onClick={() => {
-                  setQ(r);
-                  setParam('q', r);
-                }}
-              >
-                <Icon name="clock" size="sm" />
-                {r}
-              </button>
-            ))}
-          </div>
-        </Section>
-      )}
       {!hasSearch && (
         <Section title={t('lumen.search.browse', 'Browse')}>
           <div className="chips wrap">

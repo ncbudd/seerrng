@@ -4495,7 +4495,7 @@ discoverRoutes.get('/books', async (req, res) => {
           ? 'ebook'
           : 'all';
     const targetServer =
-      (trendingFormat !== 'all'
+      trendingFormat !== 'all'
         ? (bookshelfServers.find(
             (server) =>
               server.isDefault &&
@@ -4504,9 +4504,8 @@ discoverRoutes.get('/books', async (req, res) => {
           bookshelfServers.find((server) =>
             readarrServiceSupportsFormat(server, trendingFormat)
           ))
-        : undefined) ??
-      bookshelfServers.find((server) => server.isDefault) ??
-      bookshelfServers[0];
+        : (bookshelfServers.find((server) => server.isDefault) ??
+          bookshelfServers[0]);
     const hardcoverTrending =
       targetServer !== undefined
         ? await getHardcoverTrendingBooks({
@@ -4518,21 +4517,23 @@ discoverRoutes.get('/books', async (req, res) => {
       const visibleResults = hardcoverTrending.results.filter((book) =>
         allowedByCurrentContentPolicy(book)
       );
-      const pagedResults = visibleResults.slice(
-        (page - 1) * itemsPerPage,
-        page * itemsPerPage
-      );
-      const results = await withBookMedia(pagedResults);
-      learnFoundBooks(results);
-      return res.status(200).json({
-        page,
-        totalPages: Math.max(
-          Math.ceil(visibleResults.length / itemsPerPage),
-          1
-        ),
-        totalResults: visibleResults.length,
-        results,
-      });
+      if (visibleResults.length > 0) {
+        const pagedResults = visibleResults.slice(
+          (page - 1) * itemsPerPage,
+          page * itemsPerPage
+        );
+        const results = await withBookMedia(pagedResults);
+        learnFoundBooks(results);
+        return res.status(200).json({
+          page,
+          totalPages: Math.max(
+            Math.ceil(visibleResults.length / itemsPerPage),
+            1
+          ),
+          totalResults: visibleResults.length,
+          results,
+        });
+      }
     }
   }
   const filterAndSortAudiobooks = (books: BookResult[]) =>
@@ -4698,7 +4699,7 @@ discoverRoutes.get('/books', async (req, res) => {
       : listingSearchLanguage(listedLanguages, req.locale);
     // a browse row (no search words): answered from the kept page when Open
     // Library is slow; searches keep the full deadline
-    const browsingRow = !hasSearchQuery && !authorQuery;
+    const browsingRow = !hasSearchQuery && !authorQuery && !narratorQuery;
     const rowKey = browsingRow
       ? JSON.stringify([
           query,

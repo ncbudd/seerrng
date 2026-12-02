@@ -926,6 +926,7 @@ export const apiMessages: Record<
   m3e4443e52275a9a09299: 'unknown error',
   m3e5c73cf2074b700e435: 'Upstream response is not a supported raster image',
   m3e6801640bb9d69a35ac: 'Move details must be an object.',
+  m3e69fee1f704a36b7b7a: 'Looking for a copy to download.',
   m3e76a377397702add115: 'The download client could not be reached.',
   m3e7709534b7f1ee1b423: 'requesterTagOnly must be a boolean.',
   m3e85fa1497670aebfd66: 'The AI provider could not be reached.',
@@ -1679,6 +1680,8 @@ export const apiMessages: Record<
   m6f17477bc01bd1e01a34:
     '[Sonarr] Failed to retrieve cover for series {value0}: {value1}',
   m6f1c120a94db1986ccce: 'Invalid Wikidata item ID',
+  m6f29f0a2b215e2083062:
+    'No copy has been found yet. It keeps looking automatically — new releases can take days or weeks. If it has been waiting this long, you can ask an admin.',
   m6f50fd451b4385839c74: 'Language not found.',
   m6f6d777b2bc667a6416a:
     'The connected comics service reported a download or import failure. Check its queue or logs for the cause, fix it there, then retry here.',
@@ -2079,6 +2082,8 @@ export const apiMessages: Record<
     'Something went wrong trying to fetch series information',
   m88e144ed49c7a3e13a02: 'Deezer ID must be 1 to 20 digits.',
   m88f30d489936e14664b0: 'Radarr server not configured.',
+  m88fab02bcfe9d979a8b3:
+    'No copy has been found yet. It keeps looking automatically — new releases can take days or weeks.',
   m8907cfdfb2cf170bc269:
     'Bindery did not confirm the request withdrawal. The request may still be pending there.',
   m890eaa0676d2770d16f9: 'Invalid Plex catalog ID.',

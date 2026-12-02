@@ -8218,4 +8218,22 @@ export const messages = {
   'lumen.metadata.hardcoverTokenSaved': 'Hardcover API token saved.',
   'lumen.metadata.hardcoverTokenSaveFailed':
     'Could not save Hardcover API token.',
+  'lumen.requests.row.searchingDetail': 'Looking for a copy to download.',
+  'lumen.requests.row.searchingDelayedDetail':
+    'No copy has been found yet. It keeps looking automatically — new releases can take days or weeks.',
+  'lumen.requests.row.searchingLongDelayedDetail':
+    'No copy has been found yet. It keeps looking automatically — new releases can take days or weeks. If it has been waiting this long, you can ask an admin.',
+  'lumen.request.confirmSeasonTitle': 'Request Season {season} of {title}?',
+  'lumen.request.confirmAllSeasonsTitle':
+    'Request all {count} seasons of {title}?',
+  'lumen.request.confirmSeasonRangeTitle':
+    'Request Seasons {start}-{end} of {title}?',
+  'lumen.request.confirmSeasonsListTitle':
+    'Request Seasons {seasons} of {title}?',
+  'lumen.bookDetail.allNarrationsSearchingLong':
+    'Every narration we can request has been requested, but no copy has been found yet.',
+  'lumen.search.top.author': 'Author',
+  'lumen.bulkBooks.selectedOfTotal': '{selected} of {total} selected',
+  'lumen.bulkBooks.limitReached': 'Maximum of {limit} selected at a time.',
+  'lumen.bookDetail.hardcover': 'Hardcover',
 } as const;

@@ -8298,4 +8298,21 @@ export const messages = {
   'lumen.member.notOnAccount': 'هذا غير متاح في حسابك. اسأل المسؤول.',
   'lumen.collectors.unavailableMember': 'اسأل المسؤول إذا كنت تريد تفعيلها.',
   'lumen.swipe.turnedOff': 'ميزة التمرير معطلة على هذا الخادم. اسأل المسؤول.',
+  'lumen.requests.row.searchingDetail': 'جارٍ البحث عن نسخة للتنزيل.',
+  'lumen.requests.row.searchingDelayedDetail':
+    'لم يُعثر على نسخة بعد. يستمر البحث تلقائيًا — قد تستغرق الإصدارات الجديدة أيامًا أو أسابيع.',
+  'lumen.requests.row.searchingLongDelayedDetail':
+    'لم يُعثر على نسخة بعد. يستمر البحث تلقائيًا — قد تستغرق الإصدارات الجديدة أيامًا أو أسابيع. إذا طال الانتظار إلى هذا الحد، يمكنك سؤال المسؤول.',
+  'lumen.request.confirmSeasonTitle': 'طلب الموسم {season} من {title}؟',
+  'lumen.request.confirmAllSeasonsTitle':
+    'طلب جميع المواسم ({count}) من {title}؟',
+  'lumen.request.confirmSeasonRangeTitle':
+    'طلب المواسم {start}-{end} من {title}؟',
+  'lumen.request.confirmSeasonsListTitle': 'طلب المواسم {seasons} من {title}؟',
+  'lumen.bookDetail.allNarrationsSearchingLong':
+    'تم طلب كل رواية يمكن طلبها، ولكن لم يُعثر على نسخة بعد.',
+  'lumen.search.top.author': 'المؤلف',
+  'lumen.bulkBooks.selectedOfTotal': 'تم تحديد {selected} من {total}',
+  'lumen.bulkBooks.limitReached': 'الحد الأقصى هو {limit} في المرة الواحدة.',
+  'lumen.bookDetail.hardcover': 'Hardcover',
 } as const;

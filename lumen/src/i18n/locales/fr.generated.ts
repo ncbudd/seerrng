@@ -9010,4 +9010,24 @@ export const messages = {
     'Demandez à votre administrateur si vous souhaitez les activer.',
   'lumen.swipe.turnedOff':
     'Swipe est désactivé sur ce serveur. Demandez à votre administrateur.',
+  'lumen.requests.row.searchingDetail':
+    'Recherche d’un exemplaire à télécharger.',
+  'lumen.requests.row.searchingDelayedDetail':
+    'Aucun exemplaire trouvé pour l’instant. La recherche continue automatiquement — les nouvelles sorties peuvent prendre des jours ou des semaines.',
+  'lumen.requests.row.searchingLongDelayedDetail':
+    'Aucun exemplaire trouvé pour l’instant. La recherche continue automatiquement — les nouvelles sorties peuvent prendre des jours ou des semaines. Si l’attente dure autant, vous pouvez demander à un administrateur.',
+  'lumen.request.confirmSeasonTitle':
+    'Demander la saison {season} de {title} ?',
+  'lumen.request.confirmAllSeasonsTitle':
+    'Demander les {count} saisons de {title} ?',
+  'lumen.request.confirmSeasonRangeTitle':
+    'Demander les saisons {start}-{end} de {title} ?',
+  'lumen.request.confirmSeasonsListTitle':
+    'Demander les saisons {seasons} de {title} ?',
+  'lumen.bookDetail.allNarrationsSearchingLong':
+    'Toutes les narrations pouvant être demandées l’ont déjà été, mais aucun exemplaire n’a encore été trouvé.',
+  'lumen.search.top.author': 'Auteur',
+  'lumen.bulkBooks.selectedOfTotal': '{selected} sur {total} sélectionnés',
+  'lumen.bulkBooks.limitReached': 'Maximum de {limit} sélectionnés à la fois.',
+  'lumen.bookDetail.hardcover': 'Hardcover',
 } as const;

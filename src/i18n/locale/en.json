@@ -9759,7 +9759,6 @@
   "utils.ApiMessage.mb250c449841ec6028d47": "Steam returned an incomplete or unusually large game library. No library changes were saved.",
   "utils.ApiMessage.mb274634f7c6a31c5343a": "OIDC callback is missing a valid state parameter",
   "utils.ApiMessage.mb2866f5ad742ee7bd8c0": "[Readarr] Failed to retrieve cover for book {value0}: {value1}",
-  "utils.ApiMessage.mb2997ef75e8e5f804377": "Hardcover request failed with status {value0}",
   "utils.ApiMessage.mb2da46691a1daf301bd3": "Custom theme packages cannot replace built-in themes.",
   "utils.ApiMessage.mb2ea99d0e4d3cb58019e": "Navidrome returned an error: {value0}",
   "utils.ApiMessage.mb2fad7e6db8ad7f726dd": "Book home sections could not be loaded.",

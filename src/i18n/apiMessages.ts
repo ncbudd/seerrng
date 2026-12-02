@@ -2679,7 +2679,6 @@ export const apiMessages: Record<
   mb274634f7c6a31c5343a: 'OIDC callback is missing a valid state parameter',
   mb2866f5ad742ee7bd8c0:
     '[Readarr] Failed to retrieve cover for book {value0}: {value1}',
-  mb2997ef75e8e5f804377: 'Hardcover request failed with status {value0}',
   mb2da46691a1daf301bd3:
     'Custom theme packages cannot replace built-in themes.',
   mb2ea99d0e4d3cb58019e: 'Navidrome returned an error: {value0}',

@@ -427,7 +427,7 @@
       "callsites": [
         {
           "path": "server/lib/requestStatus.ts",
-          "line": 987,
+          "line": 1059,
           "kind": "message-helper-return",
           "field": "message",
           "expression": "'Your request was approved and is waiting to be dispatched.'",
@@ -703,7 +703,7 @@
       "callsites": [
         {
           "path": "server/routes/discover.ts",
-          "line": 5662,
+          "line": 5663,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Google Books is unavailable. Try again shortly.'",
@@ -1383,7 +1383,7 @@
       "callsites": [
         {
           "path": "server/routes/search.ts",
-          "line": 2671,
+          "line": 2676,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Unknown group.'",
@@ -1983,7 +1983,7 @@
         },
         {
           "path": "server/routes/discover.ts",
-          "line": 5467,
+          "line": 5468,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Not found.'",
@@ -3244,7 +3244,7 @@
       "callsites": [
         {
           "path": "server/lib/requestStatus.ts",
-          "line": 1516,
+          "line": 1593,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "progress\n        ? `${progress.owned} of ${progress.total} in the library. The rest arrive as they are found.`\n        : 'Part of this series is in the library. The rest arrive as they are found.'",
@@ -3594,7 +3594,7 @@
       "callsites": [
         {
           "path": "server/routes/discover.ts",
-          "line": 5129,
+          "line": 5130,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Comics are unavailable right now. Please try again.'",
@@ -3602,7 +3602,7 @@
         },
         {
           "path": "server/routes/discover.ts",
-          "line": 5253,
+          "line": 5254,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "type === 'manga' &&\n        /anilist|timeout|timed out|ECONN|ETIMEDOUT|socket hang up|\\b429\\b|\\b5\\d\\d\\b/i.test(\n          e instanceof Error ? e.message : String(e)\n        )\n          ? 'AniList, the service used for manga, timed out or is unavailable. Please try again.'\n          : 'Comics are unavailable right now. Please try again.'",
@@ -3802,7 +3802,7 @@
       "callsites": [
         {
           "path": "server/routes/discover.ts",
-          "line": 4782,
+          "line": 4783,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "'Open Library book discovery request timed out.'",
@@ -3859,7 +3859,7 @@
       "callsites": [
         {
           "path": "server/lib/hardcoverTrending/index.ts",
-          "line": 404,
+          "line": 414,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "'Hardcover returned no trending book IDs'",
@@ -3878,7 +3878,7 @@
       "callsites": [
         {
           "path": "server/routes/discover.ts",
-          "line": 5490,
+          "line": 5491,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Connect Sportarr in Settings > Services to browse leagues.'",
@@ -4025,7 +4025,7 @@
       "callsites": [
         {
           "path": "server/lib/requestStatus.ts",
-          "line": 1346,
+          "line": 1423,
           "kind": "authored-message-variable",
           "field": "message",
           "expression": "options.bookorbitRequestPending\n      ? 'Waiting for BookOrbit to approve this request. Configure approval and download automation in BookOrbit to continue automatically.'\n      : options.binderyRequestPending\n        ? 'Waiting for Bindery to approve this request. Enable Auto-approve requests for this account in Bindery if acquisition should start immediately.'\n        : pendingFormat\n          ? `ChaptarrNG is preparing the requested ${pendingFormat === 'audiobook' ? 'audiobook' : 'ebook'} while it imports the author.`\n          : 'Waiting for Bookshelf to prepare the requested book.'",
@@ -5994,7 +5994,7 @@
       "callsites": [
         {
           "path": "server/routes/search.ts",
-          "line": 1874,
+          "line": 1879,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'LazyLibrarian, the service used for magazine searches, is unavailable. Please try again.'",
@@ -6072,7 +6072,7 @@
       "callsites": [
         {
           "path": "server/routes/discover.ts",
-          "line": 5023,
+          "line": 5024,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "getSettings().readarr.some(\n        (server) =>\n          audiobookEnabled &&\n          server.backend !== 'bindery' &&\n          server.backend !== 'bookorbit' &&\n          readarrServiceSupportsFormat(server, 'audiobook')\n      )\n        ? 'Book discovery catalogs are unavailable right now. Please try again.'\n        : 'Open Library, the service used for book searches, timed out or is unavailable. Please try again.'",
@@ -6328,7 +6328,7 @@
       "callsites": [
         {
           "path": "server/lib/requestStatus.ts",
-          "line": 1346,
+          "line": 1423,
           "kind": "authored-message-variable",
           "field": "message",
           "expression": "options.bookorbitRequestPending\n      ? 'Waiting for BookOrbit to approve this request. Configure approval and download automation in BookOrbit to continue automatically.'\n      : options.binderyRequestPending\n        ? 'Waiting for Bindery to approve this request. Enable Auto-approve requests for this account in Bindery if acquisition should start immediately.'\n        : pendingFormat\n          ? `ChaptarrNG is preparing the requested ${pendingFormat === 'audiobook' ? 'audiobook' : 'ebook'} while it imports the author.`\n          : 'Waiting for Bookshelf to prepare the requested book.'",
@@ -6788,7 +6788,7 @@
       "callsites": [
         {
           "path": "server/routes/discover.ts",
-          "line": 5023,
+          "line": 5024,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "getSettings().readarr.some(\n        (server) =>\n          audiobookEnabled &&\n          server.backend !== 'bindery' &&\n          server.backend !== 'bookorbit' &&\n          readarrServiceSupportsFormat(server, 'audiobook')\n      )\n        ? 'Book discovery catalogs are unavailable right now. Please try again.'\n        : 'Open Library, the service used for book searches, timed out or is unavailable. Please try again.'",
@@ -8021,7 +8021,7 @@
       "callsites": [
         {
           "path": "server/routes/discover.ts",
-          "line": 5603,
+          "line": 5604,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Catalog must be tracked or public.'",
@@ -8493,7 +8493,7 @@
       "callsites": [
         {
           "path": "server/lib/hardcoverTrending/index.ts",
-          "line": 26,
+          "line": 27,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "'Invalid Hardcover trending date range'",
@@ -9256,7 +9256,7 @@
       "callsites": [
         {
           "path": "server/lib/requestStatus.ts",
-          "line": 1375,
+          "line": 1452,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'The connected book service is handling acquisition for this title. SeerrNG will update availability when the book appears in its library.'",
@@ -10382,7 +10382,7 @@
       "callsites": [
         {
           "path": "server/lib/requestStatus.ts",
-          "line": 952,
+          "line": 1024,
           "kind": "message-helper-return",
           "field": "message",
           "expression": "'No usable edition is available from the connected book service. Check the requested edition and the service catalog or acquisition sources, then retry when they are ready.'",
@@ -12443,7 +12443,7 @@
         },
         {
           "path": "server/routes/search.ts",
-          "line": 2577,
+          "line": 2582,
           "kind": "authored-message-field",
           "field": "errorMessage",
           "expression": "e instanceof Error ? e.message : 'Unknown error'",
@@ -13212,7 +13212,7 @@
       "callsites": [
         {
           "path": "server/routes/search.ts",
-          "line": 1110,
+          "line": 1115,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "'Magazine search timed out.'",
@@ -14911,7 +14911,7 @@
       "callsites": [
         {
           "path": "server/routes/discover.ts",
-          "line": 5621,
+          "line": 5622,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Public magazine search requires a Google Books API key. Configure it in Settings > Main.'",
@@ -15356,7 +15356,7 @@
       "callsites": [
         {
           "path": "server/lib/requestStatus.ts",
-          "line": 997,
+          "line": 1069,
           "kind": "message-helper-return",
           "field": "message",
           "expression": "'The requested media is available.'",
@@ -15455,7 +15455,7 @@
       "callsites": [
         {
           "path": "server/lib/requestStatus.ts",
-          "line": 1007,
+          "line": 1079,
           "kind": "message-helper-return",
           "field": "message",
           "expression": "'This request was cancelled.'",
@@ -15533,7 +15533,7 @@
       "callsites": [
         {
           "path": "server/lib/requestStatus.ts",
-          "line": 1125,
+          "line": 1197,
           "kind": "authored-message-variable",
           "field": "MEMBER_REQUEST_FAILED_MESSAGE",
           "expression": "\"We couldn't get this one. You can try again, and if it still doesn't work, let your admin know.\"",
@@ -15950,7 +15950,7 @@
       "callsites": [
         {
           "path": "server/lib/requestStatus.ts",
-          "line": 989,
+          "line": 1061,
           "kind": "message-helper-return",
           "field": "message",
           "expression": "'Searching for a usable release.'",
@@ -16703,7 +16703,7 @@
       "callsites": [
         {
           "path": "server/lib/requestStatus.ts",
-          "line": 991,
+          "line": 1063,
           "kind": "message-helper-return",
           "field": "message",
           "expression": "'A usable release is downloading.'",
@@ -17109,7 +17109,7 @@
       "callsites": [
         {
           "path": "server/routes/discover.ts",
-          "line": 5341,
+          "line": 5342,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "('error' in parsedPublisher && parsedPublisher.error) ||\n        startYear.error ||\n        minIssues.error ||\n        maxIssues.error ||\n        'Minimum issues cannot exceed maximum issues.'",
@@ -17168,7 +17168,7 @@
       "callsites": [
         {
           "path": "server/lib/requestStatus.ts",
-          "line": 1137,
+          "line": 1209,
           "kind": "authored-message-variable",
           "field": "MEMBER_REQUEST_RETRIED_MESSAGE",
           "expression": "\"We're trying this one again. It will start soon.\"",
@@ -17312,7 +17312,7 @@
       "callsites": [
         {
           "path": "server/routes/search.ts",
-          "line": 2785,
+          "line": 2790,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "`${SEARCH_SOURCE_NAMES[group]} did not answer in time.`",
@@ -18055,7 +18055,7 @@
       "callsites": [
         {
           "path": "server/lib/requestStatus.ts",
-          "line": 1430,
+          "line": 1507,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Aurral is searching for this album.'",
@@ -19878,7 +19878,7 @@
       "callsites": [
         {
           "path": "server/lib/hardcoverTrending/index.ts",
-          "line": 433,
+          "line": 443,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "'Hardcover returned no trending books'",
@@ -21456,7 +21456,7 @@
       "callsites": [
         {
           "path": "server/routes/discover.ts",
-          "line": 4671,
+          "line": 4672,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'The audiobook catalog is unavailable. Please try again.'",
@@ -21584,7 +21584,7 @@
       "callsites": [
         {
           "path": "server/lib/requestStatus.ts",
-          "line": 1132,
+          "line": 1204,
           "kind": "authored-message-variable",
           "field": "MEMBER_REQUEST_QUEUED_MESSAGE",
           "expression": "\"It's in line to download and will start soon.\"",
@@ -22158,7 +22158,7 @@
       "callsites": [
         {
           "path": "server/lib/requestStatus.ts",
-          "line": 1001,
+          "line": 1073,
           "kind": "message-helper-return",
           "field": "message",
           "expression": "queueFailure\n        ? 'The download or import failed.'\n        : 'The request could not be completed.'",
@@ -24542,7 +24542,7 @@
       "callsites": [
         {
           "path": "server/routes/search.ts",
-          "line": 2841,
+          "line": 2846,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Unable to retrieve keyword search results.'",
@@ -25184,7 +25184,7 @@
         },
         {
           "path": "server/routes/search.ts",
-          "line": 1636,
+          "line": 1641,
           "kind": "authored-message-field",
           "field": "error",
           "expression": "'OK'",
@@ -25192,7 +25192,7 @@
         },
         {
           "path": "server/routes/search.ts",
-          "line": 1998,
+          "line": 2003,
           "kind": "authored-message-field",
           "field": "error",
           "expression": "'OK'",
@@ -26254,7 +26254,7 @@
       "callsites": [
         {
           "path": "server/routes/search.ts",
-          "line": 1830,
+          "line": 1835,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "bookFormat === 'audiobook'\n              ? 'The configured audiobook catalog is unavailable. Please try again.'\n              : 'Open Library and configured book catalogs are unavailable. Please try again.'",
@@ -27389,7 +27389,7 @@
       "callsites": [
         {
           "path": "server/routes/search.ts",
-          "line": 1800,
+          "line": 1805,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'MusicBrainz, the service used for music searches, timed out or is unavailable. Please try again.'",
@@ -27486,7 +27486,7 @@
       "callsites": [
         {
           "path": "server/routes/discover.ts",
-          "line": 5460,
+          "line": 5461,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'ComicVine, the service used for comic searches, timed out or is unavailable. Please try again.'",
@@ -27494,7 +27494,7 @@
         },
         {
           "path": "server/routes/search.ts",
-          "line": 1860,
+          "line": 1865,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'ComicVine, the service used for comic searches, timed out or is unavailable. Please try again.'",
@@ -29782,7 +29782,7 @@
       "callsites": [
         {
           "path": "server/lib/hardcoverTrending/index.ts",
-          "line": 371,
+          "line": 381,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "payload.errors[0]?.message || 'Hardcover GraphQL returned errors'",
@@ -30118,7 +30118,7 @@
       "callsites": [
         {
           "path": "server/lib/requestStatus.ts",
-          "line": 977,
+          "line": 1049,
           "kind": "message-helper-return",
           "field": "message",
           "expression": "queueFailure\n        ? 'Whisparr reported a download or import failure. Check its queue and logs, fix the issue there, then retry.'\n        : 'Whisparr could not accept this scene request. Check the connection and scene metadata, then retry.'",
@@ -30483,7 +30483,7 @@
       "callsites": [
         {
           "path": "server/lib/requestStatus.ts",
-          "line": 955,
+          "line": 1027,
           "kind": "message-helper-return",
           "field": "message",
           "expression": "queueFailure\n        ? 'The connected book service reported a download or import failure. Check its queue or logs for the cause, fix it there, then retry here.'\n        : 'The connected book service could not accept this request. Check its connection and metadata provider settings, then retry.'",
@@ -31192,7 +31192,7 @@
       "callsites": [
         {
           "path": "server/routes/discover.ts",
-          "line": 5253,
+          "line": 5254,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "type === 'manga' &&\n        /anilist|timeout|timed out|ECONN|ETIMEDOUT|socket hang up|\\b429\\b|\\b5\\d\\d\\b/i.test(\n          e instanceof Error ? e.message : String(e)\n        )\n          ? 'AniList, the service used for manga, timed out or is unavailable. Please try again.'\n          : 'Comics are unavailable right now. Please try again.'",
@@ -32510,7 +32510,7 @@
       "callsites": [
         {
           "path": "server/lib/requestStatus.ts",
-          "line": 966,
+          "line": 1038,
           "kind": "message-helper-return",
           "field": "message",
           "expression": "queueFailure\n        ? 'The connected comics service reported a download or import failure. Check its queue or logs for the cause, fix it there, then retry here.'\n        : 'The connected comics service could not accept this request. Check its connection and ComicVine metadata settings, then retry.'",
@@ -36422,7 +36422,7 @@
       "callsites": [
         {
           "path": "server/routes/discover.ts",
-          "line": 5852,
+          "line": 5853,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Invalid watchlist filters.'",
@@ -36943,7 +36943,7 @@
       "callsites": [
         {
           "path": "server/lib/requestStatus.ts",
-          "line": 966,
+          "line": 1038,
           "kind": "message-helper-return",
           "field": "message",
           "expression": "queueFailure\n        ? 'The connected comics service reported a download or import failure. Check its queue or logs for the cause, fix it there, then retry here.'\n        : 'The connected comics service could not accept this request. Check its connection and ComicVine metadata settings, then retry.'",
@@ -37052,7 +37052,7 @@
       "callsites": [
         {
           "path": "server/lib/requestStatus.ts",
-          "line": 1410,
+          "line": 1487,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Aurral has some of the tracks for this album. The rest may not be available yet.'",
@@ -39815,7 +39815,7 @@
       "callsites": [
         {
           "path": "server/lib/requestStatus.ts",
-          "line": 974,
+          "line": 1046,
           "kind": "message-helper-return",
           "field": "message",
           "expression": "'Whisparr has not found a usable release for this adult scene yet. Check its indexer categories and acquisition settings, then retry.'",
@@ -40005,7 +40005,7 @@
       "callsites": [
         {
           "path": "server/lib/requestStatus.ts",
-          "line": 1346,
+          "line": 1423,
           "kind": "authored-message-variable",
           "field": "message",
           "expression": "options.bookorbitRequestPending\n      ? 'Waiting for BookOrbit to approve this request. Configure approval and download automation in BookOrbit to continue automatically.'\n      : options.binderyRequestPending\n        ? 'Waiting for Bindery to approve this request. Enable Auto-approve requests for this account in Bindery if acquisition should start immediately.'\n        : pendingFormat\n          ? `ChaptarrNG is preparing the requested ${pendingFormat === 'audiobook' ? 'audiobook' : 'ebook'} while it imports the author.`\n          : 'Waiting for Bookshelf to prepare the requested book.'",
@@ -40231,7 +40231,7 @@
       "callsites": [
         {
           "path": "server/routes/search.ts",
-          "line": 2771,
+          "line": 2776,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Search failed.'",
@@ -40791,7 +40791,7 @@
       "callsites": [
         {
           "path": "server/lib/requestStatus.ts",
-          "line": 1005,
+          "line": 1077,
           "kind": "message-helper-return",
           "field": "message",
           "expression": "'This request was declined.'",
@@ -41310,7 +41310,7 @@
       "callsites": [
         {
           "path": "server/lib/requestStatus.ts",
-          "line": 1366,
+          "line": 1443,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'BookOrbit needs a review or manual acquisition step. Open the request in BookOrbit to continue.'",
@@ -42947,7 +42947,7 @@
       "callsites": [
         {
           "path": "server/lib/requestStatus.ts",
-          "line": 1463,
+          "line": 1540,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'No release found. Use an interactive search in Lidarr.'",
@@ -43550,7 +43550,7 @@
       "callsites": [
         {
           "path": "server/lib/hardcoverTrending/index.ts",
-          "line": 375,
+          "line": 385,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "'Hardcover GraphQL returned no data'",
@@ -43823,7 +43823,7 @@
       "callsites": [
         {
           "path": "server/routes/search.ts",
-          "line": 1847,
+          "line": 1852,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'The author catalogs timed out or are unavailable. Please try again.'",
@@ -44111,7 +44111,7 @@
       "callsites": [
         {
           "path": "server/lib/requestStatus.ts",
-          "line": 985,
+          "line": 1057,
           "kind": "message-helper-return",
           "field": "message",
           "expression": "'Your request is waiting for approval.'",
@@ -44620,7 +44620,7 @@
       "callsites": [
         {
           "path": "server/routes/search.ts",
-          "line": 2869,
+          "line": 2874,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Unable to retrieve company search results.'",
@@ -45434,7 +45434,7 @@
       "callsites": [
         {
           "path": "server/lib/requestStatus.ts",
-          "line": 955,
+          "line": 1027,
           "kind": "message-helper-return",
           "field": "message",
           "expression": "queueFailure\n        ? 'The connected book service reported a download or import failure. Check its queue or logs for the cause, fix it there, then retry here.'\n        : 'The connected book service could not accept this request. Check its connection and metadata provider settings, then retry.'",
@@ -46045,7 +46045,7 @@
       "callsites": [
         {
           "path": "server/lib/requestStatus.ts",
-          "line": 1129,
+          "line": 1201,
           "kind": "authored-message-variable",
           "field": "MEMBER_REQUEST_PREPARING_MESSAGE",
           "expression": "\"Getting this ready. It will show as available once it's in the library.\"",
@@ -46964,7 +46964,7 @@
       "callsites": [
         {
           "path": "server/lib/requestStatus.ts",
-          "line": 1543,
+          "line": 1620,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Waiting for a usable release. No active download or import is currently reported.'",
@@ -47169,7 +47169,7 @@
       "callsites": [
         {
           "path": "server/lib/requestStatus.ts",
-          "line": 1127,
+          "line": 1199,
           "kind": "authored-message-variable",
           "field": "MEMBER_REQUEST_UNAVAILABLE_MESSAGE",
           "expression": "\"There's no copy to get right now. You can try again later.\"",
@@ -47375,7 +47375,7 @@
       "callsites": [
         {
           "path": "server/lib/requestStatus.ts",
-          "line": 1246,
+          "line": 1318,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Aurral could not download this album. Check activity in Aurral and retry when ready.'",
@@ -47383,7 +47383,7 @@
         },
         {
           "path": "server/lib/requestStatus.ts",
-          "line": 1423,
+          "line": 1500,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Aurral could not download this album. Check activity in Aurral and retry when ready.'",
@@ -48451,7 +48451,7 @@
       "callsites": [
         {
           "path": "server/lib/requestStatus.ts",
-          "line": 977,
+          "line": 1049,
           "kind": "message-helper-return",
           "field": "message",
           "expression": "queueFailure\n        ? 'Whisparr reported a download or import failure. Check its queue and logs, fix the issue there, then retry.'\n        : 'Whisparr could not accept this scene request. Check the connection and scene metadata, then retry.'",
@@ -48552,7 +48552,7 @@
       "callsites": [
         {
           "path": "server/routes/search.ts",
-          "line": 1236,
+          "line": 1241,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Music filters require the Music media type.'",
@@ -49364,7 +49364,7 @@
       "callsites": [
         {
           "path": "server/routes/search.ts",
-          "line": 1752,
+          "line": 1757,
           "kind": "authored-message-field",
           "field": "errorMessage",
           "expression": "'Provider did not finish before the global search deadline.'",
@@ -49526,7 +49526,7 @@
       "callsites": [
         {
           "path": "server/routes/search.ts",
-          "line": 1830,
+          "line": 1835,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "bookFormat === 'audiobook'\n              ? 'The configured audiobook catalog is unavailable. Please try again.'\n              : 'Open Library and configured book catalogs are unavailable. Please try again.'",
@@ -50295,31 +50295,6 @@
             {
               "name": "value1",
               "expression": "lastError.message",
-              "disposition": "opaque captured value; preserve verbatim"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "key": "mb2997ef75e8e5f804377",
-      "id": "utils.ApiMessage.mb2997ef75e8e5f804377",
-      "source": "Hardcover request failed with status {value0}",
-      "defaultMessage": "Hardcover request failed with status {value0}",
-      "sourceHash": "b2997ef75e8e5f8043778f2b7ead10a19b9434813a210f0a36785c13651e81eb",
-      "parts": ["Hardcover request failed with status ", ""],
-      "parameterCount": 1,
-      "callsites": [
-        {
-          "path": "server/lib/hardcoverTrending/index.ts",
-          "line": 362,
-          "kind": "app-error-candidate",
-          "field": "message",
-          "expression": "`Hardcover request failed with status ${response.status}`",
-          "captured": [
-            {
-              "name": "value0",
-              "expression": "response.status",
               "disposition": "opaque captured value; preserve verbatim"
             }
           ]
@@ -54914,7 +54889,7 @@
       "callsites": [
         {
           "path": "server/routes/search.ts",
-          "line": 2582,
+          "line": 2587,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Unable to retrieve search results.'",
@@ -55470,7 +55445,7 @@
       "callsites": [
         {
           "path": "server/lib/requestStatus.ts",
-          "line": 1346,
+          "line": 1423,
           "kind": "authored-message-variable",
           "field": "message",
           "expression": "options.bookorbitRequestPending\n      ? 'Waiting for BookOrbit to approve this request. Configure approval and download automation in BookOrbit to continue automatically.'\n      : options.binderyRequestPending\n        ? 'Waiting for Bindery to approve this request. Enable Auto-approve requests for this account in Bindery if acquisition should start immediately.'\n        : pendingFormat\n          ? `ChaptarrNG is preparing the requested ${pendingFormat === 'audiobook' ? 'audiobook' : 'ebook'} while it imports the author.`\n          : 'Waiting for Bookshelf to prepare the requested book.'",
@@ -55736,7 +55711,7 @@
       "callsites": [
         {
           "path": "server/routes/search.ts",
-          "line": 1263,
+          "line": 1268,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Format can only be used with book searches.'",
@@ -56434,7 +56409,7 @@
       "callsites": [
         {
           "path": "server/routes/discover.ts",
-          "line": 4777,
+          "line": 4778,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "'Open Library returned an empty default discovery feed.'",
@@ -56801,7 +56776,7 @@
       "callsites": [
         {
           "path": "server/lib/requestStatus.ts",
-          "line": 1135,
+          "line": 1207,
           "kind": "authored-message-variable",
           "field": "MEMBER_REQUEST_APPROVED_MESSAGE",
           "expression": "'Your request was approved. It will start soon.'",
@@ -57126,7 +57101,7 @@
       "callsites": [
         {
           "path": "server/routes/discover.ts",
-          "line": 5839,
+          "line": 5840,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'LazyLibrarian is unavailable. Try again shortly.'",
@@ -57430,7 +57405,7 @@
       "callsites": [
         {
           "path": "server/routes/search.ts",
-          "line": 1791,
+          "line": 1796,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Artist search is temporarily unavailable. Please try again.'",
@@ -57817,7 +57792,7 @@
       "callsites": [
         {
           "path": "server/lib/requestStatus.ts",
-          "line": 993,
+          "line": 1065,
           "kind": "message-helper-return",
           "field": "message",
           "expression": "'The download is being imported.'",
@@ -58359,7 +58334,7 @@
       "callsites": [
         {
           "path": "server/routes/discover.ts",
-          "line": 5306,
+          "line": 5307,
           "kind": "authored-message-field",
           "field": "error",
           "expression": "`${fieldName} must be between ${minimum} and ${maximum}.`",
@@ -60688,7 +60663,7 @@
       "callsites": [
         {
           "path": "server/lib/requestStatus.ts",
-          "line": 999,
+          "line": 1071,
           "kind": "message-helper-return",
           "field": "message",
           "expression": "'No usable release is currently available.'",
@@ -61501,7 +61476,7 @@
       "callsites": [
         {
           "path": "server/lib/requestStatus.ts",
-          "line": 963,
+          "line": 1035,
           "kind": "message-helper-return",
           "field": "message",
           "expression": "'No usable release is available from the connected comics service. Check the requested comic and the service catalog or acquisition sources, then retry when they are ready.'",
@@ -61522,7 +61497,7 @@
       "callsites": [
         {
           "path": "server/lib/requestStatus.ts",
-          "line": 1346,
+          "line": 1423,
           "kind": "authored-message-variable",
           "field": "message",
           "expression": "options.bookorbitRequestPending\n      ? 'Waiting for BookOrbit to approve this request. Configure approval and download automation in BookOrbit to continue automatically.'\n      : options.binderyRequestPending\n        ? 'Waiting for Bindery to approve this request. Enable Auto-approve requests for this account in Bindery if acquisition should start immediately.'\n        : pendingFormat\n          ? `ChaptarrNG is preparing the requested ${pendingFormat === 'audiobook' ? 'audiobook' : 'ebook'} while it imports the author.`\n          : 'Waiting for Bookshelf to prepare the requested book.'",
@@ -62177,7 +62152,7 @@
       "callsites": [
         {
           "path": "server/lib/requestStatus.ts",
-          "line": 995,
+          "line": 1067,
           "kind": "message-helper-return",
           "field": "message",
           "expression": "'The media is being added to your library.'",
@@ -62343,7 +62318,7 @@
       "callsites": [
         {
           "path": "server/routes/discover.ts",
-          "line": 5779,
+          "line": 5780,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "'All LazyLibrarian magazine catalogs are unavailable.'",
@@ -62754,7 +62729,7 @@
       "callsites": [
         {
           "path": "server/lib/requestStatus.ts",
-          "line": 1401,
+          "line": 1478,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Aurral is downloading this album.'",
@@ -64397,7 +64372,7 @@
       "callsites": [
         {
           "path": "server/routes/search.ts",
-          "line": 2626,
+          "line": 2631,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Podcast search failed.'",
@@ -66689,7 +66664,7 @@
       "callsites": [
         {
           "path": "server/routes/discover.ts",
-          "line": 5581,
+          "line": 5582,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Sportarr is unavailable. Try again shortly.'",
@@ -67509,7 +67484,7 @@
       "callsites": [
         {
           "path": "server/lib/requestStatus.ts",
-          "line": 1001,
+          "line": 1073,
           "kind": "message-helper-return",
           "field": "message",
           "expression": "queueFailure\n        ? 'The download or import failed.'\n        : 'The request could not be completed.'",
@@ -68209,7 +68184,7 @@
       "callsites": [
         {
           "path": "server/lib/requestStatus.ts",
-          "line": 1516,
+          "line": 1593,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "progress\n        ? `${progress.owned} of ${progress.total} in the library. The rest arrive as they are found.`\n        : 'Part of this series is in the library. The rest arrive as they are found.'",
@@ -72290,7 +72265,7 @@
       "callsites": [
         {
           "path": "server/lib/requestStatus.ts",
-          "line": 2001,
+          "line": 2078,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'The request was retried and is waiting to be dispatched.'",
@@ -78394,7 +78369,7 @@
     },
     {
       "path": "server/lib/hardcoverTrending/index.ts",
-      "line": 168,
+      "line": 180,
       "kind": "authored-message-field",
       "field": "errorMessage",
       "expression": "error instanceof Error ? error.message : String(error)",
@@ -78403,7 +78378,7 @@
     },
     {
       "path": "server/lib/hardcoverTrending/index.ts",
-      "line": 168,
+      "line": 180,
       "kind": "authored-message-field",
       "field": "errorMessage",
       "expression": "error instanceof Error ? error.message : String(error)",
@@ -78412,7 +78387,16 @@
     },
     {
       "path": "server/lib/hardcoverTrending/index.ts",
-      "line": 371,
+      "line": 373,
+      "kind": "app-error-candidate",
+      "field": "message",
+      "expression": "response.status",
+      "source": "{value0}",
+      "reason": "dynamic/provider/user value"
+    },
+    {
+      "path": "server/lib/hardcoverTrending/index.ts",
+      "line": 381,
       "kind": "app-error-candidate",
       "field": "message",
       "expression": "payload.errors[0]?.message || 'Hardcover GraphQL returned errors'",
@@ -78421,7 +78405,7 @@
     },
     {
       "path": "server/lib/hardcoverTrending/index.ts",
-      "line": 522,
+      "line": 533,
       "kind": "authored-message-field",
       "field": "errorMessage",
       "expression": "error instanceof Error ? error.message : String(error)",
@@ -78430,7 +78414,7 @@
     },
     {
       "path": "server/lib/hardcoverTrending/index.ts",
-      "line": 522,
+      "line": 533,
       "kind": "authored-message-field",
       "field": "errorMessage",
       "expression": "error instanceof Error ? error.message : String(error)",
@@ -81139,7 +81123,7 @@
     },
     {
       "path": "server/lib/requestStatus.ts",
-      "line": 945,
+      "line": 1017,
       "kind": "authored-message-variable",
       "field": "getMessage",
       "expression": "(\n  stage: RequestStatusStage,\n  queueFailure = false,\n  mediaType?: MediaType\n): string => {\n  if (mediaType === MediaType.BOOK) {\n    if (stage === RequestStatusStage.UNAVAILABLE) {\n      return 'No usable edition is available from the connected book service. Check the requested edition and the service catalog or acquisition sources, then retry when they are ready.';\n    }\n    if (stage === RequestStatusStage.FAILED) {\n      return queueFailure\n        ? 'The connected book service reported a download or import failure. Check its queue or logs for the cause, fix it there, then retry here.'\n        : 'The connected book service could not accept this request. Check its connection and metadata provider settings, then retry.';\n    }\n  }\n\n  if (mediaType === MediaType.COMIC) {\n    if (stage === RequestStatusStage.UNAVAILABLE) {\n      return 'No usable release is available from the connected comics service. Check the requested comic and the service catalog or acquisition sources, then retry when they are ready.';\n    }\n    if (stage === RequestStatusStage.FAILED) {\n      return queueFailure\n        ? 'The connected comics service reported a download or import failure. Check its queue or logs for the cause, fix it there, then retry here.'\n        : 'The connected comics service could not accept this request. Check its connection and ComicVine metadata settings, then retry.';\n    }\n  }\n\n  if (mediaType === MediaType.ADULT) {\n    if (stage === RequestStatusStage.UNAVAILABLE) {\n      return 'Whisparr has not found a usable release for this adult scene yet. Check its indexer categories and acquisition settings, then retry.';\n    }\n    if (stage === RequestStatusStage.FAILED) {\n      return queueFailure\n        ? 'Whisparr reported a download or import failure. Check its queue and logs, fix the issue there, then retry.'\n        : 'Whisparr could not accept this scene request. Check the connection and scene metadata, then retry.';\n    }\n  }\n\n  switch (stage) {\n    case RequestStatusStage.REQUESTED:\n      return 'Your request is waiting for approval.';\n    case RequestStatusStage.APPROVED:\n      return 'Your request was approved and is waiting to be dispatched.';\n    case RequestStatusStage.SEARCHING:\n      return 'Searching for a usable release.';\n    case RequestStatusStage.DOWNLOADING:\n      return 'A usable release is downloading.';\n    case RequestStatusStage.IMPORTING:\n      return 'The download is being imported.';\n    case RequestStatusStage.LIBRARY:\n      return 'The media is being added to your library.';\n    case RequestStatusStage.AVAILABLE:\n      return 'The requested media is available.';\n    case RequestStatusStage.UNAVAILABLE:\n      return 'No usable release is currently available.';\n    case RequestStatusStage.FAILED:\n      return queueFailure\n        ? 'The download or import failed.'\n        : 'The request could not be completed.';\n    case RequestStatusStage.DECLINED:\n      return 'This request was declined.';\n    case RequestStatusStage.CANCELLED:\n      return 'This request was cancelled.';\n  }\n}",
@@ -81148,7 +81132,7 @@
     },
     {
       "path": "server/lib/requestStatus.ts",
-      "line": 1118,
+      "line": 1190,
       "kind": "protocol-helper-expression",
       "field": "message",
       "expression": "message ? REQUEST_STATUS_MESSAGE_KEYS.get(message) : undefined",
@@ -81157,7 +81141,7 @@
     },
     {
       "path": "server/lib/requestStatus.ts",
-      "line": 1118,
+      "line": 1190,
       "kind": "protocol-helper-expression",
       "field": "message",
       "expression": "message ? REQUEST_STATUS_MESSAGE_KEYS.get(message) : undefined",
@@ -81166,7 +81150,7 @@
     },
     {
       "path": "server/lib/requestStatus.ts",
-      "line": 1139,
+      "line": 1211,
       "kind": "authored-message-variable",
       "field": "MEMBER_MESSAGES",
       "expression": "{\n  approvedWaitingDispatch: MEMBER_REQUEST_APPROVED_MESSAGE,\n  requestRetried: MEMBER_REQUEST_RETRIED_MESSAGE,\n  waitingForBinderyApproval: 'Your request is waiting for approval.',\n  binderyDeclined: 'This request was declined.',\n  binderyRequestMissing: MEMBER_REQUEST_FAILED_MESSAGE,\n  noReleaseFound: MEMBER_REQUEST_UNAVAILABLE_MESSAGE,\n  aurralFailed: MEMBER_REQUEST_FAILED_MESSAGE,\n  aurralSearching: 'Searching for a usable release.',\n  aurralDownloading: 'A usable release is downloading.',\n  aurralImporting: 'The download is being imported.',\n  preparingEbook: MEMBER_REQUEST_PREPARING_MESSAGE,\n  preparingAudiobook: MEMBER_REQUEST_PREPARING_MESSAGE,\n  waitingForBookshelf: MEMBER_REQUEST_PREPARING_MESSAGE,\n  preparingBookshelfSearch: MEMBER_REQUEST_PREPARING_MESSAGE,\n  preparingBookServiceAcquisition: MEMBER_REQUEST_PREPARING_MESSAGE,\n}",
@@ -81175,7 +81159,7 @@
     },
     {
       "path": "server/lib/requestStatus.ts",
-      "line": 1173,
+      "line": 1245,
       "kind": "message-helper-return",
       "field": "message",
       "expression": "status",
@@ -81184,7 +81168,7 @@
     },
     {
       "path": "server/lib/requestStatus.ts",
-      "line": 1192,
+      "line": 1264,
       "kind": "message-helper-return",
       "field": "message",
       "expression": "status",
@@ -81193,7 +81177,7 @@
     },
     {
       "path": "server/lib/requestStatus.ts",
-      "line": 1193,
+      "line": 1265,
       "kind": "message-helper-return",
       "field": "message",
       "expression": "{\n    ...status,\n    ...(hideService ? { service: null } : {}),\n    ...(message === status.message\n      ? {}\n      : { message, messageKey: getRequestStatusMessageKey(message) }),\n  }",
@@ -81202,7 +81186,7 @@
     },
     {
       "path": "server/lib/requestStatus.ts",
-      "line": 1205,
+      "line": 1277,
       "kind": "protocol-helper-expression",
       "field": "message",
       "expression": "!!value &&\n  [...REQUEST_STATUS_MESSAGE_KEYS.values()].includes(\n    value as RequestStatusMessageKey\n  )",
@@ -81211,7 +81195,7 @@
     },
     {
       "path": "server/lib/requestStatus.ts",
-      "line": 1624,
+      "line": 1701,
       "kind": "authored-message-variable",
       "field": "hasGenericBookFailureMessage",
       "expression": "request.type === MediaType.BOOK &&\n    (latestEvent?.messageKey === 'unavailable' ||\n      latestEvent?.messageKey === 'downloadImportFailed' ||\n      latestEvent?.messageKey === 'couldNotComplete')",
@@ -81220,7 +81204,7 @@
     },
     {
       "path": "server/lib/requestStatus.ts",
-      "line": 1629,
+      "line": 1706,
       "kind": "authored-message-variable",
       "field": "useLatestEventMessage",
       "expression": "!result.message &&\n    latestEvent &&\n    (stage === RequestStatusStage.UNAVAILABLE ||\n      stage === RequestStatusStage.FAILED) &&\n    latestEvent.stage === stage &&\n    !!latestEvent.message &&\n    !hasGenericBookFailureMessage",
@@ -81229,7 +81213,7 @@
     },
     {
       "path": "server/lib/requestStatus.ts",
-      "line": 1637,
+      "line": 1714,
       "kind": "authored-message-variable",
       "field": "message",
       "expression": "result.message ??\n    (useLatestEventMessage\n      ? latestEvent.message!\n      : getMessage(stage, result.queueFailure, request.type))",
@@ -81238,7 +81222,7 @@
     },
     {
       "path": "server/lib/requestStatus.ts",
-      "line": 1637,
+      "line": 1714,
       "kind": "authored-message-variable",
       "field": "message",
       "expression": "result.message ??\n    (useLatestEventMessage\n      ? latestEvent.message!\n      : getMessage(stage, result.queueFailure, request.type))",
@@ -81247,7 +81231,7 @@
     },
     {
       "path": "server/lib/requestStatus.ts",
-      "line": 1637,
+      "line": 1714,
       "kind": "authored-message-variable",
       "field": "message",
       "expression": "result.message ??\n    (useLatestEventMessage\n      ? latestEvent.message!\n      : getMessage(stage, result.queueFailure, request.type))",
@@ -81256,7 +81240,7 @@
     },
     {
       "path": "server/lib/requestStatus.ts",
-      "line": 1649,
+      "line": 1726,
       "kind": "message-helper-return",
       "field": "message",
       "expression": "{\n    stage,\n    attempt: latestEvent?.attempt ?? 0,\n    percent: metrics.percent,\n    size: metrics.size,\n    sizeLeft: metrics.sizeLeft,\n    estimatedCompletionTime: metrics.estimatedCompletionTime,\n    downloadCount: result.downloads.length,\n    downloadId: metrics.downloadId,\n    service: getServiceName(request) ?? latestEvent?.service ?? null,\n    message,\n    ...(messageKey ? { messageKey } : {}),\n    observedAt: new Date(),\n    isTerminal: (REQUEST_STATUS_TERMINAL_STAGES as readonly string[]).includes(\n      stage\n    ),\n    needsAttention:\n      stage === RequestStatusStage.UNAVAILABLE ||\n      stage === RequestStatusStage.FAILED ||\n      stage === RequestStatusStage.DECLINED ||\n      stage === RequestStatusStage.CANCELLED,\n    retryable:\n      request.status === MediaRequestStatus.FAILED ||\n      (stage === RequestStatusStage.UNAVAILABLE &&\n        request.status === MediaRequestStatus.APPROVED &&\n        !hasRequestedServiceLink(request)),\n    ...(options.bookImportProgresses?.length\n      ? { bookImportProgresses: options.bookImportProgresses }\n      : {}),\n  }",
@@ -81265,7 +81249,7 @@
     },
     {
       "path": "server/lib/requestStatus.ts",
-      "line": 1684,
+      "line": 1761,
       "kind": "message-helper-expression",
       "field": "message",
       "expression": "manager?.getRepository(MediaRequestStatusEvent) ??\n  getRepository(MediaRequestStatusEvent)",
@@ -81274,7 +81258,7 @@
     },
     {
       "path": "server/lib/requestStatus.ts",
-      "line": 1684,
+      "line": 1761,
       "kind": "message-helper-expression",
       "field": "message",
       "expression": "manager?.getRepository(MediaRequestStatusEvent) ??\n  getRepository(MediaRequestStatusEvent)",
@@ -81283,7 +81267,7 @@
     },
     {
       "path": "server/lib/requestStatus.ts",
-      "line": 1691,
+      "line": 1768,
       "kind": "message-helper-expression",
       "field": "message",
       "expression": "getStatusEventRepository(manager).findOne({\n    where: { requestId },\n    order: { id: 'DESC' },\n  })",
@@ -81292,7 +81276,7 @@
     },
     {
       "path": "server/lib/requestStatus.ts",
-      "line": 1776,
+      "line": 1853,
       "kind": "authored-message-variable",
       "field": "message",
       "expression": "event.message ?? null",
@@ -81301,7 +81285,7 @@
     },
     {
       "path": "server/lib/requestStatus.ts",
-      "line": 1776,
+      "line": 1853,
       "kind": "authored-message-variable",
       "field": "message",
       "expression": "event.message ?? null",
@@ -81310,7 +81294,7 @@
     },
     {
       "path": "server/lib/requestStatus.ts",
-      "line": 1867,
+      "line": 1944,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "status.message",
@@ -81319,7 +81303,7 @@
     },
     {
       "path": "server/lib/requestStatus.ts",
-      "line": 1881,
+      "line": 1958,
       "kind": "authored-message-variable",
       "field": "message",
       "expression": "error instanceof Error ? error.message : String(error)",
@@ -81328,7 +81312,7 @@
     },
     {
       "path": "server/lib/requestStatus.ts",
-      "line": 1881,
+      "line": 1958,
       "kind": "authored-message-variable",
       "field": "message",
       "expression": "error instanceof Error ? error.message : String(error)",
@@ -81337,7 +81321,7 @@
     },
     {
       "path": "server/lib/requestStatus.ts",
-      "line": 1886,
+      "line": 1963,
       "kind": "authored-message-field",
       "field": "errorMessage",
       "expression": "message",
@@ -81346,7 +81330,7 @@
     },
     {
       "path": "server/lib/requestStatus.ts",
-      "line": 1886,
+      "line": 1963,
       "kind": "authored-message-field",
       "field": "errorMessage",
       "expression": "message",
@@ -81355,7 +81339,7 @@
     },
     {
       "path": "server/lib/requestStatus.ts",
-      "line": 1918,
+      "line": 1995,
       "kind": "message-helper-return",
       "field": "message",
       "expression": "undefined",
@@ -81364,7 +81348,7 @@
     },
     {
       "path": "server/lib/requestStatus.ts",
-      "line": 1940,
+      "line": 2017,
       "kind": "message-helper-return",
       "field": "message",
       "expression": "status",
@@ -81373,7 +81357,7 @@
     },
     {
       "path": "server/lib/requestStatus.ts",
-      "line": 1959,
+      "line": 2036,
       "kind": "persisted-message-assignment",
       "field": "message",
       "expression": "message.slice(0, 512)",
@@ -81382,7 +81366,7 @@
     },
     {
       "path": "server/lib/requestStatus.ts",
-      "line": 2013,
+      "line": 2090,
       "kind": "authored-message-variable",
       "field": "message",
       "expression": "error instanceof Error ? error.message : String(error)",
@@ -81391,7 +81375,7 @@
     },
     {
       "path": "server/lib/requestStatus.ts",
-      "line": 2013,
+      "line": 2090,
       "kind": "authored-message-variable",
       "field": "message",
       "expression": "error instanceof Error ? error.message : String(error)",
@@ -81400,7 +81384,7 @@
     },
     {
       "path": "server/lib/requestStatus.ts",
-      "line": 2018,
+      "line": 2095,
       "kind": "authored-message-field",
       "field": "errorMessage",
       "expression": "message",
@@ -81409,7 +81393,7 @@
     },
     {
       "path": "server/lib/requestStatus.ts",
-      "line": 2018,
+      "line": 2095,
       "kind": "authored-message-field",
       "field": "errorMessage",
       "expression": "message",
@@ -81418,7 +81402,7 @@
     },
     {
       "path": "server/lib/requestStatus.ts",
-      "line": 2055,
+      "line": 2132,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "getMessage(RequestStatusStage.CANCELLED)",
@@ -81427,7 +81411,7 @@
     },
     {
       "path": "server/lib/requestStatus.ts",
-      "line": 2073,
+      "line": 2150,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "status.message",
@@ -81436,7 +81420,7 @@
     },
     {
       "path": "server/lib/requestStatus.ts",
-      "line": 2082,
+      "line": 2159,
       "kind": "authored-message-variable",
       "field": "message",
       "expression": "error instanceof Error ? error.message : String(error)",
@@ -81445,7 +81429,7 @@
     },
     {
       "path": "server/lib/requestStatus.ts",
-      "line": 2082,
+      "line": 2159,
       "kind": "authored-message-variable",
       "field": "message",
       "expression": "error instanceof Error ? error.message : String(error)",
@@ -81454,7 +81438,7 @@
     },
     {
       "path": "server/lib/requestStatus.ts",
-      "line": 2087,
+      "line": 2164,
       "kind": "authored-message-field",
       "field": "errorMessage",
       "expression": "message",
@@ -81463,7 +81447,7 @@
     },
     {
       "path": "server/lib/requestStatus.ts",
-      "line": 2087,
+      "line": 2164,
       "kind": "authored-message-field",
       "field": "errorMessage",
       "expression": "message",
@@ -81472,16 +81456,16 @@
     },
     {
       "path": "server/lib/requestStatus.ts",
-      "line": 2106,
+      "line": 2183,
       "kind": "message-helper-return",
       "field": "message",
-      "expression": "{\n    results: shown.map(eventToHistoryItem),\n    total: total - (events.length - shown.length),\n  }",
+      "expression": "{\n    results: filtered.slice(offset, offset + limit).map(eventToHistoryItem),\n    total: filtered.length,\n  }",
       "source": "{value0}",
       "reason": "dynamic/provider/user value"
     },
     {
       "path": "server/lib/requestStatus.ts",
-      "line": 2301,
+      "line": 2378,
       "kind": "message-helper-return",
       "field": "message",
       "expression": "{ request, status }",
@@ -81490,7 +81474,7 @@
     },
     {
       "path": "server/lib/requestStatus.ts",
-      "line": 2504,
+      "line": 2581,
       "kind": "message-helper-return",
       "field": "message",
       "expression": "{\n    total: rows.length,\n    pending,\n    active,\n    incomplete,\n    attention,\n    completed,\n    unavailable,\n    failed,\n  }",
@@ -81499,7 +81483,7 @@
     },
     {
       "path": "server/lib/requestStatus.ts",
-      "line": 2564,
+      "line": 2641,
       "kind": "message-helper-return",
       "field": "message",
       "expression": "query.getCount()",
@@ -81508,7 +81492,7 @@
     },
     {
       "path": "server/lib/requestStatus.ts",
-      "line": 2751,
+      "line": 2828,
       "kind": "message-helper-return",
       "field": "message",
       "expression": "{\n    pageInfo: {\n      pages: Math.ceil(requestCount / pageSize),\n      pageSize,\n      results: requestCount,\n      page: Math.floor(skip / pageSize) + 1,\n    },\n    results: resultItems,\n    counts,\n    olderCount,\n  }",
@@ -85576,7 +85560,7 @@
     },
     {
       "path": "server/routes/discover.ts",
-      "line": 5284,
+      "line": 5285,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "parsedSearchQuery.error",
@@ -85585,7 +85569,7 @@
     },
     {
       "path": "server/routes/discover.ts",
-      "line": 5341,
+      "line": 5342,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "('error' in parsedPublisher && parsedPublisher.error) ||\n        startYear.error ||\n        minIssues.error ||\n        maxIssues.error ||\n        'Minimum issues cannot exceed maximum issues.'",
@@ -85594,7 +85578,7 @@
     },
     {
       "path": "server/routes/discover.ts",
-      "line": 5341,
+      "line": 5342,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "('error' in parsedPublisher && parsedPublisher.error) ||\n        startYear.error ||\n        minIssues.error ||\n        maxIssues.error ||\n        'Minimum issues cannot exceed maximum issues.'",
@@ -85603,7 +85587,7 @@
     },
     {
       "path": "server/routes/discover.ts",
-      "line": 5341,
+      "line": 5342,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "('error' in parsedPublisher && parsedPublisher.error) ||\n        startYear.error ||\n        minIssues.error ||\n        maxIssues.error ||\n        'Minimum issues cannot exceed maximum issues.'",
@@ -85612,7 +85596,7 @@
     },
     {
       "path": "server/routes/discover.ts",
-      "line": 5341,
+      "line": 5342,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "('error' in parsedPublisher && parsedPublisher.error) ||\n        startYear.error ||\n        minIssues.error ||\n        maxIssues.error ||\n        'Minimum issues cannot exceed maximum issues.'",
@@ -85621,7 +85605,7 @@
     },
     {
       "path": "server/routes/discover.ts",
-      "line": 5476,
+      "line": 5477,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "parsedQuery.error",
@@ -85630,7 +85614,7 @@
     },
     {
       "path": "server/routes/discover.ts",
-      "line": 5577,
+      "line": 5578,
       "kind": "authored-message-field",
       "field": "errorMessage",
       "expression": "error instanceof Error ? error.message : String(error)",
@@ -85639,7 +85623,7 @@
     },
     {
       "path": "server/routes/discover.ts",
-      "line": 5577,
+      "line": 5578,
       "kind": "authored-message-field",
       "field": "errorMessage",
       "expression": "error instanceof Error ? error.message : String(error)",
@@ -85648,7 +85632,7 @@
     },
     {
       "path": "server/routes/discover.ts",
-      "line": 5595,
+      "line": 5596,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "parsedSearchQuery.error",
@@ -85657,7 +85641,7 @@
     },
     {
       "path": "server/routes/discover.ts",
-      "line": 5835,
+      "line": 5836,
       "kind": "authored-message-field",
       "field": "errorMessage",
       "expression": "error instanceof Error ? error.message : String(error)",
@@ -85666,7 +85650,7 @@
     },
     {
       "path": "server/routes/discover.ts",
-      "line": 5835,
+      "line": 5836,
       "kind": "authored-message-field",
       "field": "errorMessage",
       "expression": "error instanceof Error ? error.message : String(error)",
@@ -91201,7 +91185,7 @@
     },
     {
       "path": "server/routes/search.ts",
-      "line": 685,
+      "line": 690,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "parsed.error",
@@ -91210,7 +91194,7 @@
     },
     {
       "path": "server/routes/search.ts",
-      "line": 1196,
+      "line": 1201,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "parsedQuery.error",
@@ -91219,7 +91203,7 @@
     },
     {
       "path": "server/routes/search.ts",
-      "line": 1213,
+      "line": 1218,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "parsedLanguage.error",
@@ -91228,7 +91212,7 @@
     },
     {
       "path": "server/routes/search.ts",
-      "line": 1225,
+      "line": 1230,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "parsedType.error",
@@ -91237,7 +91221,7 @@
     },
     {
       "path": "server/routes/search.ts",
-      "line": 1230,
+      "line": 1235,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "parsedMusicFilters.error",
@@ -91246,7 +91230,7 @@
     },
     {
       "path": "server/routes/search.ts",
-      "line": 1246,
+      "line": 1251,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "parsedResultFilter.error",
@@ -91255,7 +91239,7 @@
     },
     {
       "path": "server/routes/search.ts",
-      "line": 1257,
+      "line": 1262,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "parsedFormat.error",
@@ -91264,7 +91248,7 @@
     },
     {
       "path": "server/routes/search.ts",
-      "line": 2577,
+      "line": 2582,
       "kind": "authored-message-field",
       "field": "errorMessage",
       "expression": "e instanceof Error ? e.message : 'Unknown error'",
@@ -91273,7 +91257,7 @@
     },
     {
       "path": "server/routes/search.ts",
-      "line": 2660,
+      "line": 2665,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "parsedQuery.error",
@@ -91282,7 +91266,7 @@
     },
     {
       "path": "server/routes/search.ts",
-      "line": 2792,
+      "line": 2797,
       "kind": "authored-message-variable",
       "field": "error",
       "expression": "'error' in outcome\n            ? outcome.error\n            : {\n                status: outcome.status,\n                message: String(outcome.body.message ?? 'Search failed.'),\n              }",
@@ -91291,7 +91275,7 @@
     },
     {
       "path": "server/routes/search.ts",
-      "line": 2792,
+      "line": 2797,
       "kind": "authored-message-variable",
       "field": "error",
       "expression": "'error' in outcome\n            ? outcome.error\n            : {\n                status: outcome.status,\n                message: String(outcome.body.message ?? 'Search failed.'),\n              }",
@@ -91300,7 +91284,7 @@
     },
     {
       "path": "server/routes/search.ts",
-      "line": 2796,
+      "line": 2801,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "String(outcome.body.message ?? 'Search failed.')",
@@ -91309,7 +91293,7 @@
     },
     {
       "path": "server/routes/search.ts",
-      "line": 2821,
+      "line": 2826,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "parsedQuery.error",
@@ -91318,7 +91302,7 @@
     },
     {
       "path": "server/routes/search.ts",
-      "line": 2836,
+      "line": 2841,
       "kind": "authored-message-field",
       "field": "errorMessage",
       "expression": "e.message",
@@ -91327,7 +91311,7 @@
     },
     {
       "path": "server/routes/search.ts",
-      "line": 2849,
+      "line": 2854,
       "kind": "authored-message-field",
       "field": "message",
       "expression": "parsedQuery.error",
@@ -91336,7 +91320,7 @@
     },
     {
       "path": "server/routes/search.ts",
-      "line": 2864,
+      "line": 2869,
       "kind": "authored-message-field",
       "field": "errorMessage",
       "expression": "e.message",

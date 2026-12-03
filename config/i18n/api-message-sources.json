@@ -1854,7 +1854,7 @@
       "callsites": [
         {
           "path": "server/routes/lumen.ts",
-          "line": 16,
+          "line": 28,
           "kind": "authored-message-variable",
           "field": "unusableLumenStorageMessage",
           "expression": "'Lumen settings storage is not a usable directory or file. Check the SeerrNG configuration volume.'",
@@ -1862,7 +1862,7 @@
         },
         {
           "path": "server/routes/lumen.ts",
-          "line": 30,
+          "line": 42,
           "kind": "message-helper-return",
           "field": "message",
           "expression": "unusableLumenStorageMessage",
@@ -1870,7 +1870,7 @@
         },
         {
           "path": "server/routes/lumen.ts",
-          "line": 74,
+          "line": 86,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "unusableLumenStorageMessage",
@@ -5335,7 +5335,7 @@
       "callsites": [
         {
           "path": "server/routes/lumen.ts",
-          "line": 23,
+          "line": 35,
           "kind": "message-helper-return",
           "field": "message",
           "expression": "'Lumen cannot write shared settings. Check the SeerrNG configuration volume permissions.'",
@@ -5726,6 +5726,31 @@
           "field": "error",
           "expression": "'Emulation system groups must be an object of at most 500 systems.'",
           "captured": []
+        }
+      ]
+    },
+    {
+      "key": "m135db838e1a1e971b98b",
+      "id": "utils.ApiMessage.m135db838e1a1e971b98b",
+      "source": "Assignment for user {value0} must be an object.",
+      "defaultMessage": "Assignment for user {value0} must be an object.",
+      "sourceHash": "135db838e1a1e971b98bf83d129c2ef412b4fbce1c951728bc190f2bda4db7c9",
+      "parts": ["Assignment for user ", " must be an object."],
+      "parameterCount": 1,
+      "callsites": [
+        {
+          "path": "server/lib/lumenExperience.ts",
+          "line": 939,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "`Assignment for user ${userKey} must be an object.`",
+          "captured": [
+            {
+              "name": "value0",
+              "expression": "userKey",
+              "disposition": "opaque captured value; preserve verbatim"
+            }
+          ]
         }
       ]
     },
@@ -6973,6 +6998,25 @@
       ]
     },
     {
+      "key": "m177d4ac3251e5144ada1",
+      "id": "utils.ApiMessage.m177d4ac3251e5144ada1",
+      "source": "Profile name must be a string.",
+      "defaultMessage": "Profile name must be a string.",
+      "sourceHash": "177d4ac3251e5144ada1010ed463df5b8cbbf5d8681e54a73c7ab1ac9f16e34a",
+      "parts": ["Profile name must be a string."],
+      "parameterCount": 0,
+      "callsites": [
+        {
+          "path": "server/lib/lumenExperience.ts",
+          "line": 842,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "'Profile name must be a string.'",
+          "captured": []
+        }
+      ]
+    },
+    {
       "key": "m178018db523aec585d3e",
       "id": "utils.ApiMessage.m178018db523aec585d3e",
       "source": "SEERR_EXTERNAL_CONFIG is required for outbound integrations. Run scripts/export-external-config.mjs to migrate existing settings.",
@@ -7558,6 +7602,31 @@
           "field": "message",
           "expression": "'listRef is required'",
           "captured": []
+        }
+      ]
+    },
+    {
+      "key": "m19e69d2dfb05d314cb29",
+      "id": "utils.ApiMessage.m19e69d2dfb05d314cb29",
+      "source": "Profile name must be 1 to {value0} characters after trimming.",
+      "defaultMessage": "Profile name must be 1 to {value0} characters after trimming.",
+      "sourceHash": "19e69d2dfb05d314cb29b26c8bc93404915bebceb50ee5b967b410e0b7b1ef7d",
+      "parts": ["Profile name must be 1 to ", " characters after trimming."],
+      "parameterCount": 1,
+      "callsites": [
+        {
+          "path": "server/lib/lumenExperience.ts",
+          "line": 848,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "`Profile name must be 1 to ${MAX_LUMEN_EXPERIENCE_NAME_LENGTH} characters after trimming.`",
+          "captured": [
+            {
+              "name": "value0",
+              "expression": "60",
+              "disposition": "opaque captured value; preserve verbatim"
+            }
+          ]
         }
       ]
     },
@@ -9342,7 +9411,7 @@
       "callsites": [
         {
           "path": "server/routes/lumen.ts",
-          "line": 173,
+          "line": 185,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'The image could not be decoded as PNG, JPEG, or WebP.'",
@@ -9898,6 +9967,31 @@
       ]
     },
     {
+      "key": "m22ed9c9fa6942e607f02",
+      "id": "utils.ApiMessage.m22ed9c9fa6942e607f02",
+      "source": "{value0} must be an object.",
+      "defaultMessage": "{value0} must be an object.",
+      "sourceHash": "22ed9c9fa6942e607f02afe48cf48056cb9abbb1b23a70ed576b338397f11d33",
+      "parts": ["", " must be an object."],
+      "parameterCount": 1,
+      "callsites": [
+        {
+          "path": "server/lib/lumenExperience.ts",
+          "line": 378,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "`${label} must be an object.`",
+          "captured": [
+            {
+              "name": "value0",
+              "expression": "label",
+              "disposition": "opaque captured value; preserve verbatim"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "key": "m22fc05e032c2baee90a9",
       "id": "utils.ApiMessage.m22fc05e032c2baee90a9",
       "source": "Settings lock path must be a regular file.",
@@ -10352,6 +10446,31 @@
           "field": "message",
           "expression": "'slskdN could not be reached. Check the hostname and port.'",
           "captured": []
+        }
+      ]
+    },
+    {
+      "key": "m243902fc51925cd0d290",
+      "id": "utils.ApiMessage.m243902fc51925cd0d290",
+      "source": "Unknown overrides.features.requesting key \"{value0}\".",
+      "defaultMessage": "Unknown overrides.features.requesting key \"{value0}\".",
+      "sourceHash": "243902fc51925cd0d290a0eeb970dcd7380863261523d8605c750c94e71eabca",
+      "parts": ["Unknown overrides.features.requesting key \"", "\"."],
+      "parameterCount": 1,
+      "callsites": [
+        {
+          "path": "server/lib/lumenExperience.ts",
+          "line": 679,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "`Unknown overrides.features.requesting key \"${key}\".`",
+          "captured": [
+            {
+              "name": "value0",
+              "expression": "key",
+              "disposition": "opaque captured value; preserve verbatim"
+            }
+          ]
         }
       ]
     },
@@ -13283,6 +13402,25 @@
       ]
     },
     {
+      "key": "m2a4c15ca960b7623f7e2",
+      "id": "utils.ApiMessage.m2a4c15ca960b7623f7e2",
+      "source": "overrides.features must be an object.",
+      "defaultMessage": "overrides.features must be an object.",
+      "sourceHash": "2a4c15ca960b7623f7e2f47f92194fd9ddffae9a5789a74568afca7f5f382e09",
+      "parts": ["overrides.features must be an object."],
+      "parameterCount": 0,
+      "callsites": [
+        {
+          "path": "server/lib/lumenExperience.ts",
+          "line": 608,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "'overrides.features must be an object.'",
+          "captured": []
+        }
+      ]
+    },
+    {
       "key": "m2a8d7ae3abf698dc6d1b",
       "id": "utils.ApiMessage.m2a8d7ae3abf698dc6d1b",
       "source": "Aurral genre tag must be a string.",
@@ -14330,6 +14468,25 @@
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Your favorites could not be loaded.'",
+          "captured": []
+        }
+      ]
+    },
+    {
+      "key": "m2efe215d3e63b9c3b66a",
+      "id": "utils.ApiMessage.m2efe215d3e63b9c3b66a",
+      "source": "assignments must be an object.",
+      "defaultMessage": "assignments must be an object.",
+      "sourceHash": "2efe215d3e63b9c3b66a055b6eafdb3db20467e8e75e26e5c34a8b2b350667f2",
+      "parts": ["assignments must be an object."],
+      "parameterCount": 0,
+      "callsites": [
+        {
+          "path": "server/lib/lumenExperience.ts",
+          "line": 922,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "'assignments must be an object.'",
           "captured": []
         }
       ]
@@ -16069,6 +16226,31 @@
       ]
     },
     {
+      "key": "m359740ec89cd39911a83",
+      "id": "utils.ApiMessage.m359740ec89cd39911a83",
+      "source": "profiles cannot contain more than {value0} entries.",
+      "defaultMessage": "profiles cannot contain more than {value0} entries.",
+      "sourceHash": "359740ec89cd39911a8346b99b7d29f64ffa81b0e32d0944bf982ba0b44d3c1c",
+      "parts": ["profiles cannot contain more than ", " entries."],
+      "parameterCount": 1,
+      "callsites": [
+        {
+          "path": "server/lib/lumenExperience.ts",
+          "line": 804,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "`profiles cannot contain more than ${MAX_LUMEN_EXPERIENCE_PROFILES} entries.`",
+          "captured": [
+            {
+              "name": "value0",
+              "expression": "50",
+              "disposition": "opaque captured value; preserve verbatim"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "key": "m359d92c8c887360aa27b",
       "id": "utils.ApiMessage.m359d92c8c887360aa27b",
       "source": "No downloadable copy was found on Soulseek within two weeks.",
@@ -16858,6 +17040,55 @@
       ]
     },
     {
+      "key": "m390472dd2a823cac6480",
+      "id": "utils.ApiMessage.m390472dd2a823cac6480",
+      "source": "Unknown key \"{value0}\" in {value1}.",
+      "defaultMessage": "Unknown key \"{value0}\" in {value1}.",
+      "sourceHash": "390472dd2a823cac64803c05efbf3bdc538739880a05fced5a99dfaddedd1056",
+      "parts": ["Unknown key \"", "\" in ", "."],
+      "parameterCount": 2,
+      "callsites": [
+        {
+          "path": "server/lib/lumenExperience.ts",
+          "line": 385,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "`Unknown key \"${key}\" in ${label}.`",
+          "captured": [
+            {
+              "name": "value0",
+              "expression": "key",
+              "disposition": "opaque captured value; preserve verbatim"
+            },
+            {
+              "name": "value1",
+              "expression": "label",
+              "disposition": "opaque captured value; preserve verbatim"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "m39159d0e7d0f9ef1fc3f",
+      "id": "utils.ApiMessage.m39159d0e7d0f9ef1fc3f",
+      "source": "features.discover must be an object.",
+      "defaultMessage": "features.discover must be an object.",
+      "sourceHash": "39159d0e7d0f9ef1fc3fb0d9ae485b3fcfa1efb11259bace2742b9bddbb28041",
+      "parts": ["features.discover must be an object."],
+      "parameterCount": 0,
+      "callsites": [
+        {
+          "path": "server/lib/lumenExperience.ts",
+          "line": 505,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "'features.discover must be an object.'",
+          "captured": []
+        }
+      ]
+    },
+    {
       "key": "m3917f29f76bad43dd816",
       "id": "utils.ApiMessage.m3917f29f76bad43dd816",
       "source": "The requester-tag request has no valid service target.",
@@ -17142,6 +17373,50 @@
       ]
     },
     {
+      "key": "m39af945daa65aa7b12c0",
+      "id": "utils.ApiMessage.m39af945daa65aa7b12c0",
+      "source": "Default theme must be dark, light, or system.",
+      "defaultMessage": "Default theme must be dark, light, or system.",
+      "sourceHash": "39af945daa65aa7b12c0fa18d8f4afccce3781d9e6a3ff37f595e2521e2becac",
+      "parts": ["Default theme must be dark, light, or system."],
+      "parameterCount": 0,
+      "callsites": [
+        {
+          "path": "server/lib/lumenExperience.ts",
+          "line": 425,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "'Default theme must be dark, light, or system.'",
+          "captured": []
+        }
+      ]
+    },
+    {
+      "key": "m39bed6da3afbaca60b35",
+      "id": "utils.ApiMessage.m39bed6da3afbaca60b35",
+      "source": "Unknown features key \"{value0}\".",
+      "defaultMessage": "Unknown features key \"{value0}\".",
+      "sourceHash": "39bed6da3afbaca60b35371b85d0cf418a35b61f9f9a9db6909ce560c226482c",
+      "parts": ["Unknown features key \"", "\"."],
+      "parameterCount": 1,
+      "callsites": [
+        {
+          "path": "server/lib/lumenExperience.ts",
+          "line": 488,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "`Unknown features key \"${key}\".`",
+          "captured": [
+            {
+              "name": "value0",
+              "expression": "key",
+              "disposition": "opaque captured value; preserve verbatim"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "key": "m39bfb0a62707c8c021b9",
       "id": "utils.ApiMessage.m39bfb0a62707c8c021b9",
       "source": "LazyLibrarian returned a different magazine; file absence could not be verified.",
@@ -17281,6 +17556,31 @@
             {
               "name": "value1",
               "expression": "e.message",
+              "disposition": "opaque captured value; preserve verbatim"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "m3a4753c8368bbc0cebd1",
+      "id": "utils.ApiMessage.m3a4753c8368bbc0cebd1",
+      "source": "Unknown overrides key \"{value0}\".",
+      "defaultMessage": "Unknown overrides key \"{value0}\".",
+      "sourceHash": "3a4753c8368bbc0cebd1276280a07e57b0b102389cbf27d3394be2d2092b6175",
+      "parts": ["Unknown overrides key \"", "\"."],
+      "parameterCount": 1,
+      "callsites": [
+        {
+          "path": "server/lib/lumenExperience.ts",
+          "line": 755,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "`Unknown overrides key \"${key}\".`",
+          "captured": [
+            {
+              "name": "value0",
+              "expression": "key",
               "disposition": "opaque captured value; preserve verbatim"
             }
           ]
@@ -17928,6 +18228,34 @@
       ]
     },
     {
+      "key": "m3c88732e9970914b7b6d",
+      "id": "utils.ApiMessage.m3c88732e9970914b7b6d",
+      "source": "Assignment profileId for user {value0} does not match any profile.",
+      "defaultMessage": "Assignment profileId for user {value0} does not match any profile.",
+      "sourceHash": "3c88732e9970914b7b6d1664fa591391822a6c8f586066972af48778d8f059d3",
+      "parts": [
+        "Assignment profileId for user ",
+        " does not match any profile."
+      ],
+      "parameterCount": 1,
+      "callsites": [
+        {
+          "path": "server/lib/lumenExperience.ts",
+          "line": 954,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "`Assignment profileId for user ${userKey} does not match any profile.`",
+          "captured": [
+            {
+              "name": "value0",
+              "expression": "userKey",
+              "disposition": "opaque captured value; preserve verbatim"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "key": "m3c9efd15220bd6308da6",
       "id": "utils.ApiMessage.m3c9efd15220bd6308da6",
       "source": "[Readarr] Failed to retrieve a book page: {value0}",
@@ -18489,6 +18817,14 @@
           "field": "error",
           "expression": "'You do not have permission to access this endpoint'",
           "captured": []
+        },
+        {
+          "path": "server/routes/lumen.ts",
+          "line": 217,
+          "kind": "authored-message-field",
+          "field": "error",
+          "expression": "'You do not have permission to access this endpoint'",
+          "captured": []
         }
       ]
     },
@@ -18796,6 +19132,25 @@
       ]
     },
     {
+      "key": "m3faabba9d6c84475e931",
+      "id": "utils.ApiMessage.m3faabba9d6c84475e931",
+      "source": "features.requesting must be an object.",
+      "defaultMessage": "features.requesting must be an object.",
+      "sourceHash": "3faabba9d6c84475e931ea2f793b597a91909edfe78ebe4b231400db8520fd0a",
+      "parts": ["features.requesting must be an object."],
+      "parameterCount": 0,
+      "callsites": [
+        {
+          "path": "server/lib/lumenExperience.ts",
+          "line": 542,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "'features.requesting must be an object.'",
+          "captured": []
+        }
+      ]
+    },
+    {
       "key": "m3fb2105d7f28911e7410",
       "id": "utils.ApiMessage.m3fb2105d7f28911e7410",
       "source": "[{value0}] Failed to retrieve tags: {value1}",
@@ -18919,6 +19274,31 @@
           "field": "message",
           "expression": "'Live TV recording is not set up.'",
           "captured": []
+        }
+      ]
+    },
+    {
+      "key": "m40244c1c16990a92afc7",
+      "id": "utils.ApiMessage.m40244c1c16990a92afc7",
+      "source": "overrides.features.requesting.{value0} must be a boolean.",
+      "defaultMessage": "overrides.features.requesting.{value0} must be a boolean.",
+      "sourceHash": "40244c1c16990a92afc7b49ff6bb7952dff6cd5f115d7fec4d4c141507256481",
+      "parts": ["overrides.features.requesting.", " must be a boolean."],
+      "parameterCount": 1,
+      "callsites": [
+        {
+          "path": "server/lib/lumenExperience.ts",
+          "line": 696,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "`overrides.features.requesting.${key} must be a boolean.`",
+          "captured": [
+            {
+              "name": "value0",
+              "expression": "key",
+              "disposition": "opaque captured value; preserve verbatim"
+            }
+          ]
         }
       ]
     },
@@ -19267,6 +19647,31 @@
             {
               "name": "value0",
               "expression": "value",
+              "disposition": "opaque captured value; preserve verbatim"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "m411cae6476f8ceaf3b1c",
+      "id": "utils.ApiMessage.m411cae6476f8ceaf3b1c",
+      "source": "Unknown profile key \"{value0}\".",
+      "defaultMessage": "Unknown profile key \"{value0}\".",
+      "sourceHash": "411cae6476f8ceaf3b1cd543282537698a31ea5ab7220b592dda72e067d8a505",
+      "parts": ["Unknown profile key \"", "\"."],
+      "parameterCount": 1,
+      "callsites": [
+        {
+          "path": "server/lib/lumenExperience.ts",
+          "line": 826,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "`Unknown profile key \"${key}\".`",
+          "captured": [
+            {
+              "name": "value0",
+              "expression": "key",
               "disposition": "opaque captured value; preserve verbatim"
             }
           ]
@@ -19846,6 +20251,25 @@
       ]
     },
     {
+      "key": "m43f8740c598879f85123",
+      "id": "utils.ApiMessage.m43f8740c598879f85123",
+      "source": "features.youPage.hidePage must be a boolean.",
+      "defaultMessage": "features.youPage.hidePage must be a boolean.",
+      "sourceHash": "43f8740c598879f8512346abdd9c96159a29219ae0993d425ed2a158caaa469c",
+      "parts": ["features.youPage.hidePage must be a boolean."],
+      "parameterCount": 0,
+      "callsites": [
+        {
+          "path": "server/lib/lumenExperience.ts",
+          "line": 584,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "'features.youPage.hidePage must be a boolean.'",
+          "captured": []
+        }
+      ]
+    },
+    {
       "key": "m43fbca4010fd85f9423c",
       "id": "utils.ApiMessage.m43fbca4010fd85f9423c",
       "source": "Trakt sync exceeded its supported metadata size.",
@@ -20199,6 +20623,36 @@
       ]
     },
     {
+      "key": "m4574d78c1dcca324ba28",
+      "id": "utils.ApiMessage.m4574d78c1dcca324ba28",
+      "source": "Value for \"{value0}\" in {value1} must be a boolean.",
+      "defaultMessage": "Value for \"{value0}\" in {value1} must be a boolean.",
+      "sourceHash": "4574d78c1dcca324ba287338b1ca8d0a6632de294ec4a03f3978a59105f78bcf",
+      "parts": ["Value for \"", "\" in ", " must be a boolean."],
+      "parameterCount": 2,
+      "callsites": [
+        {
+          "path": "server/lib/lumenExperience.ts",
+          "line": 390,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "`Value for \"${key}\" in ${label} must be a boolean.`",
+          "captured": [
+            {
+              "name": "value0",
+              "expression": "key",
+              "disposition": "opaque captured value; preserve verbatim"
+            },
+            {
+              "name": "value1",
+              "expression": "label",
+              "disposition": "opaque captured value; preserve verbatim"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "key": "m459fa4e6309939f428a6",
       "id": "utils.ApiMessage.m459fa4e6309939f428a6",
       "source": "Type is required.",
@@ -20500,6 +20954,31 @@
           "field": "message",
           "expression": "'Not available.'",
           "captured": []
+        }
+      ]
+    },
+    {
+      "key": "m469240e6f3ba787f39c6",
+      "id": "utils.ApiMessage.m469240e6f3ba787f39c6",
+      "source": "features.discover.{value0} must be a boolean.",
+      "defaultMessage": "features.discover.{value0} must be a boolean.",
+      "sourceHash": "469240e6f3ba787f39c6be9702efbc6300873db57b182781662b11b02962e5f3",
+      "parts": ["features.discover.", " must be a boolean."],
+      "parameterCount": 1,
+      "callsites": [
+        {
+          "path": "server/lib/lumenExperience.ts",
+          "line": 533,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "`features.discover.${key} must be a boolean.`",
+          "captured": [
+            {
+              "name": "value0",
+              "expression": "key",
+              "disposition": "opaque captured value; preserve verbatim"
+            }
+          ]
         }
       ]
     },
@@ -22614,6 +23093,31 @@
       ]
     },
     {
+      "key": "m4db7202825ec54ed5e9c",
+      "id": "utils.ApiMessage.m4db7202825ec54ed5e9c",
+      "source": "Unknown overrides.features.discover key \"{value0}\".",
+      "defaultMessage": "Unknown overrides.features.discover key \"{value0}\".",
+      "sourceHash": "4db7202825ec54ed5e9ceee33b22bc27c3ecb9319afe776d05d24d44e1c2add5",
+      "parts": ["Unknown overrides.features.discover key \"", "\"."],
+      "parameterCount": 1,
+      "callsites": [
+        {
+          "path": "server/lib/lumenExperience.ts",
+          "line": 639,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "`Unknown overrides.features.discover key \"${key}\".`",
+          "captured": [
+            {
+              "name": "value0",
+              "expression": "key",
+              "disposition": "opaque captured value; preserve verbatim"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "key": "m4dc944fdc14af5f1a4b6",
       "id": "utils.ApiMessage.m4dc944fdc14af5f1a4b6",
       "source": "Rotten Tomatoes ratings not found.",
@@ -24190,6 +24694,31 @@
       ]
     },
     {
+      "key": "m52a6acde71c3af915339",
+      "id": "utils.ApiMessage.m52a6acde71c3af915339",
+      "source": "Unknown top-level key \"{value0}\".",
+      "defaultMessage": "Unknown top-level key \"{value0}\".",
+      "sourceHash": "52a6acde71c3af91533979cea7a3d5afd7d5bf563312a49f6fb7b5726bf97577",
+      "parts": ["Unknown top-level key \"", "\"."],
+      "parameterCount": 1,
+      "callsites": [
+        {
+          "path": "server/lib/lumenExperience.ts",
+          "line": 795,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "`Unknown top-level key \"${key}\".`",
+          "captured": [
+            {
+              "name": "value0",
+              "expression": "key",
+              "disposition": "opaque captured value; preserve verbatim"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "key": "m52ab3205514fa6cd3b62",
       "id": "utils.ApiMessage.m52ab3205514fa6cd3b62",
       "source": "Invalid disclosure order.",
@@ -24417,6 +24946,31 @@
             {
               "name": "value1",
               "expression": "getReadarrErrorMessage(error)",
+              "disposition": "opaque captured value; preserve verbatim"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "m53a0e53c8a79bd1e9bb1",
+      "id": "utils.ApiMessage.m53a0e53c8a79bd1e9bb1",
+      "source": "{value0} cannot contain more than 100 items.",
+      "defaultMessage": "{value0} cannot contain more than 100 items.",
+      "sourceHash": "53a0e53c8a79bd1e9bb1a1eb4edf5b3b05d4c6574e03c9af20069edfd774642c",
+      "parts": ["", " cannot contain more than 100 items."],
+      "parameterCount": 1,
+      "callsites": [
+        {
+          "path": "server/lib/lumenExperience.ts",
+          "line": 458,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "`${label} cannot contain more than 100 items.`",
+          "captured": [
+            {
+              "name": "value0",
+              "expression": "label",
               "disposition": "opaque captured value; preserve verbatim"
             }
           ]
@@ -28201,7 +28755,7 @@
       "callsites": [
         {
           "path": "server/routes/lumen.ts",
-          "line": 26,
+          "line": 38,
           "kind": "message-helper-return",
           "field": "message",
           "expression": "'Not enough space to save Lumen settings. Check the SeerrNG configuration volume.'",
@@ -30213,6 +30767,31 @@
       ]
     },
     {
+      "key": "m67fdaed5b16712b9101e",
+      "id": "utils.ApiMessage.m67fdaed5b16712b9101e",
+      "source": "Unknown profile.settings key \"{value0}\".",
+      "defaultMessage": "Unknown profile.settings key \"{value0}\".",
+      "sourceHash": "67fdaed5b16712b9101e5baaa8eca9bbb1339be2b5602f02fe022d7c35984b02",
+      "parts": ["Unknown profile.settings key \"", "\"."],
+      "parameterCount": 1,
+      "callsites": [
+        {
+          "path": "server/lib/lumenExperience.ts",
+          "line": 876,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "`Unknown profile.settings key \"${key}\".`",
+          "captured": [
+            {
+              "name": "value0",
+              "expression": "key",
+              "disposition": "opaque captured value; preserve verbatim"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "key": "m6806f4353eebedc3c04d",
       "id": "utils.ApiMessage.m6806f4353eebedc3c04d",
       "source": "Your account authority changed. Sign in again.",
@@ -30261,6 +30840,31 @@
       ]
     },
     {
+      "key": "m682d5824ba07d75a7882",
+      "id": "utils.ApiMessage.m682d5824ba07d75a7882",
+      "source": "Unknown features.discover key \"{value0}\".",
+      "defaultMessage": "Unknown features.discover key \"{value0}\".",
+      "sourceHash": "682d5824ba07d75a7882f56a88a15ee9861394e24f5738d2d49b2ee9b7461980",
+      "parts": ["Unknown features.discover key \"", "\"."],
+      "parameterCount": 1,
+      "callsites": [
+        {
+          "path": "server/lib/lumenExperience.ts",
+          "line": 511,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "`Unknown features.discover key \"${key}\".`",
+          "captured": [
+            {
+              "name": "value0",
+              "expression": "key",
+              "disposition": "opaque captured value; preserve verbatim"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "key": "m68417011363c9149046d",
       "id": "utils.ApiMessage.m68417011363c9149046d",
       "source": "BookOrbit cannot verify the selected edition language under the current book language policy.",
@@ -30277,6 +30881,25 @@
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "'BookOrbit cannot verify the selected edition language under the current book language policy.'",
+          "captured": []
+        }
+      ]
+    },
+    {
+      "key": "m6845719678227584ec88",
+      "id": "utils.ApiMessage.m6845719678227584ec88",
+      "source": "features.menu is required.",
+      "defaultMessage": "features.menu is required.",
+      "sourceHash": "6845719678227584ec88913e34b78896dcd5fe98aad3a4e2a9583302de1f8d38",
+      "parts": ["features.menu is required."],
+      "parameterCount": 0,
+      "callsites": [
+        {
+          "path": "server/lib/lumenExperience.ts",
+          "line": 496,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "'features.menu is required.'",
           "captured": []
         }
       ]
@@ -30321,6 +30944,25 @@
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "'Open Library returned an invalid author works response.'",
+          "captured": []
+        }
+      ]
+    },
+    {
+      "key": "m684f2736e860b171b467",
+      "id": "utils.ApiMessage.m684f2736e860b171b467",
+      "source": "defaultProfileId \"\" does not match any profile.",
+      "defaultMessage": "defaultProfileId \"\" does not match any profile.",
+      "sourceHash": "684f2736e860b171b46722b774607e0ad6d19a2366305bc28eb6680c9a38cdc6",
+      "parts": ["defaultProfileId \"\" does not match any profile."],
+      "parameterCount": 0,
+      "callsites": [
+        {
+          "path": "server/lib/lumenExperience.ts",
+          "line": 916,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "`defaultProfileId \"${defaultProfileId}\" does not match any profile.`",
           "captured": []
         }
       ]
@@ -31846,6 +32488,25 @@
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'The series preview is unavailable. Please try again later.'",
+          "captured": []
+        }
+      ]
+    },
+    {
+      "key": "m6d0360ffa4a75d2a8335",
+      "id": "utils.ApiMessage.m6d0360ffa4a75d2a8335",
+      "source": "features must be an object.",
+      "defaultMessage": "features must be an object.",
+      "sourceHash": "6d0360ffa4a75d2a833500a8f661f2ed8375d4ef653474f1e0aec5bcd03e1ead",
+      "parts": ["features must be an object."],
+      "parameterCount": 0,
+      "callsites": [
+        {
+          "path": "server/lib/lumenExperience.ts",
+          "line": 482,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "'features must be an object.'",
           "captured": []
         }
       ]
@@ -34056,6 +34717,31 @@
       ]
     },
     {
+      "key": "m745b895195ff670a86b4",
+      "id": "utils.ApiMessage.m745b895195ff670a86b4",
+      "source": "Unknown features.requesting key \"{value0}\".",
+      "defaultMessage": "Unknown features.requesting key \"{value0}\".",
+      "sourceHash": "745b895195ff670a86b41b6d45510b14d468c671ff6329d25a1fd5108ab5d80c",
+      "parts": ["Unknown features.requesting key \"", "\"."],
+      "parameterCount": 1,
+      "callsites": [
+        {
+          "path": "server/lib/lumenExperience.ts",
+          "line": 548,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "`Unknown features.requesting key \"${key}\".`",
+          "captured": [
+            {
+              "name": "value0",
+              "expression": "key",
+              "disposition": "opaque captured value; preserve verbatim"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "key": "m747e41d46240726751af",
       "id": "utils.ApiMessage.m747e41d46240726751af",
       "source": "Invalid MusicBrainz release ID",
@@ -34970,7 +35656,7 @@
       "callsites": [
         {
           "path": "server/routes/lumen.ts",
-          "line": 188,
+          "line": 200,
           "kind": "authored-message-variable",
           "field": "message",
           "expression": "lumenStorageError(error) ??\n          'Could not store the image. Check SeerrNG application storage.'",
@@ -36851,6 +37537,25 @@
           "kind": "authored-message-field",
           "field": "error",
           "expression": "'discordIds must be an array of Discord user IDs.'",
+          "captured": []
+        }
+      ]
+    },
+    {
+      "key": "m7e1594597ef84da58a1c",
+      "id": "utils.ApiMessage.m7e1594597ef84da58a1c",
+      "source": "features.youPage must be an object.",
+      "defaultMessage": "features.youPage must be an object.",
+      "sourceHash": "7e1594597ef84da58a1c54c2af0a6e35e7049e8bc5c70153b6531644580a4a16",
+      "parts": ["features.youPage must be an object."],
+      "parameterCount": 0,
+      "callsites": [
+        {
+          "path": "server/lib/lumenExperience.ts",
+          "line": 571,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "'features.youPage must be an object.'",
           "captured": []
         }
       ]
@@ -39991,6 +40696,25 @@
       ]
     },
     {
+      "key": "m8a1a609303db03a35167",
+      "id": "utils.ApiMessage.m8a1a609303db03a35167",
+      "source": "defaultProfileId must be a string.",
+      "defaultMessage": "defaultProfileId must be a string.",
+      "sourceHash": "8a1a609303db03a351676733fb97d9159f37f6a2180c314547b0908e70a97e90",
+      "parts": ["defaultProfileId must be a string."],
+      "parameterCount": 0,
+      "callsites": [
+        {
+          "path": "server/lib/lumenExperience.ts",
+          "line": 901,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "'defaultProfileId must be a string.'",
+          "captured": []
+        }
+      ]
+    },
+    {
       "key": "m8a553f8b52f318a55b94",
       "id": "utils.ApiMessage.m8a553f8b52f318a55b94",
       "source": "{value0} priority must be an integer between 0 and {value1}.",
@@ -40302,6 +41026,25 @@
               "disposition": "opaque captured value; preserve verbatim"
             }
           ]
+        }
+      ]
+    },
+    {
+      "key": "m8b88732444b9ce3abfad",
+      "id": "utils.ApiMessage.m8b88732444b9ce3abfad",
+      "source": "Profile settings must be an object.",
+      "defaultMessage": "Profile settings must be an object.",
+      "sourceHash": "8b88732444b9ce3abfad46b74319500b925cc371734f266997d1ebd9da5d7b53",
+      "parts": ["Profile settings must be an object."],
+      "parameterCount": 0,
+      "callsites": [
+        {
+          "path": "server/lib/lumenExperience.ts",
+          "line": 870,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "'Profile settings must be an object.'",
+          "captured": []
         }
       ]
     },
@@ -40885,6 +41628,25 @@
       ]
     },
     {
+      "key": "m8d70d5b8923e0ad6f81c",
+      "id": "utils.ApiMessage.m8d70d5b8923e0ad6f81c",
+      "source": "profiles must be an array.",
+      "defaultMessage": "profiles must be an array.",
+      "sourceHash": "8d70d5b8923e0ad6f81ce85442021c041e24bf39299a968b1d391c9f7a44e753",
+      "parts": ["profiles must be an array."],
+      "parameterCount": 0,
+      "callsites": [
+        {
+          "path": "server/lib/lumenExperience.ts",
+          "line": 800,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "'profiles must be an array.'",
+          "captured": []
+        }
+      ]
+    },
+    {
       "key": "m8d75e69f2b8f5422cd29",
       "id": "utils.ApiMessage.m8d75e69f2b8f5422cd29",
       "source": "Vision model ID is invalid.",
@@ -41057,6 +41819,31 @@
           "field": "message",
           "expression": "'Unable to retrieve movie discovery results from TMDB. Check your TMDB connection and try again.'",
           "captured": []
+        }
+      ]
+    },
+    {
+      "key": "m8e00586738c1f4619b50",
+      "id": "utils.ApiMessage.m8e00586738c1f4619b50",
+      "source": "overrides.features.discover.{value0} must be a boolean.",
+      "defaultMessage": "overrides.features.discover.{value0} must be a boolean.",
+      "sourceHash": "8e00586738c1f4619b508c0eeb9dc4c7dcb23a17d1a69c1ef0c2f500ae3345b8",
+      "parts": ["overrides.features.discover.", " must be a boolean."],
+      "parameterCount": 1,
+      "callsites": [
+        {
+          "path": "server/lib/lumenExperience.ts",
+          "line": 661,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "`overrides.features.discover.${key} must be a boolean.`",
+          "captured": [
+            {
+              "name": "value0",
+              "expression": "key",
+              "disposition": "opaque captured value; preserve verbatim"
+            }
+          ]
         }
       ]
     },
@@ -41504,6 +42291,31 @@
       ]
     },
     {
+      "key": "m8f29d0441f2f6cf997ff",
+      "id": "utils.ApiMessage.m8f29d0441f2f6cf997ff",
+      "source": "Unknown default key \"{value0}\".",
+      "defaultMessage": "Unknown default key \"{value0}\".",
+      "sourceHash": "8f29d0441f2f6cf997ffaf87472d1b7f531439097c3e4a692cc61f26319ac73d",
+      "parts": ["Unknown default key \"", "\"."],
+      "parameterCount": 1,
+      "callsites": [
+        {
+          "path": "server/lib/lumenExperience.ts",
+          "line": 405,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "`Unknown default key \"${key}\".`",
+          "captured": [
+            {
+              "name": "value0",
+              "expression": "key",
+              "disposition": "opaque captured value; preserve verbatim"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "key": "m8f42d3068c8d50d6bae2",
       "id": "utils.ApiMessage.m8f42d3068c8d50d6bae2",
       "source": "Selected Bookshelf server does not match the requested quality tier.",
@@ -41558,6 +42370,25 @@
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "'Select valid collection members.'",
+          "captured": []
+        }
+      ]
+    },
+    {
+      "key": "m8f72b992d02e6111399b",
+      "id": "utils.ApiMessage.m8f72b992d02e6111399b",
+      "source": "Profile id must match ^[a-z0-9-]{1,40}$.",
+      "defaultMessage": "Profile id must match ^[a-z0-9-]'{'1,40'}'$.",
+      "sourceHash": "63276c3bb838844b22b6901cd6d1cb8a40bb12b3eb81ed217cdec587aeada7ab",
+      "parts": ["Profile id must match ^[a-z0-9-]{1,40}$."],
+      "parameterCount": 0,
+      "callsites": [
+        {
+          "path": "server/lib/lumenExperience.ts",
+          "line": 832,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "'Profile id must match ^[a-z0-9-]{1,40}$.'",
           "captured": []
         }
       ]
@@ -42115,6 +42946,31 @@
       ]
     },
     {
+      "key": "m928ebf44cfb4eb7e287b",
+      "id": "utils.ApiMessage.m928ebf44cfb4eb7e287b",
+      "source": "Unknown overrides.features.youPage key \"{value0}\".",
+      "defaultMessage": "Unknown overrides.features.youPage key \"{value0}\".",
+      "sourceHash": "928ebf44cfb4eb7e287b585d3e61900ce9d2e26733c1d4dd9770dbe3c6b2495a",
+      "parts": ["Unknown overrides.features.youPage key \"", "\"."],
+      "parameterCount": 1,
+      "callsites": [
+        {
+          "path": "server/lib/lumenExperience.ts",
+          "line": 714,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "`Unknown overrides.features.youPage key \"${key}\".`",
+          "captured": [
+            {
+              "name": "value0",
+              "expression": "key",
+              "disposition": "opaque captured value; preserve verbatim"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "key": "m929e6abc2bb6e5c0200b",
       "id": "utils.ApiMessage.m929e6abc2bb6e5c0200b",
       "source": "Sportarr returned an invalid events response",
@@ -42330,6 +43186,31 @@
           "field": "message",
           "expression": "'Choose interface or all for the book list languages.'",
           "captured": []
+        }
+      ]
+    },
+    {
+      "key": "m93ac3a360d4b6b49560f",
+      "id": "utils.ApiMessage.m93ac3a360d4b6b49560f",
+      "source": "User {value0} in assignments does not exist.",
+      "defaultMessage": "User {value0} in assignments does not exist.",
+      "sourceHash": "93ac3a360d4b6b49560fde6fc6bff15c232dc7a6d5c6ee64991541724ba4ef15",
+      "parts": ["User ", " in assignments does not exist."],
+      "parameterCount": 1,
+      "callsites": [
+        {
+          "path": "server/lib/lumenExperience.ts",
+          "line": 934,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "`User ${userKey} in assignments does not exist.`",
+          "captured": [
+            {
+              "name": "value0",
+              "expression": "userKey",
+              "disposition": "opaque captured value; preserve verbatim"
+            }
+          ]
         }
       ]
     },
@@ -42850,6 +43731,31 @@
             {
               "name": "value0",
               "expression": "e.message",
+              "disposition": "opaque captured value; preserve verbatim"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "key": "m9660d0bd828c5188b086",
+      "id": "utils.ApiMessage.m9660d0bd828c5188b086",
+      "source": "Unknown features.youPage key \"{value0}\".",
+      "defaultMessage": "Unknown features.youPage key \"{value0}\".",
+      "sourceHash": "9660d0bd828c5188b0861d8039e3c3d94d9008fac4dd628ddba38cf2b1b57531",
+      "parts": ["Unknown features.youPage key \"", "\"."],
+      "parameterCount": 1,
+      "callsites": [
+        {
+          "path": "server/lib/lumenExperience.ts",
+          "line": 577,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "`Unknown features.youPage key \"${key}\".`",
+          "captured": [
+            {
+              "name": "value0",
+              "expression": "key",
               "disposition": "opaque captured value; preserve verbatim"
             }
           ]
@@ -51605,6 +52511,31 @@
       ]
     },
     {
+      "key": "mb7d6a6be76dfa1870aa2",
+      "id": "utils.ApiMessage.mb7d6a6be76dfa1870aa2",
+      "source": "Duplicate profile id \"{value0}\".",
+      "defaultMessage": "Duplicate profile id \"{value0}\".",
+      "sourceHash": "b7d6a6be76dfa1870aa20aed06c01ed7214f08a32670b7618eb5f52a1464e373",
+      "parts": ["Duplicate profile id \"", "\"."],
+      "parameterCount": 1,
+      "callsites": [
+        {
+          "path": "server/lib/lumenExperience.ts",
+          "line": 837,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "`Duplicate profile id \"${item.id}\".`",
+          "captured": [
+            {
+              "name": "value0",
+              "expression": "item.id",
+              "disposition": "opaque captured value; preserve verbatim"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "key": "mb7e6c0a3c10cfec986b8",
       "id": "utils.ApiMessage.mb7e6c0a3c10cfec986b8",
       "source": "Unknown provider error",
@@ -52798,6 +53729,25 @@
       ]
     },
     {
+      "key": "mbc624553fa00bc1ebc6c",
+      "id": "utils.ApiMessage.mbc624553fa00bc1ebc6c",
+      "source": "Each profile must be an object.",
+      "defaultMessage": "Each profile must be an object.",
+      "sourceHash": "bc624553fa00bc1ebc6c098cb6466f072ee7db22bc05df6684e7d80372a315a8",
+      "parts": ["Each profile must be an object."],
+      "parameterCount": 0,
+      "callsites": [
+        {
+          "path": "server/lib/lumenExperience.ts",
+          "line": 814,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "'Each profile must be an object.'",
+          "captured": []
+        }
+      ]
+    },
+    {
       "key": "mbc77205772b6ca1fb609",
       "id": "utils.ApiMessage.mbc77205772b6ca1fb609",
       "source": "BookOrbit returned an invalid book list.",
@@ -53035,6 +53985,25 @@
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "'OIDC form-post callback is only supported for Apple'",
+          "captured": []
+        }
+      ]
+    },
+    {
+      "key": "mbde0eadfd2a803f4278b",
+      "id": "utils.ApiMessage.mbde0eadfd2a803f4278b",
+      "source": "overrides must be an object.",
+      "defaultMessage": "overrides must be an object.",
+      "sourceHash": "bde0eadfd2a803f4278bdaa4412d1257df146f69d8228227c8c2eb2931763707",
+      "parts": ["overrides must be an object."],
+      "parameterCount": 0,
+      "callsites": [
+        {
+          "path": "server/lib/lumenExperience.ts",
+          "line": 745,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "'overrides must be an object.'",
           "captured": []
         }
       ]
@@ -53871,6 +54840,31 @@
           "field": "message",
           "expression": "'manifest.json is not valid JSON.'",
           "captured": []
+        }
+      ]
+    },
+    {
+      "key": "mc00063282e733fb985aa",
+      "id": "utils.ApiMessage.mc00063282e733fb985aa",
+      "source": "{value0} must be an array.",
+      "defaultMessage": "{value0} must be an array.",
+      "sourceHash": "c00063282e733fb985aa4dd36dbdcd3eed9536d4159979c91cc662784651efe9",
+      "parts": ["", " must be an array."],
+      "parameterCount": 1,
+      "callsites": [
+        {
+          "path": "server/lib/lumenExperience.ts",
+          "line": 454,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "`${label} must be an array.`",
+          "captured": [
+            {
+              "name": "value0",
+              "expression": "label",
+              "disposition": "opaque captured value; preserve verbatim"
+            }
+          ]
         }
       ]
     },
@@ -55589,7 +56583,7 @@
         },
         {
           "path": "server/lib/settings/index.ts",
-          "line": 1561,
+          "line": 1567,
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "'Settings path must be a regular file.'",
@@ -56667,7 +57661,7 @@
       "callsites": [
         {
           "path": "server/routes/lumen.ts",
-          "line": 161,
+          "line": 173,
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'Upload a PNG, JPEG, or WebP image.'",
@@ -56968,6 +57962,31 @@
           "field": "message",
           "expression": "'Invalid Plex series item.'",
           "captured": []
+        }
+      ]
+    },
+    {
+      "key": "mcbe392d4e99d04d0fc8d",
+      "id": "utils.ApiMessage.mcbe392d4e99d04d0fc8d",
+      "source": "features.requesting.{value0} must be a boolean.",
+      "defaultMessage": "features.requesting.{value0} must be a boolean.",
+      "sourceHash": "cbe392d4e99d04d0fc8db005e8ecf2b76f3c8c826c61f219e227a7fe694a6bff",
+      "parts": ["features.requesting.", " must be a boolean."],
+      "parameterCount": 1,
+      "callsites": [
+        {
+          "path": "server/lib/lumenExperience.ts",
+          "line": 562,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "`features.requesting.${key} must be a boolean.`",
+          "captured": [
+            {
+              "name": "value0",
+              "expression": "key",
+              "disposition": "opaque captured value; preserve verbatim"
+            }
+          ]
         }
       ]
     },
@@ -57863,6 +58882,31 @@
       ]
     },
     {
+      "key": "mcf1f7a6f364f0550be4f",
+      "id": "utils.ApiMessage.mcf1f7a6f364f0550be4f",
+      "source": "Invalid user id key \"{value0}\" in assignments.",
+      "defaultMessage": "Invalid user id key \"{value0}\" in assignments.",
+      "sourceHash": "cf1f7a6f364f0550be4f426bc9cb6c1880229b2772707aecfafec6a8f1e36c96",
+      "parts": ["Invalid user id key \"", "\" in assignments."],
+      "parameterCount": 1,
+      "callsites": [
+        {
+          "path": "server/lib/lumenExperience.ts",
+          "line": 928,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "`Invalid user id key \"${userKey}\" in assignments.`",
+          "captured": [
+            {
+              "name": "value0",
+              "expression": "userKey",
+              "disposition": "opaque captured value; preserve verbatim"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "key": "mcf222403316511c2c885",
       "id": "utils.ApiMessage.mcf222403316511c2c885",
       "source": "[{value0}] Mutating API request blocked by SEERR_EXTERNAL_READ_ONLY",
@@ -58071,6 +59115,33 @@
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "'Blocklist media identity is invalid.'",
+          "captured": []
+        }
+      ]
+    },
+    {
+      "key": "md0053bcea72a613fbd45",
+      "id": "utils.ApiMessage.md0053bcea72a613fbd45",
+      "source": "Experience configuration must be an object.",
+      "defaultMessage": "Experience configuration must be an object.",
+      "sourceHash": "d0053bcea72a613fbd45426c9ac71db92a6f56d3861ef72fbb6c547b258dcda9",
+      "parts": ["Experience configuration must be an object."],
+      "parameterCount": 0,
+      "callsites": [
+        {
+          "path": "server/lib/lumenExperience.ts",
+          "line": 785,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "'Experience configuration must be an object.'",
+          "captured": []
+        },
+        {
+          "path": "server/routes/lumen.ts",
+          "line": 243,
+          "kind": "authored-message-field",
+          "field": "message",
+          "expression": "'Experience configuration must be an object.'",
           "captured": []
         }
       ]
@@ -59161,6 +60232,25 @@
       ]
     },
     {
+      "key": "md3d85e7af14305bca6d9",
+      "id": "utils.ApiMessage.md3d85e7af14305bca6d9",
+      "source": "overrides.features.youPage.hidePage must be a boolean.",
+      "defaultMessage": "overrides.features.youPage.hidePage must be a boolean.",
+      "sourceHash": "d3d85e7af14305bca6d950c1823922540a469151546e737ca85a37346e536021",
+      "parts": ["overrides.features.youPage.hidePage must be a boolean."],
+      "parameterCount": 0,
+      "callsites": [
+        {
+          "path": "server/lib/lumenExperience.ts",
+          "line": 722,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "'overrides.features.youPage.hidePage must be a boolean.'",
+          "captured": []
+        }
+      ]
+    },
+    {
       "key": "md40e8b52a6b89787d028",
       "id": "utils.ApiMessage.md40e8b52a6b89787d028",
       "source": "Each saved host must include a name and hostname.",
@@ -59853,6 +60943,31 @@
       ]
     },
     {
+      "key": "md50f1e0a0dee6a23bee2",
+      "id": "utils.ApiMessage.md50f1e0a0dee6a23bee2",
+      "source": "Unknown setting identifier in {value0}.",
+      "defaultMessage": "Unknown setting identifier in {value0}.",
+      "sourceHash": "d50f1e0a0dee6a23bee2195c9c6353a9c7713924364a08f4be4bae4cc9a9c7bb",
+      "parts": ["Unknown setting identifier in ", "."],
+      "parameterCount": 1,
+      "callsites": [
+        {
+          "path": "server/lib/lumenExperience.ts",
+          "line": 466,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "`Unknown setting identifier in ${label}.`",
+          "captured": [
+            {
+              "name": "value0",
+              "expression": "label",
+              "disposition": "opaque captured value; preserve verbatim"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "key": "md51e38cd84453aa5cada",
       "id": "utils.ApiMessage.md51e38cd84453aa5cada",
       "source": "Too many webhook custom headers.",
@@ -60052,6 +61167,31 @@
           "field": "message",
           "expression": "'Feed URL must be http or https.'",
           "captured": []
+        }
+      ]
+    },
+    {
+      "key": "md5fd4502a15bd530dac0",
+      "id": "utils.ApiMessage.md5fd4502a15bd530dac0",
+      "source": "Unknown overrides.features key \"{value0}\".",
+      "defaultMessage": "Unknown overrides.features key \"{value0}\".",
+      "sourceHash": "d5fd4502a15bd530dac06a77c1cc8b4f1de06056ee7354786e97226710d91fa5",
+      "parts": ["Unknown overrides.features key \"", "\"."],
+      "parameterCount": 1,
+      "callsites": [
+        {
+          "path": "server/lib/lumenExperience.ts",
+          "line": 615,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "`Unknown overrides.features key \"${key}\".`",
+          "captured": [
+            {
+              "name": "value0",
+              "expression": "key",
+              "disposition": "opaque captured value; preserve verbatim"
+            }
+          ]
         }
       ]
     },
@@ -63140,6 +64280,31 @@
       ]
     },
     {
+      "key": "me05302bc74033c414921",
+      "id": "utils.ApiMessage.me05302bc74033c414921",
+      "source": "Unknown assignment key \"{value0}\".",
+      "defaultMessage": "Unknown assignment key \"{value0}\".",
+      "sourceHash": "e05302bc74033c41492177a70c6e0c84b5bab1b038f77662bb335b108a52f501",
+      "parts": ["Unknown assignment key \"", "\"."],
+      "parameterCount": 1,
+      "callsites": [
+        {
+          "path": "server/lib/lumenExperience.ts",
+          "line": 945,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "`Unknown assignment key \"${key}\".`",
+          "captured": [
+            {
+              "name": "value0",
+              "expression": "key",
+              "disposition": "opaque captured value; preserve verbatim"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "key": "me0609ceaca295aab1091",
       "id": "utils.ApiMessage.me0609ceaca295aab1091",
       "source": "Unable to load your music library.",
@@ -63491,6 +64656,25 @@
           "kind": "authored-message-field",
           "field": "error",
           "expression": "'Jellystat API key is required.'",
+          "captured": []
+        }
+      ]
+    },
+    {
+      "key": "me1be28d328aa7ccf3bf9",
+      "id": "utils.ApiMessage.me1be28d328aa7ccf3bf9",
+      "source": "overrides.features.requesting must be an object.",
+      "defaultMessage": "overrides.features.requesting must be an object.",
+      "sourceHash": "e1be28d328aa7ccf3bf941cc0239ab9629ff48751e8fb8468a01d2e2f60a1b13",
+      "parts": ["overrides.features.requesting must be an object."],
+      "parameterCount": 0,
+      "callsites": [
+        {
+          "path": "server/lib/lumenExperience.ts",
+          "line": 673,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "'overrides.features.requesting must be an object.'",
           "captured": []
         }
       ]
@@ -64721,6 +65905,25 @@
       ]
     },
     {
+      "key": "me5e943b0dd50cbf4ee28",
+      "id": "utils.ApiMessage.me5e943b0dd50cbf4ee28",
+      "source": "Profile basedOn must be simple, standard, full, or null.",
+      "defaultMessage": "Profile basedOn must be simple, standard, full, or null.",
+      "sourceHash": "e5e943b0dd50cbf4ee2805bb6935b2da043f596e390d34b98fd03e8cd708ec5a",
+      "parts": ["Profile basedOn must be simple, standard, full, or null."],
+      "parameterCount": 0,
+      "callsites": [
+        {
+          "path": "server/lib/lumenExperience.ts",
+          "line": 859,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "'Profile basedOn must be simple, standard, full, or null.'",
+          "captured": []
+        }
+      ]
+    },
+    {
       "key": "me5fb224cf81afe33b6c0",
       "id": "utils.ApiMessage.me5fb224cf81afe33b6c0",
       "source": "A movie quota exception is already awaiting approval.",
@@ -64975,6 +66178,25 @@
               "disposition": "opaque captured value; preserve verbatim"
             }
           ]
+        }
+      ]
+    },
+    {
+      "key": "me6fbd940440f9940f290",
+      "id": "utils.ApiMessage.me6fbd940440f9940f290",
+      "source": "overrides.features.youPage must be an object.",
+      "defaultMessage": "overrides.features.youPage must be an object.",
+      "sourceHash": "e6fbd940440f9940f290b0f0e9c01c5efdf53412c09cd0823c7555387bbe85cd",
+      "parts": ["overrides.features.youPage must be an object."],
+      "parameterCount": 0,
+      "callsites": [
+        {
+          "path": "server/lib/lumenExperience.ts",
+          "line": 708,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "'overrides.features.youPage must be an object.'",
+          "captured": []
         }
       ]
     },
@@ -65863,6 +67085,25 @@
       ]
     },
     {
+      "key": "mea2353c195cf54133bc4",
+      "id": "utils.ApiMessage.mea2353c195cf54133bc4",
+      "source": "defaultProfileId must be empty when there are no profiles.",
+      "defaultMessage": "defaultProfileId must be empty when there are no profiles.",
+      "sourceHash": "ea2353c195cf54133bc4e18d8fd628115dcd5201973e197e610efdaf6c82a905",
+      "parts": ["defaultProfileId must be empty when there are no profiles."],
+      "parameterCount": 0,
+      "callsites": [
+        {
+          "path": "server/lib/lumenExperience.ts",
+          "line": 909,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "'defaultProfileId must be empty when there are no profiles.'",
+          "captured": []
+        }
+      ]
+    },
+    {
       "key": "mea34f6fe5a4fefe63a4a",
       "id": "utils.ApiMessage.mea34f6fe5a4fefe63a4a",
       "source": "This exact edition is already available.",
@@ -66346,6 +67587,25 @@
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "'Bookshelf returned an invalid BookSearch command ID.'",
+          "captured": []
+        }
+      ]
+    },
+    {
+      "key": "mec5df18eb9f56ccd807f",
+      "id": "utils.ApiMessage.mec5df18eb9f56ccd807f",
+      "source": "overrides.features.discover must be an object.",
+      "defaultMessage": "overrides.features.discover must be an object.",
+      "sourceHash": "ec5df18eb9f56ccd807f0ea6eebca5ad91c4c4c1f1b98627d3bcc2a841c71cf7",
+      "parts": ["overrides.features.discover must be an object."],
+      "parameterCount": 0,
+      "callsites": [
+        {
+          "path": "server/lib/lumenExperience.ts",
+          "line": 633,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "'overrides.features.discover must be an object.'",
           "captured": []
         }
       ]
@@ -67188,6 +68448,25 @@
           "kind": "app-error-candidate",
           "field": "message",
           "expression": "'Every selected book destination is already available or requested.'",
+          "captured": []
+        }
+      ]
+    },
+    {
+      "key": "mee9c9c4de33e10395e2b",
+      "id": "utils.ApiMessage.mee9c9c4de33e10395e2b",
+      "source": "Default musicPlayer must be a supported music player.",
+      "defaultMessage": "Default musicPlayer must be a supported music player.",
+      "sourceHash": "ee9c9c4de33e10395e2be782dcdff31d48e9fb7530ecf690a7e0f9b9985de8db",
+      "parts": ["Default musicPlayer must be a supported music player."],
+      "parameterCount": 0,
+      "callsites": [
+        {
+          "path": "server/lib/lumenExperience.ts",
+          "line": 436,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "'Default musicPlayer must be a supported music player.'",
           "captured": []
         }
       ]
@@ -68253,6 +69532,31 @@
           "field": "error",
           "expression": "'Choose a valid destination root folder.'",
           "captured": []
+        }
+      ]
+    },
+    {
+      "key": "mf270e4070b1b7a73cff4",
+      "id": "utils.ApiMessage.mf270e4070b1b7a73cff4",
+      "source": "Default \"{value0}\" must be a boolean.",
+      "defaultMessage": "Default \"{value0}\" must be a boolean.",
+      "sourceHash": "f270e4070b1b7a73cff495066d906ea7e957bd893442d77a1fb421383b010c96",
+      "parts": ["Default \"", "\" must be a boolean."],
+      "parameterCount": 1,
+      "callsites": [
+        {
+          "path": "server/lib/lumenExperience.ts",
+          "line": 412,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "`Default \"${key}\" must be a boolean.`",
+          "captured": [
+            {
+              "name": "value0",
+              "expression": "key",
+              "disposition": "opaque captured value; preserve verbatim"
+            }
+          ]
         }
       ]
     },
@@ -72777,6 +74081,25 @@
           "kind": "authored-message-field",
           "field": "message",
           "expression": "'User push subcription not found'",
+          "captured": []
+        }
+      ]
+    },
+    {
+      "key": "mff7b5fb06da0dde15d2e",
+      "id": "utils.ApiMessage.mff7b5fb06da0dde15d2e",
+      "source": "defaults must be an object.",
+      "defaultMessage": "defaults must be an object.",
+      "sourceHash": "ff7b5fb06da0dde15d2e6d9a0c6bca6a200f9b511eb6356ec7f1909b046af34b",
+      "parts": ["defaults must be an object."],
+      "parameterCount": 0,
+      "callsites": [
+        {
+          "path": "server/lib/lumenExperience.ts",
+          "line": 400,
+          "kind": "app-error-candidate",
+          "field": "message",
+          "expression": "'defaults must be an object.'",
           "captured": []
         }
       ]
@@ -87051,7 +88374,7 @@
     },
     {
       "path": "server/routes/lumen.ts",
-      "line": 18,
+      "line": 30,
       "kind": "authored-message-variable",
       "field": "lumenStorageError",
       "expression": "(error: unknown): string | undefined => {\n  switch ((error as NodeJS.ErrnoException)?.code) {\n    case 'EACCES':\n    case 'EPERM':\n    case 'EROFS':\n      return 'Lumen cannot write shared settings. Check the SeerrNG configuration volume permissions.';\n    case 'ENOSPC':\n    case 'EDQUOT':\n      return 'Not enough space to save Lumen settings. Check the SeerrNG configuration volume.';\n    case 'ENOTDIR':\n    case 'EISDIR':\n    case 'EEXIST':\n      return unusableLumenStorageMessage;\n    default:\n      return undefined;\n  }\n}",
@@ -87060,7 +88383,7 @@
     },
     {
       "path": "server/routes/lumen.ts",
-      "line": 32,
+      "line": 44,
       "kind": "message-helper-return",
       "field": "message",
       "expression": "undefined",
@@ -87069,7 +88392,7 @@
     },
     {
       "path": "server/routes/lumen.ts",
-      "line": 88,
+      "line": 100,
       "kind": "authored-message-variable",
       "field": "message",
       "expression": "lumenStorageError(error)",
@@ -87078,7 +88401,7 @@
     },
     {
       "path": "server/routes/lumen.ts",
-      "line": 129,
+      "line": 141,
       "kind": "authored-message-variable",
       "field": "message",
       "expression": "lumenStorageError(error)",
@@ -87087,10 +88410,19 @@
     },
     {
       "path": "server/routes/lumen.ts",
-      "line": 188,
+      "line": 200,
       "kind": "authored-message-variable",
       "field": "message",
       "expression": "lumenStorageError(error) ??\n          'Could not store the image. Check SeerrNG application storage.'",
+      "source": "{value0}",
+      "reason": "dynamic/provider/user value"
+    },
+    {
+      "path": "server/routes/lumen.ts",
+      "line": 286,
+      "kind": "authored-message-field",
+      "field": "message",
+      "expression": "error.message",
       "source": "{value0}",
       "reason": "dynamic/provider/user value"
     },

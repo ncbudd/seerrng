@@ -5,6 +5,7 @@ import { forget } from '../apiCache';
 import { Section } from '../components/cards';
 import { ServiceNote } from '../components/extra';
 import MetadataCredentials from '../components/MetadataCredentials';
+import { SettingRow } from '../components/SettingRow';
 import { friendlyError } from '../errors';
 import { useApi } from '../hooks';
 import { useLumenLocale } from '../i18n';
@@ -242,6 +243,19 @@ function MetadataForm({
         {config.fields.map(({ key, label, max }) => {
           const id = `metadata-${key}`;
           const value = draft[key];
+          const fieldHelpProps =
+            key === 'languages'
+              ? { registryId: 'admin-metadata-books' }
+              : {
+                  helpId:
+                    key === 'tv'
+                      ? 'metadata-tv-provider'
+                      : key === 'anime'
+                        ? 'metadata-anime-provider'
+                        : key === 'maxConcurrentRequests'
+                          ? 'metadata-caa-concurrent'
+                          : 'metadata-caa-rps',
+                };
           function change(newValue: string) {
             setDraft((previous) => ({ ...previous, [key]: newValue }));
             setFailure('');
@@ -249,8 +263,13 @@ function MetadataForm({
             if (video) setStatuses({});
           }
           return (
-            <label className="set cfg-row" htmlFor={id} key={key}>
-              <span>{t(`lumen.metadata.field.${key}`, label)}</span>
+            <SettingRow
+              field
+              key={key}
+              htmlFor={id}
+              label={t(`lumen.metadata.field.${key}`, label)}
+              {...fieldHelpProps}
+            >
               {video ? (
                 <select
                   id={id}
@@ -274,7 +293,7 @@ function MetadataForm({
                   onChange={(event) => change(event.target.value)}
                 />
               )}
-            </label>
+            </SettingRow>
           );
         })}
         {providers.map((provider) => (
@@ -437,10 +456,12 @@ function HardcoverTokenForm({ initialSaved }: { initialSaved: boolean }) {
   return (
     <form onSubmit={(event) => void save(event)}>
       <div className="setlist">
-        <label className="set cfg-row" htmlFor="metadata-hardcoverToken">
-          <span>
-            <b>{label}</b>
-          </span>
+        <SettingRow
+          field
+          registryId="admin-metadata-hardcover"
+          htmlFor="metadata-hardcoverToken"
+          label={label}
+        >
           <input
             id="metadata-hardcoverToken"
             className="cfg-input"
@@ -461,26 +482,29 @@ function HardcoverTokenForm({ initialSaved }: { initialSaved: boolean }) {
               setError('');
             }}
           />
-        </label>
+        </SettingRow>
         {saved && (
-          <label className="set cfg-row">
-            <b>
-              {t(
-                'lumen.metadata.removeSavedHardcoverToken',
-                'Remove saved Hardcover API Token'
-              )}
-            </b>
-            <input
-              type="checkbox"
-              checked={remove}
-              disabled={busy}
-              onChange={(event) => {
-                setRemove(event.target.checked);
-                setNotice('');
-                setError('');
-              }}
-            />
-          </label>
+          <SettingRow
+            helpId="metadata-hardcover-remove"
+            label={t(
+              'lumen.metadata.removeSavedHardcoverToken',
+              'Remove saved Hardcover API Token'
+            )}
+          >
+            {(controlId) => (
+              <input
+                id={controlId}
+                type="checkbox"
+                checked={remove}
+                disabled={busy}
+                onChange={(event) => {
+                  setRemove(event.target.checked);
+                  setNotice('');
+                  setError('');
+                }}
+              />
+            )}
+          </SettingRow>
         )}
       </div>
       <div className="toolbar">

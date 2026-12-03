@@ -2,7 +2,7 @@ import { useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { api, ApiError } from '../api';
 import { forget } from '../apiCache';
-import { Section } from '../components/cards';
+import { FoldSections, Section } from '../components/cards';
 import { ServiceNote } from '../components/extra';
 import MetadataCredentials from '../components/MetadataCredentials';
 import {
@@ -582,58 +582,60 @@ export default function AdminMetadata() {
           </Link>
         </div>
       </header>
-      {configurations.map((config) => (
-        <MetadataSection config={config} key={config.endpoint} />
-      ))}
-      <HardcoverTrendingSection />
-      <MetadataCredentials />
-      <Section
-        id="bookshelf-catalog"
-        title={t('lumen.metadata.bookshelfCatalog', 'Bookshelf Catalog')}
-        action={
-          <HelpTip
-            label={t(
-              'components.Settings.hardcoverTokenReminderTitle',
-              'Use your own Hardcover API token'
-            )}
-            text={t(
-              'components.Settings.hardcoverTokenReminder',
-              'SeerrNG does not bundle a Hardcover token. Self-hosted Bookshelf services use their configured token; shared hosted services manage their own access. Configure a personal token in the connected service or its supported environment setting.'
-            )}
-          />
-        }
-      >
-        <p className="note">
-          {t(
-            'lumen.metadata.bookshelfCatalogHelp',
-            'Hardcover access is configured on the connected BookshelfNG or rreading-glasses server. Shared hosted endpoints manage their own upstream credentials.'
-          )}
-        </p>
-        <div className="toolbar">
-          <a
-            className="btn btn-quiet btn-sm"
-            href="https://hardcover.app/account/api"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+      <FoldSections>
+        {configurations.map((config) => (
+          <MetadataSection config={config} key={config.endpoint} />
+        ))}
+        <HardcoverTrendingSection />
+        <MetadataCredentials />
+        <Section
+          id="bookshelf-catalog"
+          title={t('lumen.metadata.bookshelfCatalog', 'Bookshelf Catalog')}
+          action={
+            <HelpTip
+              label={t(
+                'components.Settings.hardcoverTokenReminderTitle',
+                'Use your own Hardcover API token'
+              )}
+              text={t(
+                'components.Settings.hardcoverTokenReminder',
+                'SeerrNG does not bundle a Hardcover token. Self-hosted Bookshelf services use their configured token; shared hosted services manage their own access. Configure a personal token in the connected service or its supported environment setting.'
+              )}
+            />
+          }
+        >
+          <p className="note">
             {t(
-              'components.Settings.hardcoverTokenLink',
-              'Create a Hardcover API token'
+              'lumen.metadata.bookshelfCatalogHelp',
+              'Hardcover access is configured on the connected BookshelfNG or rreading-glasses server. Shared hosted endpoints manage their own upstream credentials.'
             )}
-          </a>
-        </div>
-        <RelatedSettingFooter
-          links={[
-            {
-              label: t(
-                'components.Settings.bookshelfServicesLink',
-                'Manage connected Bookshelf services'
-              ),
-              to: '/admin/readarr#services-readarr',
-            },
-          ]}
-        />
-      </Section>
+          </p>
+          <div className="toolbar">
+            <a
+              className="btn btn-quiet btn-sm"
+              href="https://hardcover.app/account/api"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {t(
+                'components.Settings.hardcoverTokenLink',
+                'Create a Hardcover API token'
+              )}
+            </a>
+          </div>
+          <RelatedSettingFooter
+            links={[
+              {
+                label: t(
+                  'components.Settings.bookshelfServicesLink',
+                  'Manage connected Bookshelf services'
+                ),
+                to: '/admin/readarr#services-readarr',
+              },
+            ]}
+          />
+        </Section>
+      </FoldSections>
     </>
   );
 }
